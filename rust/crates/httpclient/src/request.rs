@@ -340,8 +340,15 @@ where
             });
         }
 
-        let app_key_value =
-            HeaderValue::from_str(&app_key).map_err(|_| HttpClientError::InvalidApiKey)?;
+        // An OAuth client built from a bare access token has no client ID.
+        // Leave the header out rather than sending it empty: the gateway reads
+        // any `X-Api-Key` as API-key auth and rejects tokens that are not
+        // allowed on that entry (partner tokens get `403308`).
+        let app_key_value = if app_key.is_empty() {
+            None
+        } else {
+            Some(HeaderValue::from_str(&app_key).map_err(|_| HttpClientError::InvalidApiKey)?)
+        };
         let access_token_value = HeaderValue::from_str(&access_token)
             .map_err(|_| HttpClientError::InvalidAccessToken)?;
 
@@ -351,10 +358,13 @@ where
             .headers(default_headers.clone())
             .headers(self.headers.clone())
             .header("User-Agent", USER_AGENT)
-            .header("X-Api-Key", app_key_value)
             .header("Authorization", access_token_value)
             .header("X-Timestamp", timestamp.to_string())
             .header("Content-Type", "application/json; charset=utf-8");
+
+        if let Some(app_key_value) = app_key_value {
+            request_builder = request_builder.header("X-Api-Key", app_key_value);
+        }
 
         // Route to the data center matching the credential's region (us/ap),
         // unless the caller already set the header explicitly (e.g. via custom
@@ -608,6 +618,37 @@ mod tests {
                 "unexpected HTTP response: status=463 <unknown status code>, trace_id=trace-463, body={body}"
             )
         );
+    }
+
+    async fn built_headers(config: crate::HttpClientConfig) -> HeaderMap {
+        let client = crate::HttpClient::new(config.http_url("http://127.0.0.1:1"));
+        client
+            .request(reqwest::Method::GET, "/v1/test")
+            .build_request()
+            .await
+            .expect("request builds")
+            .headers()
+            .clone()
+    }
+
+    #[tokio::test]
+    async fn oauth_token_without_client_id_sends_no_api_key() {
+        let config =
+            crate::HttpClientConfig::from_oauth(longbridge_oauth::OAuth::from_token("hk_token"));
+        let headers = built_headers(config).await;
+        assert!(
+            !headers.contains_key("x-api-key"),
+            "an empty X-Api-Key makes the gateway treat the call as API-key auth"
+        );
+        assert_eq!(headers["authorization"], "Bearer hk_token");
+    }
+
+    #[tokio::test]
+    async fn api_key_mode_still_sends_the_api_key() {
+        let config = crate::HttpClientConfig::from_apikey("app-key", "secret", "token");
+        let headers = built_headers(config).await;
+        assert_eq!(headers["x-api-key"], "app-key");
+        assert!(headers.contains_key("x-api-signature"), "signed");
     }
 
     #[test]
