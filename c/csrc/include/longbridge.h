@@ -7747,6 +7747,10 @@ typedef struct lb_bank_card_t {
    * Number of `auth_list`
    */
   uintptr_t num_auth_list;
+  /**
+   * Why binding the card failed (empty unless binding failed)
+   */
+  const char *bind_fail_reason;
 } lb_bank_card_t;
 
 /**
@@ -7959,6 +7963,20 @@ typedef struct lb_stock_transfer_in_t {
    * Number of `stocks`
    */
   uintptr_t num_stocks;
+  /**
+   * Time the other broker agreed as a unix timestamp (null when not set)
+   */
+  const int64_t *agree_at;
+  /**
+   * Time the application was refused as a unix timestamp (null when not
+   * set)
+   */
+  const int64_t *refuse_at;
+  /**
+   * Time the application was cancelled as a unix timestamp (null when not
+   * set)
+   */
+  const int64_t *cancel_at;
 } lb_stock_transfer_in_t;
 
 /**

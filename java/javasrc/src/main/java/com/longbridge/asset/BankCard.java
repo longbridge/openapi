@@ -28,6 +28,7 @@ public class BankCard {
     private BankCardBindState bindState;
     private Integer bindStateRaw;
     private String bindTip;
+    private String bindFailReason;
     private String withdrawFee;
     private OffsetDateTime createdAt;
     private BankCardAuthorization[] authList;
@@ -228,6 +229,15 @@ public class BankCard {
     }
 
     /**
+     * Returns why binding the card failed (empty unless binding failed).
+     *
+     * @return why binding the card failed
+     */
+    public String getBindFailReason() {
+        return bindFailReason;
+    }
+
+    /**
      * Returns the withdrawal fee text, as returned by the server.
      *
      * @return the withdrawal fee text, as returned by the server
@@ -256,6 +266,6 @@ public class BankCard {
 
     @Override
     public String toString() {
-        return "BankCard [" + "id=" + id + ", " + "bankId=" + bankId + ", " + "bank=" + bank + ", " + "bankEn=" + bankEn + ", " + "bankCode=" + bankCode + ", " + "account=" + account + ", " + "accountType=" + accountType + ", " + "country=" + country + ", " + "countryDisplay=" + countryDisplay + ", " + "region=" + region + ", " + "regionName=" + regionName + ", " + "swiftCode=" + swiftCode + ", " + "remark=" + remark + ", " + "status=" + status + ", " + "statusRaw=" + statusRaw + ", " + "witnessState=" + witnessState + ", " + "witnessStateRaw=" + witnessStateRaw + ", " + "supportWitness=" + supportWitness + ", " + "bindState=" + bindState + ", " + "bindStateRaw=" + bindStateRaw + ", " + "bindTip=" + bindTip + ", " + "withdrawFee=" + withdrawFee + ", " + "createdAt=" + createdAt + ", " + "authList=" + Arrays.toString(authList) + "]";
+        return "BankCard [" + "id=" + id + ", " + "bankId=" + bankId + ", " + "bank=" + bank + ", " + "bankEn=" + bankEn + ", " + "bankCode=" + bankCode + ", " + "account=" + account + ", " + "accountType=" + accountType + ", " + "country=" + country + ", " + "countryDisplay=" + countryDisplay + ", " + "region=" + region + ", " + "regionName=" + regionName + ", " + "swiftCode=" + swiftCode + ", " + "remark=" + remark + ", " + "status=" + status + ", " + "statusRaw=" + statusRaw + ", " + "witnessState=" + witnessState + ", " + "witnessStateRaw=" + witnessStateRaw + ", " + "supportWitness=" + supportWitness + ", " + "bindState=" + bindState + ", " + "bindStateRaw=" + bindStateRaw + ", " + "bindTip=" + bindTip + ", " + "bindFailReason=" + bindFailReason + ", " + "withdrawFee=" + withdrawFee + ", " + "createdAt=" + createdAt + ", " + "authList=" + Arrays.toString(authList) + "]";
     }
 }

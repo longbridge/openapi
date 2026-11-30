@@ -494,6 +494,9 @@ pub struct BankCard {
     /// Binding hint text
     #[serde(deserialize_with = "serde_utils::string_lenient")]
     pub bind_tip: String,
+    /// Why binding the card failed (empty unless binding failed)
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub bind_fail_reason: String,
     /// Withdrawal fee text, as returned by the server
     #[serde(deserialize_with = "serde_utils::string_lenient")]
     pub withdraw_fee: String,
@@ -692,6 +695,15 @@ pub struct StockTransferIn {
     /// Execution time (`None` when not executed)
     #[serde(with = "serde_utils::account_time_opt")]
     pub exec_at: Option<OffsetDateTime>,
+    /// Time the other broker agreed (`None` when not set)
+    #[serde(with = "serde_utils::account_time_opt")]
+    pub agree_at: Option<OffsetDateTime>,
+    /// Time the application was refused (`None` when not set)
+    #[serde(with = "serde_utils::account_time_opt")]
+    pub refuse_at: Option<OffsetDateTime>,
+    /// Time the application was cancelled (`None` when not set)
+    #[serde(with = "serde_utils::account_time_opt")]
+    pub cancel_at: Option<OffsetDateTime>,
     /// Remark
     #[serde(deserialize_with = "serde_utils::string_lenient")]
     pub remark: String,
@@ -2153,7 +2165,8 @@ mod tests {
             r#"{"list":[{"id":12345,"bank_id":"7","bank":"HSBC","bank_en":"HSBC",
                 "account":"012345678901","name":"CHAN TAI MAN","account_type":"saving",
                 "country":"Hong Kong","status":1,"witness_state":"3","support_witness":true,
-                "bind_state":1,"created_at":"1767196800","picture_urls":["k1"],
+                "bind_state":1,"bind_fail_reason":"name mismatch",
+                "created_at":"1767196800","picture_urls":["k1"],
                 "payee_street":"1 Road","auth_list":[
                     {"flow_id":"hk_edda","currency":"HKD","status":3,"message":"rejected",
                      "max_amount":"0","daily_max_count":0,"expiry_date":"0",
@@ -2173,6 +2186,10 @@ mod tests {
             "string code"
         );
         assert_eq!(card.bind_state, BankCardBindState::Bound, "bind code");
+        assert_eq!(
+            card.bind_fail_reason, "name mismatch",
+            "bind failure reason"
+        );
         assert!(card.support_witness, "bool");
         assert_eq!(
             card.created_at,
@@ -2239,7 +2256,8 @@ mod tests {
                 "name":"CHAN TAI MAN","contact_phone":"12345678","attachments":"[\"ai/x\"]",
                 "state":"已提交","state_code":0,"app_state":"noticed","can_modify":1,
                 "created_at":1764064746,"updated_at":"1764064746","process_at":0,
-                "exec_at":"0","cash":[],
+                "exec_at":"0","agree_at":1764064746,"refuse_at":"0",
+                "cancel_at":-2006054656,"cash":[],
                 "stocks":[{"code":"AAPL","name":"Apple","amount":"100","state":1,
                     "usi_attachments":["k"],"street_amount":"0","cost":"150.5"}]}],
                 "total":"1"}"#,
@@ -2255,6 +2273,9 @@ mod tests {
         assert!(record.created_at.is_some(), "created");
         assert!(record.process_at.is_none(), "0 placeholder");
         assert!(record.exec_at.is_none(), "\"0\" placeholder");
+        assert!(record.agree_at.is_some(), "agree time");
+        assert!(record.refuse_at.is_none(), "\"0\" placeholder");
+        assert!(record.cancel_at.is_none(), "negative placeholder");
         assert_eq!(
             record.stocks[0].state_code,
             TransferStockState::Succeeded,

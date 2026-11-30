@@ -24,6 +24,9 @@ public class StockTransferIn {
     private OffsetDateTime updatedAt;
     private OffsetDateTime processAt;
     private OffsetDateTime execAt;
+    private OffsetDateTime agreeAt;
+    private OffsetDateTime refuseAt;
+    private OffsetDateTime cancelAt;
     private String remark;
     private String reason;
     private TransferStock[] stocks;
@@ -196,6 +199,33 @@ public class StockTransferIn {
     }
 
     /**
+     * Returns the time the other broker agreed ({@code null} when not set).
+     *
+     * @return the time the other broker agreed
+     */
+    public OffsetDateTime getAgreeAt() {
+        return agreeAt;
+    }
+
+    /**
+     * Returns the time the application was refused ({@code null} when not set).
+     *
+     * @return the time the application was refused
+     */
+    public OffsetDateTime getRefuseAt() {
+        return refuseAt;
+    }
+
+    /**
+     * Returns the time the application was cancelled ({@code null} when not set).
+     *
+     * @return the time the application was cancelled
+     */
+    public OffsetDateTime getCancelAt() {
+        return cancelAt;
+    }
+
+    /**
      * Returns the remark.
      *
      * @return the remark
@@ -224,6 +254,6 @@ public class StockTransferIn {
 
     @Override
     public String toString() {
-        return "StockTransferIn [" + "id=" + id + ", " + "orderId=" + orderId + ", " + "market=" + market + ", " + "broker=" + broker + ", " + "brokerId=" + brokerId + ", " + "brokerEn=" + brokerEn + ", " + "brokerCode=" + brokerCode + ", " + "account=" + account + ", " + "state=" + state + ", " + "stateCode=" + stateCode + ", " + "stateCodeRaw=" + stateCodeRaw + ", " + "appState=" + appState + ", " + "canModify=" + canModify + ", " + "createdAt=" + createdAt + ", " + "updatedAt=" + updatedAt + ", " + "processAt=" + processAt + ", " + "execAt=" + execAt + ", " + "remark=" + remark + ", " + "reason=" + reason + ", " + "stocks=" + Arrays.toString(stocks) + "]";
+        return "StockTransferIn [" + "id=" + id + ", " + "orderId=" + orderId + ", " + "market=" + market + ", " + "broker=" + broker + ", " + "brokerId=" + brokerId + ", " + "brokerEn=" + brokerEn + ", " + "brokerCode=" + brokerCode + ", " + "account=" + account + ", " + "state=" + state + ", " + "stateCode=" + stateCode + ", " + "stateCodeRaw=" + stateCodeRaw + ", " + "appState=" + appState + ", " + "canModify=" + canModify + ", " + "createdAt=" + createdAt + ", " + "updatedAt=" + updatedAt + ", " + "processAt=" + processAt + ", " + "execAt=" + execAt + ", " + "agreeAt=" + agreeAt + ", " + "refuseAt=" + refuseAt + ", " + "cancelAt=" + cancelAt + ", " + "remark=" + remark + ", " + "reason=" + reason + ", " + "stocks=" + Arrays.toString(stocks) + "]";
     }
 }

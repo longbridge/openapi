@@ -556,6 +556,8 @@ pub(crate) struct BankCard {
     bind_state_raw: Option<i32>,
     /// Binding hint text
     bind_tip: String,
+    /// Why binding the card failed (empty unless binding failed)
+    bind_fail_reason: String,
     /// Withdrawal fee text, as returned by the server
     withdraw_fee: String,
     /// Time the card was added
@@ -691,6 +693,15 @@ pub(crate) struct StockTransferIn {
     /// Execution time (none when not executed)
     #[py(opt)]
     exec_at: Option<PyOffsetDateTimeWrapper>,
+    /// Time the other broker agreed (none when not set)
+    #[py(opt)]
+    agree_at: Option<PyOffsetDateTimeWrapper>,
+    /// Time the application was refused (none when not set)
+    #[py(opt)]
+    refuse_at: Option<PyOffsetDateTimeWrapper>,
+    /// Time the application was cancelled (none when not set)
+    #[py(opt)]
+    cancel_at: Option<PyOffsetDateTimeWrapper>,
     /// Remark
     remark: String,
     /// Reason (e.g. for a failure)
