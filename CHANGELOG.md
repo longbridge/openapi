@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **All SDKs:** `stock_transfers_in` / `stock_transfers_out` without a state filter now list every state. The server reads `state` as a plain int32, so leaving it out meant 0 — "submitted" — and completed, cancelled and failed applications were never returned. The SDK now sends `state=-1` (all states), as the Longbridge app's "All" filter does.
+
 ## [5.6.1] - 2026-11-28
 
 Republishes 5.6.0 with no code changes, because 5.6.0 did not reach every registry:
