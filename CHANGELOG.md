@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **Rust:** `SignalContext::signals()` and `SignalContext::signal()` (signal detail), and their blocking `SignalContextSync` equivalents, are no longer available for Longbridge Hong Kong accounts. They fail with the new `Error::NotAvailableForAccount` before any request is sent, e.g. `signals (/v1/signals) are not available for Longbridge Hong Kong accounts`. An account counts as Hong Kong when the account channel of the access token is `lb` or `lb_hk` (ignoring case and surrounding whitespace), and also when the token names no channel or is not a decodable JWT; the channel is read as for the account routes (the `ac` claim, else `account_channel` inside `sub`, else a top-level `account_channel`). Other channels (`lb_sg`, `lbsg`, `lbus`, `lb_us`, `lb_papertrading`, ...) are unaffected, as is `security_facts()`. `SignalContext` is exposed by the Rust SDK only; through `into_simple_error()` the new error is kind `Other` with that message, as any binding that adds these calls would report it. `Error` gains the `NotAvailableForAccount` variant, so an exhaustive `match` on it needs a new arm.
+
 ## [5.6.1] - 2026-11-28
 
 Republishes 5.6.0 with no code changes, because 5.6.0 did not reach every registry:

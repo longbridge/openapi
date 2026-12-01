@@ -2,10 +2,11 @@
 //!
 //! The account (ATM / reward-center) routes take the account channel of the
 //! signed-in account (`account_channel`, e.g. `lb`) as a query parameter, as
-//! the Longbridge app and MCP server send it. The SDK reads it from the access
-//! token, which is a JWT for both API-key and OAuth sessions. The payload is
-//! only decoded, never verified: the gateway remains the authority on the
-//! token.
+//! the Longbridge app and MCP server send it, and some APIs are not offered to
+//! Longbridge Hong Kong accounts (see [`is_hong_kong_account`]). The SDK reads
+//! the channel from the access token, which is a JWT for both API-key and
+//! OAuth sessions. The payload is only decoded, never verified: the gateway
+//! remains the authority on the token.
 
 use serde_json::Value;
 
@@ -45,6 +46,24 @@ pub(crate) fn account_channel(token: &str) -> Option<String> {
             .or_else(|| claims.get("account_channel").and_then(non_empty))
             .unwrap_or_else(|| DEFAULT_ACCOUNT_CHANNEL.to_string()),
     )
+}
+
+/// Account channels of Longbridge Hong Kong accounts, compared
+/// case-insensitively.
+const HONG_KONG_ACCOUNT_CHANNELS: &[&str] = &["lb", "lb_hk"];
+
+/// Whether an access token belongs to a Longbridge Hong Kong account.
+///
+/// True when its account channel (see [`account_channel`]) is `lb` or
+/// `lb_hk`, ignoring case and surrounding whitespace, and also when the token
+/// names no channel or cannot be decoded. Any other channel (`lb_sg`, `lbus`,
+/// `lb_papertrading`, ...) is not a Hong Kong account.
+pub(crate) fn is_hong_kong_account(token: &str) -> bool {
+    account_channel(token).is_none_or(|channel| {
+        HONG_KONG_ACCOUNT_CHANNELS
+            .iter()
+            .any(|hk| channel.eq_ignore_ascii_case(hk))
+    })
 }
 
 /// Decodes unpadded (or padded) base64url; `None` on an invalid character.
@@ -161,6 +180,30 @@ mod tests {
             None,
             "payload not an object"
         );
+    }
+
+    #[test]
+    fn hong_kong_accounts() {
+        for (claims, hk) in [
+            (r#"{"ac":"lb"}"#, true),
+            (r#"{"ac":"lb_hk"}"#, true),
+            (r#"{"ac":"LB"}"#, true),
+            (r#"{"ac":" Lb_Hk "}"#, true),
+            (r#"{"sub":"{\"account_channel\":\"lb\"}"}"#, true),
+            (r#"{"account_channel":"lb_hk"}"#, true),
+            (r#"{"sub":"x"}"#, true),
+            (r#"{"ac":"lb_sg"}"#, false),
+            (r#"{"ac":"lbsg"}"#, false),
+            (r#"{"ac":"lbus"}"#, false),
+            (r#"{"ac":"lb_us"}"#, false),
+            (r#"{"ac":"lb_papertrading"}"#, false),
+            (r#"{"sub":"{\"account_channel\":\"lb_sg\"}"}"#, false),
+        ] {
+            assert_eq!(is_hong_kong_account(&token(claims)), hk, "{claims}");
+        }
+        assert!(is_hong_kong_account("opaque-token"), "not a JWT");
+        assert!(is_hong_kong_account("a.!!!.c"), "invalid base64");
+        assert!(is_hong_kong_account(""), "empty token");
     }
 
     #[test]

@@ -15,8 +15,8 @@ use crate::{
         RewardRecordsResponse, StockTransferInResponse, StockTransferOut, StockTransferOutResponse,
         WithdrawalsResponse, core,
         requests::{GetCouponOrdersQuery, GetEddaApplicationsQuery},
-        token,
     },
+    token,
 };
 
 struct InnerAssetContext {
