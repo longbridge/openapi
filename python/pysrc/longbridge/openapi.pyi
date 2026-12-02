@@ -144,6 +144,12 @@ class HttpClient:
         """
         Performs a HTTP reqest
 
+        The signal APIs (``/v1/signals`` and ``/v1/signals/...``) are not
+        available for Longbridge Hong Kong accounts: for such a token the call
+        raises ``OpenApiException`` (kind ``OpenApi``, code ``-403001``,
+        message ``signals are not available for this account``) without
+        sending a request.
+
         Examples:
             ::
 
@@ -170,6 +176,12 @@ class HttpClient:
     ) -> Awaitable[Any]:
         """
         Performs an async HTTP request. Returns an awaitable; must be awaited inside asyncio.
+
+        The signal APIs (``/v1/signals`` and ``/v1/signals/...``) are not
+        available for Longbridge Hong Kong accounts: for such a token the call
+        raises ``OpenApiException`` (kind ``OpenApi``, code ``-403001``,
+        message ``signals are not available for this account``) without
+        sending a request.
 
         Args:
             method: HTTP method (e.g. "get", "post").

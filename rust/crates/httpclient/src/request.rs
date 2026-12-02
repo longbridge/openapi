@@ -17,7 +17,9 @@ use reqwest::{
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 
 use crate::{
-    AuthConfig, HttpClient, HttpClientError, HttpClientResult,
+    AuthConfig, HttpClient, HttpClientError, HttpClientResult, SIGNALS_NOT_AVAILABLE_CODE,
+    account::{is_hong_kong_account, is_signals_path},
+    error::SIGNALS_NOT_AVAILABLE_MESSAGE,
     signature::{SignatureParams, signature},
     timestamp::Timestamp,
 };
@@ -328,6 +330,23 @@ where
             }
         };
 
+        // The signal APIs are not offered to Longbridge Hong Kong accounts:
+        // refuse them here, before anything is sent, so every caller (the SDK
+        // contexts and the raw `HttpClient.request` of each binding) gets the
+        // same error.
+        if is_signals_path(&self.path) {
+            let token = access_token
+                .strip_prefix("Bearer ")
+                .unwrap_or(&access_token);
+            if is_hong_kong_account(token) {
+                return Err(HttpClientError::OpenApi {
+                    code: SIGNALS_NOT_AVAILABLE_CODE,
+                    message: SIGNALS_NOT_AVAILABLE_MESSAGE.to_string(),
+                    trace_id: String::new(),
+                });
+            }
+        }
+
         // Short-circuit region-limited endpoints with a single unified error,
         // instead of forwarding a request the target data center cannot serve.
         if let Some(required) = self.dc_restrict
@@ -620,5 +639,177 @@ mod tests {
         };
 
         assert!(is_too_many_requests(&err));
+    }
+
+    /// The signal APIs are refused for Longbridge Hong Kong accounts before
+    /// anything is sent, whatever the spelling of the path.
+    mod signals {
+        use std::sync::{Arc, Mutex};
+
+        use longbridge_oauth::OAuth;
+        use reqwest::Method;
+        use serde_json::Value;
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+        use crate::{
+            HttpClient, HttpClientConfig, HttpClientError, Json, SIGNALS_NOT_AVAILABLE_CODE,
+            account::samples::{hong_kong_tokens, other_tokens},
+        };
+
+        const SIGNALS_PATHS: &[&str] = &[
+            "/v1/signals",
+            "/v1/./signals",
+            "//v1/signals",
+            "/v1/signals/",
+            "/v1/%73ignals",
+            "/v1/signals?x=1",
+            "/v1/signals/abc",
+        ];
+
+        /// A local server answering every request with an empty success and
+        /// recording each request line.
+        async fn mock_server() -> (String, Arc<Mutex<Vec<String>>>) {
+            let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+                .await
+                .expect("bind a local port");
+            let addr = listener.local_addr().expect("local address");
+            let requests = Arc::new(Mutex::new(Vec::new()));
+            let seen = requests.clone();
+            tokio::spawn(async move {
+                loop {
+                    let Ok((mut socket, _)) = listener.accept().await else {
+                        return;
+                    };
+                    let mut buf = vec![0u8; 8192];
+                    let n = socket.read(&mut buf).await.unwrap_or(0);
+                    let request = String::from_utf8_lossy(&buf[..n]).to_string();
+                    seen.lock()
+                        .expect("request log lock")
+                        .push(request.lines().next().unwrap_or_default().to_string());
+                    let body = r#"{"code":0,"message":"","data":{}}"#;
+                    let reply = format!(
+                        "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
+                        body.len()
+                    );
+                    let _ = socket.write_all(reply.as_bytes()).await;
+                }
+            });
+            (format!("http://{addr}"), requests)
+        }
+
+        async fn get(client: &HttpClient, path: &str) -> Result<Value, HttpClientError> {
+            client
+                .request(Method::GET, path)
+                .response::<Json<Value>>()
+                .send()
+                .await
+                .map(|resp| resp.0)
+        }
+
+        fn assert_refused(result: Result<Value, HttpClientError>, context: &str) {
+            match result {
+                Err(HttpClientError::OpenApi {
+                    code,
+                    message,
+                    trace_id,
+                }) => {
+                    assert_eq!(code, SIGNALS_NOT_AVAILABLE_CODE, "{context}");
+                    assert_eq!(
+                        message, "signals are not available for this account",
+                        "{context}"
+                    );
+                    assert!(trace_id.is_empty(), "{context}");
+                }
+                other => panic!("{context}: expected the signals error, got {other:?}"),
+            }
+        }
+
+        fn apikey_client(url: &str, token: &str) -> HttpClient {
+            HttpClient::new(
+                HttpClientConfig::from_apikey("app_key", "app_secret", token).http_url(url),
+            )
+        }
+
+        #[tokio::test]
+        async fn hong_kong_accounts_are_refused() {
+            let (url, requests) = mock_server().await;
+            for (label, token) in hong_kong_tokens() {
+                let clients = [
+                    ("api key", apikey_client(&url, &token)),
+                    (
+                        "oauth",
+                        HttpClient::new(
+                            HttpClientConfig::from_oauth(OAuth::from_token(token.clone()))
+                                .http_url(&url),
+                        ),
+                    ),
+                ];
+                for (auth, client) in &clients {
+                    for path in SIGNALS_PATHS {
+                        assert_refused(get(client, path).await, &format!("{auth} {label} {path}"));
+                    }
+                    // `send_events` goes through the same check.
+                    let events = client
+                        .request(Method::GET, "/v1/signals")
+                        .send_events()
+                        .await;
+                    assert!(
+                        matches!(
+                            events,
+                            Err(HttpClientError::OpenApi {
+                                code: SIGNALS_NOT_AVAILABLE_CODE,
+                                ..
+                            })
+                        ),
+                        "{auth} {label}: send_events refused"
+                    );
+                }
+            }
+            assert!(
+                requests.lock().expect("request log lock").is_empty(),
+                "no request sent: {:?}",
+                requests.lock().expect("request log lock")
+            );
+        }
+
+        #[tokio::test]
+        async fn other_requests_are_sent() {
+            let (url, requests) = mock_server().await;
+            let mut expected = 0;
+            for (label, token) in hong_kong_tokens() {
+                let client = apikey_client(&url, &token);
+                for path in ["/v1/security_facts", "/v1/facts/security_facts"] {
+                    get(&client, path)
+                        .await
+                        .unwrap_or_else(|err| panic!("{label} {path}: {err}"));
+                    expected += 1;
+                }
+            }
+            for (label, token) in other_tokens() {
+                let clients = [
+                    ("api key", apikey_client(&url, &token)),
+                    (
+                        "oauth",
+                        HttpClient::new(
+                            HttpClientConfig::from_oauth(OAuth::from_token(token.clone()))
+                                .http_url(&url),
+                        ),
+                    ),
+                ];
+                for (auth, client) in &clients {
+                    for path in ["/v1/signals", "/v1/signals/abc"] {
+                        get(client, path)
+                            .await
+                            .unwrap_or_else(|err| panic!("{auth} {label} {path}: {err}"));
+                        expected += 1;
+                    }
+                }
+            }
+            assert_eq!(
+                requests.lock().expect("request log lock").len(),
+                expected,
+                "every allowed request reached the server"
+            );
+        }
     }
 }

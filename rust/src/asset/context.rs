@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use longbridge_httpcli::{DcRegion, HttpClient, Json, Method};
+use longbridge_httpcli::{DcRegion, HttpClient, Json, Method, account::account_channel};
 use serde::{Serialize, de::DeserializeOwned};
 use tracing::{Subscriber, dispatcher, instrument::WithSubscriber};
 
@@ -16,7 +16,6 @@ use crate::{
         WithdrawalsResponse, core,
         requests::{GetCouponOrdersQuery, GetEddaApplicationsQuery},
     },
-    token,
 };
 
 struct InnerAssetContext {
@@ -120,7 +119,7 @@ impl AssetContext {
                 .access_token()
                 .await
                 .ok()
-                .and_then(|token| token::account_channel(&token))
+                .and_then(|token| account_channel(&token))
         } else {
             None
         };

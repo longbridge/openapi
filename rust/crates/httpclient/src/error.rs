@@ -115,6 +115,20 @@ pub enum HttpClientError {
     Sse(String),
 }
 
+/// The [`HttpClientError::OpenApi`] code of the error returned, before any
+/// request is sent, for a signal API (`/v1/signals`, `/v1/signals/{id}`)
+/// called with the token of a Longbridge Hong Kong account (see
+/// [`crate::account::is_hong_kong_account`]). Its message is
+/// `signals are not available for this account`.
+///
+/// OpenAPI business error codes are positive (e.g. `301600`, `401003`), so
+/// errors raised by the SDK itself use negative codes and cannot collide
+/// with a code the server returns.
+pub const SIGNALS_NOT_AVAILABLE_CODE: i32 = -403001;
+
+/// The message of the [`SIGNALS_NOT_AVAILABLE_CODE`] error.
+pub(crate) const SIGNALS_NOT_AVAILABLE_MESSAGE: &str = "signals are not available for this account";
+
 /// Suffix appended to [`HttpClientError::DcRegionRestricted`] messages that
 /// tells the caller which API to use instead.
 struct DcRegionHint(Option<&'static str>);

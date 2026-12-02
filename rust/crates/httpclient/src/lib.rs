@@ -5,6 +5,7 @@
 #![cfg_attr(docsrs, feature(doc_cfg))]
 #![warn(missing_docs)]
 
+pub mod account;
 mod client;
 mod config;
 mod error;
@@ -15,7 +16,7 @@ mod timestamp;
 
 pub use client::HttpClient;
 pub use config::{AuthConfig, HttpClientConfig};
-pub use error::{HttpClientError, HttpClientResult, HttpError};
+pub use error::{HttpClientError, HttpClientResult, HttpError, SIGNALS_NOT_AVAILABLE_CODE};
 pub use eventsource_stream::Event as SseEvent;
 pub use longbridge_geo::{DC_REGION_HEADER, DcRegion, is_cn};
 pub use qs::QsError;

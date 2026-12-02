@@ -4,7 +4,7 @@ use longbridge_httpcli::{HttpClient, Json, Method};
 use serde::Deserialize;
 use tracing::{Subscriber, dispatcher, instrument::WithSubscriber};
 
-use crate::{Config, Error, Result, signal::types::*, token};
+use crate::{Config, Result, signal::types::*};
 
 struct InnerSignalContext {
     http_cli: HttpClient,
@@ -46,39 +46,21 @@ impl SignalContext {
         self.0.log_subscriber.clone()
     }
 
-    /// Fails with [`Error::NotAvailableForAccount`] when the access token
-    /// belongs to a Longbridge Hong Kong account (see
-    /// [`token::is_hong_kong_account`]), before any request is sent. A token
-    /// that cannot be obtained fails with its own error.
-    async fn ensure_not_hong_kong(&self, api: &'static str, path: &str) -> Result<()> {
-        let token = self.0.http_cli.access_token().await?;
-        if token::is_hong_kong_account(&token) {
-            return Err(Error::NotAvailableForAccount {
-                api,
-                path: path.to_string(),
-                account: "Longbridge Hong Kong",
-            });
-        }
-        Ok(())
-    }
-
     /// Query signals, filtered by symbol, strategy, catalyst and time range.
     ///
     /// Path: `GET /v1/signals`
     ///
     /// Not available for Longbridge Hong Kong accounts: when the access
     /// token's account channel is `lb` or `lb_hk` (ignoring case), or the
-    /// token names no channel or cannot be decoded, this fails with
-    /// [`Error::NotAvailableForAccount`] without sending a request.
+    /// token names no channel or cannot be decoded, this fails without
+    /// sending a request, with an OpenAPI error whose code is
+    /// [`SIGNALS_NOT_AVAILABLE_CODE`](longbridge_httpcli::SIGNALS_NOT_AVAILABLE_CODE)
+    /// and message `signals are not available for this account`.
     pub async fn signals(&self, opts: SignalsOptions) -> Result<SignalsResponse> {
-        const PATH: &str = "/v1/signals";
-        self.ensure_not_hong_kong("signals", PATH)
-            .with_subscriber(self.0.log_subscriber.clone())
-            .await?;
         Ok(self
             .0
             .http_cli
-            .request(Method::GET, PATH)
+            .request(Method::GET, "/v1/signals")
             .query_params(opts)
             .response::<Json<SignalsResponse>>()
             .send()
@@ -93,22 +75,19 @@ impl SignalContext {
     /// Path: `GET /v1/signals/{signal_id}`
     ///
     /// Not available for Longbridge Hong Kong accounts, like
-    /// [`Self::signals`]: fails with [`Error::NotAvailableForAccount`]
-    /// without sending a request.
+    /// [`Self::signals`]: fails with the same error without sending a
+    /// request.
     pub async fn signal(&self, signal_id: impl Into<String>) -> Result<Signal> {
         #[derive(Debug, Deserialize)]
         struct Response {
             signal: Signal,
         }
 
-        let path = format!("/v1/signals/{}", signal_id.into());
-        self.ensure_not_hong_kong("signal details", &path)
-            .with_subscriber(self.0.log_subscriber.clone())
-            .await?;
+        let signal_id = signal_id.into();
         Ok(self
             .0
             .http_cli
-            .request(Method::GET, path)
+            .request(Method::GET, format!("/v1/signals/{signal_id}"))
             .response::<Json<Response>>()
             .send()
             .with_subscriber(self.0.log_subscriber.clone())
@@ -149,44 +128,25 @@ impl SignalContext {
 
 #[cfg(test)]
 mod tests {
-    use std::sync::Arc;
+    use std::sync::{Arc, Mutex};
 
+    use longbridge_httpcli::{
+        HttpClientError, SIGNALS_NOT_AVAILABLE_CODE,
+        account::samples::{hong_kong_tokens, other_tokens, token},
+    };
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
     use super::*;
+    use crate::{Error, SimpleErrorKind};
 
-    /// An unsigned API-key style JWT (`hk_m_` on the header segment) whose
-    /// payload is `claims`.
-    fn token(claims: &str) -> String {
-        const ALPHABET: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
-        let encode = |bytes: &[u8]| {
-            let mut out = String::new();
-            for chunk in bytes.chunks(3) {
-                let mut acc = 0u32;
-                for (i, b) in chunk.iter().enumerate() {
-                    acc |= u32::from(*b) << (16 - 8 * i);
-                }
-                for i in 0..=chunk.len() {
-                    out.push(ALPHABET[((acc >> (18 - 6 * i)) & 63) as usize] as char);
-                }
-            }
-            out
-        };
-        format!(
-            "hk_m_{}.{}.sig",
-            encode(br#"{"alg":"none"}"#),
-            encode(claims.as_bytes())
-        )
-    }
-
-    /// A local server that answers every request with `body` and counts the
-    /// requests it received.
-    async fn mock_server(body: &'static str) -> (String, Arc<std::sync::Mutex<Vec<String>>>) {
+    /// A local server that answers every request with `body` and records
+    /// each request line.
+    async fn mock_server(body: &'static str) -> (String, Arc<Mutex<Vec<String>>>) {
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
             .await
             .expect("bind a local port");
         let addr = listener.local_addr().expect("local address");
-        let requests = Arc::new(std::sync::Mutex::new(Vec::new()));
+        let requests = Arc::new(Mutex::new(Vec::new()));
         let seen = requests.clone();
         tokio::spawn(async move {
             loop {
@@ -215,52 +175,53 @@ mod tests {
         ))
     }
 
+    fn assert_refused(err: Error, context: &str) {
+        assert!(
+            matches!(
+                &err,
+                Error::HttpClient(HttpClientError::OpenApi {
+                    code: SIGNALS_NOT_AVAILABLE_CODE,
+                    ..
+                })
+            ),
+            "{context}: {err:?}"
+        );
+        assert_eq!(
+            err.openapi_error_code(),
+            Some(SIGNALS_NOT_AVAILABLE_CODE as i64),
+            "{context}"
+        );
+        let simple = err.into_simple_error();
+        assert_eq!(
+            simple.kind(),
+            SimpleErrorKind::OpenApi,
+            "{context}: binding kind"
+        );
+        assert_eq!(
+            simple.code(),
+            Some(SIGNALS_NOT_AVAILABLE_CODE as i64),
+            "{context}: binding code"
+        );
+        assert_eq!(
+            simple.message(),
+            "signals are not available for this account",
+            "{context}: binding message"
+        );
+    }
+
     /// Hong Kong accounts are refused before anything is sent.
     #[tokio::test(flavor = "multi_thread")]
     async fn hong_kong_accounts_are_refused() {
         let (url, requests) = mock_server(r#"{"code":0,"message":"","data":{}}"#).await;
-        for access_token in [
-            token(r#"{"ac":"lb"}"#),
-            token(r#"{"ac":"lb_hk"}"#),
-            token(r#"{"ac":"LB"}"#),
-            token(r#"{"sub":"{\"account_channel\":\"lb_hk\"}"}"#),
-            token(r#"{"sub":"x"}"#),
-            "opaque-token".to_string(),
-        ] {
+        for (label, access_token) in hong_kong_tokens() {
             let ctx = context(&url, &access_token);
             let err = ctx
                 .signals(SignalsOptions::default())
                 .await
                 .expect_err("signals refused");
-            assert!(
-                matches!(
-                    &err,
-                    Error::NotAvailableForAccount {
-                        api: "signals",
-                        account: "Longbridge Hong Kong",
-                        ..
-                    }
-                ),
-                "{access_token}: {err:?}"
-            );
-            assert_eq!(
-                err.to_string(),
-                "signals (/v1/signals) are not available for Longbridge Hong Kong accounts",
-                "{access_token}"
-            );
+            assert_refused(err, &format!("{label}: signals"));
             let err = ctx.signal("123").await.expect_err("signal detail refused");
-            assert_eq!(
-                err.to_string(),
-                "signal details (/v1/signals/123) are not available for Longbridge Hong Kong accounts",
-                "{access_token}"
-            );
-            let simple = err.into_simple_error();
-            assert_eq!(simple.kind(), crate::SimpleErrorKind::Other, "binding kind");
-            assert!(
-                simple.message().contains("Longbridge Hong Kong"),
-                "binding message: {}",
-                simple.message()
-            );
+            assert_refused(err, &format!("{label}: signal"));
         }
         assert!(
             requests.lock().expect("request log lock").is_empty(),
@@ -276,17 +237,22 @@ mod tests {
             r#"{"code":0,"message":"","data":{"signals":[],"signal":{"id":"123","created_at":"1700000000000","updated_at":"1700000000000"}}}"#,
         )
         .await;
-        for channel in ["lb_sg", "lbus", "lb_papertrading"] {
-            let ctx = context(&url, &token(&format!(r#"{{"ac":"{channel}"}}"#)));
+        let tokens = other_tokens();
+        for (label, access_token) in &tokens {
+            let ctx = context(&url, access_token);
             ctx.signals(SignalsOptions::default())
                 .await
-                .unwrap_or_else(|err| panic!("{channel}: signals sent: {err}"));
+                .unwrap_or_else(|err| panic!("{label}: signals sent: {err}"));
             ctx.signal("123")
                 .await
-                .unwrap_or_else(|err| panic!("{channel}: signal sent: {err}"));
+                .unwrap_or_else(|err| panic!("{label}: signal sent: {err}"));
         }
         let requests = requests.lock().expect("request log lock").clone();
-        assert_eq!(requests.len(), 6, "two requests per channel: {requests:?}");
+        assert_eq!(
+            requests.len(),
+            tokens.len() * 2,
+            "two requests per token: {requests:?}"
+        );
         for pair in requests.chunks(2) {
             assert!(pair[0].starts_with("GET /v1/signals"), "{}", pair[0]);
             assert!(pair[1].starts_with("GET /v1/signals/123 "), "{}", pair[1]);

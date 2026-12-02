@@ -75,21 +75,6 @@ pub enum Error {
     /// A conversation event stream ended before a final result was observed
     #[error("conversation stream ended before a final result was observed")]
     ConversationStreamEnded,
-
-    /// The API is not offered to the account the access token belongs to.
-    ///
-    /// Returned before any request is sent, e.g. by
-    /// [`SignalContext::signals`](crate::SignalContext::signals) for a
-    /// Longbridge Hong Kong account.
-    #[error("{api} ({path}) are not available for {account} accounts")]
-    NotAvailableForAccount {
-        /// What is not available, e.g. `signals`
-        api: &'static str,
-        /// The API path that was requested
-        path: String,
-        /// The kind of account, e.g. `Longbridge Hong Kong`
-        account: &'static str,
-    },
 }
 
 impl Error {
@@ -156,8 +141,7 @@ impl Error {
             | Error::UnknownCommand(_)
             | Error::HttpClient(_)
             | Error::WsClient(_)
-            | Error::ConversationStreamEnded
-            | Error::NotAvailableForAccount { .. } => SimpleError::Other(self.to_string()),
+            | Error::ConversationStreamEnded => SimpleError::Other(self.to_string()),
             #[cfg(feature = "blocking")]
             Error::Blocking(_) => SimpleError::Other(self.to_string()),
         }
