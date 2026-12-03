@@ -5797,6 +5797,7 @@ convert(const lb_bank_card_t* info)
   out.bind_state = convert(info->bind_state);
   out.bind_state_raw = info->bind_state_raw ? std::optional<int32_t>(*info->bind_state_raw) : std::nullopt;
   out.bind_tip = std::string(info->bind_tip ? info->bind_tip : "");
+  out.bind_fail_reason = std::string(info->bind_fail_reason ? info->bind_fail_reason : "");
   out.withdraw_fee = std::string(info->withdraw_fee ? info->withdraw_fee : "");
   out.created_at = info->created_at ? std::optional<int64_t>(*info->created_at) : std::nullopt;
   out.auth_list = convert_asset_list<asset::BankCardAuthorization>(info->auth_list, info->num_auth_list);
@@ -5862,6 +5863,9 @@ convert(const lb_stock_transfer_in_t* info)
   out.updated_at = info->updated_at ? std::optional<int64_t>(*info->updated_at) : std::nullopt;
   out.process_at = info->process_at ? std::optional<int64_t>(*info->process_at) : std::nullopt;
   out.exec_at = info->exec_at ? std::optional<int64_t>(*info->exec_at) : std::nullopt;
+  out.agree_at = info->agree_at ? std::optional<int64_t>(*info->agree_at) : std::nullopt;
+  out.refuse_at = info->refuse_at ? std::optional<int64_t>(*info->refuse_at) : std::nullopt;
+  out.cancel_at = info->cancel_at ? std::optional<int64_t>(*info->cancel_at) : std::nullopt;
   out.remark = std::string(info->remark ? info->remark : "");
   out.reason = std::string(info->reason ? info->reason : "");
   out.stocks = convert_asset_list<asset::TransferStock>(info->stocks, info->num_stocks);

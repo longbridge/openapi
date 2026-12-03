@@ -469,6 +469,8 @@ export declare class BankCard {
   get bindStateRaw(): number | null
   /** Binding hint text */
   get bindTip(): string
+  /** Why binding the card failed (empty unless binding failed) */
+  get bindFailReason(): string
   /** Withdrawal fee text, as returned by the server */
   get withdrawFee(): string
   /** Time the card was added */
@@ -5200,6 +5202,12 @@ export declare class StockTransferIn {
   get processAt(): Date | null
   /** Execution time (none when not executed) */
   get execAt(): Date | null
+  /** Time the other broker agreed (none when not set) */
+  get agreeAt(): Date | null
+  /** Time the application was refused (none when not set) */
+  get refuseAt(): Date | null
+  /** Time the application was cancelled (none when not set) */
+  get cancelAt(): Date | null
   /** Remark */
   get remark(): string
   /** Reason (e.g. for a failure) */

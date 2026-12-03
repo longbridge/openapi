@@ -501,6 +501,8 @@ struct BankCard
   std::optional<int32_t> bind_state_raw;
   /// Binding hint text
   std::string bind_tip;
+  /// Why binding the card failed (empty unless binding failed)
+  std::string bind_fail_reason;
   /// Withdrawal fee text, as returned by the server
   std::string withdraw_fee;
   /// Time the card was added as a unix timestamp (null when not set)
@@ -614,6 +616,12 @@ struct StockTransferIn
   std::optional<int64_t> process_at;
   /// Execution time as a unix timestamp (null when not executed)
   std::optional<int64_t> exec_at;
+  /// Time the other broker agreed as a unix timestamp (null when not set)
+  std::optional<int64_t> agree_at;
+  /// Time the application was refused as a unix timestamp (null when not set)
+  std::optional<int64_t> refuse_at;
+  /// Time the application was cancelled as a unix timestamp (null when not set)
+  std::optional<int64_t> cancel_at;
   /// Remark
   std::string remark;
   /// Reason (e.g. for a failure)

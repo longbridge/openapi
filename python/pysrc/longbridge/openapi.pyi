@@ -13773,6 +13773,11 @@ class BankCard:
     Binding hint text
     """
 
+    bind_fail_reason: str
+    """
+    Why binding the card failed (empty unless binding failed)
+    """
+
     withdraw_fee: str
     """
     Withdrawal fee text, as returned by the server
@@ -14014,6 +14019,21 @@ class StockTransferIn:
     exec_at: Optional[datetime]
     """
     Execution time (none when not executed)
+    """
+
+    agree_at: Optional[datetime]
+    """
+    Time the other broker agreed (none when not set)
+    """
+
+    refuse_at: Optional[datetime]
+    """
+    Time the application was refused (none when not set)
+    """
+
+    cancel_at: Optional[datetime]
+    """
+    Time the application was cancelled (none when not set)
     """
 
     remark: str

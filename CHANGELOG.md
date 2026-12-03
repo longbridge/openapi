@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **All SDKs:** `BankCard` gains `bind_fail_reason`, why binding the card failed (empty unless it failed), and `StockTransferIn` gains `agree_at`, `refuse_at` and `cancel_at`, which `StockTransferOut` already had. `GET /v2/account/bank-cards` and `GET /v1/account/stock-transfers/in` return them, but the SDK dropped them. The times decode like the other transfer times (placeholders such as `0`, 1970 or negative values are `None`). C: `lb_bank_card_t.bind_fail_reason` and `lb_stock_transfer_in_t.agree_at` / `refuse_at` / `cancel_at`, appended as the last members so the existing members keep their offsets. C++ / Java (`getBindFailReason()`, `getAgreeAt()` etc.) / Node.js (`bindFailReason`, `agreeAt` etc.) / Python (stub updated): the same fields.
+
 ### Fixed
 
 - **All SDKs:** `stock_transfers_in` / `stock_transfers_out` without a state filter now list every state. The server reads `state` as a plain int32, so leaving it out meant 0 — "submitted" — and completed, cancelled and failed applications were never returned. The SDK now sends `state=-1` (all states), as the Longbridge app's "All" filter does.
