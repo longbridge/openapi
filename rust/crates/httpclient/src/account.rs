@@ -70,25 +70,57 @@ pub fn is_hong_kong_account(token: &str) -> bool {
     })
 }
 
+/// How many times [`is_signals_path`] percent-decodes a path at most.
+const MAX_PATH_DECODES: usize = 5;
+
 /// Whether a request path addresses the signal APIs: `/v1/signals` or
 /// anything under `/v1/signals/`.
 ///
-/// The path is normalized first, so spelling variants reach the same
-/// decision: the query string and fragment are dropped, percent-encoding is
-/// decoded, repeated and trailing slashes are ignored, `.` segments are
-/// dropped and `..` segments remove the previous one. Segments are compared
-/// ignoring ASCII case.
+/// The path is refused when its raw form or any percent-decoded form matches:
+/// it is decoded repeatedly until it no longer changes (at most five times),
+/// and each form is checked, so an encoded slash cannot hide the prefix in
+/// either direction (`/v1%2Fsignals` decodes to a match; `/v1/signals/x%2F..`
+/// matches as sent). Each form is normalized the way the URL parser treats
+/// a request path: tabs, line feeds and carriage returns are removed, `\`
+/// counts as `/`, the query string and fragment are dropped, repeated and
+/// trailing slashes are ignored, `.` segments are dropped and `..` segments
+/// remove the previous one (`%2e` counts as a dot), a `;` parameter is
+/// ignored and segments are compared ignoring ASCII case.
 pub fn is_signals_path(path: &str) -> bool {
+    let mut form = path.to_string();
+    if normalized_is_signals(&form) {
+        return true;
+    }
+    for _ in 0..MAX_PATH_DECODES {
+        let decoded = percent_decode_str(&form).decode_utf8_lossy().into_owned();
+        if decoded == form {
+            break;
+        }
+        if normalized_is_signals(&decoded) {
+            return true;
+        }
+        form = decoded;
+    }
+    false
+}
+
+/// [`is_signals_path`] for one form of the path, without decoding it.
+fn normalized_is_signals(path: &str) -> bool {
+    let path: String = path
+        .chars()
+        .filter(|c| !matches!(c, '\t' | '\n' | '\r'))
+        .map(|c| if c == '\\' { '/' } else { c })
+        .collect();
     let path = path.split(['?', '#']).next().unwrap_or_default();
-    let decoded = percent_decode_str(path).decode_utf8_lossy();
     let mut segments: Vec<&str> = Vec::new();
-    for segment in decoded.split('/') {
-        match segment {
-            "" | "." => {}
-            ".." => {
+    for segment in path.split('/') {
+        let name = segment.split(';').next().unwrap_or_default();
+        match name.to_ascii_lowercase().as_str() {
+            "" | "." | "%2e" => {}
+            ".." | ".%2e" | "%2e." | "%2e%2e" => {
                 segments.pop();
             }
-            segment => segments.push(segment),
+            _ => segments.push(name),
         }
     }
     matches!(
@@ -198,6 +230,43 @@ pub mod samples {
             ),
         ]
     }
+
+    /// Request paths that address the signal APIs, however they are spelled.
+    pub const SIGNALS_PATHS: &[&str] = &[
+        "/v1/signals",
+        "/v1/./signals",
+        "//v1/signals",
+        "/v1//signals",
+        "/v1/signals/",
+        "/v1/%73ignals",
+        "/v1/signals?x=1",
+        "/v1/signals#f",
+        "/v1/signals/abc",
+        "/v1/signals/x%2F..%2F..",
+        "/v1%2Fsignals",
+        "/v1/signals%2F",
+        "/v1%5Csignals",
+        "/v1\\signals",
+        "/v1/sig\tnals",
+        "/v1/sig\r\nnals",
+        "/V1/SIGNALS",
+        "/v1/signals;x=1",
+        "/v1/x/../signals/abc",
+        "/v1/x/%2e%2e/signals",
+        "/v1/%252Fsignals/../signals",
+        "/v1/%2573ignals",
+        "v1/signals",
+    ];
+
+    /// Request paths that do not address the signal APIs.
+    pub const OTHER_PATHS: &[&str] = &[
+        "/v1/signalsx",
+        "/v2/signals",
+        "/v1/quote/signals",
+        "/v1/security_facts?q=signals",
+        "/v1/security_facts",
+        "/v1/facts/security_facts",
+    ];
 
     /// Tokens of other accounts, with a label for assertion messages.
     pub fn other_tokens() -> Vec<(&'static str, String)> {
@@ -315,34 +384,16 @@ mod tests {
 
     #[test]
     fn signals_paths() {
-        for path in [
-            "/v1/signals",
-            "/v1/signals/",
-            "/v1/signals/abc",
-            "/v1/signals?x=1",
-            "/v1/signals#f",
-            "/v1/./signals",
-            "//v1/signals",
-            "/v1//signals",
-            "/v1/%73ignals",
-            "/v1%2Fsignals",
-            "/v1/x/../signals/abc",
-            "/V1/Signals",
-            "v1/signals",
-        ] {
-            assert!(is_signals_path(path), "{path}");
+        for path in SIGNALS_PATHS {
+            assert!(is_signals_path(path), "{path:?}");
         }
-        for path in [
-            "/v1/security_facts",
-            "/v1/facts/security_facts",
-            "/v1/signalsx",
-            "/v2/signals",
+        for path in OTHER_PATHS.iter().chain(&[
             "/v1/signals/../security_facts",
-            "/v1/quote/signals",
+            "/v1/signals/%2e%2e/security_facts",
             "/",
             "",
-        ] {
-            assert!(!is_signals_path(path), "{path}");
+        ]) {
+            assert!(!is_signals_path(path), "{path:?}");
         }
     }
 }

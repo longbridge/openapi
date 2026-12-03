@@ -17,9 +17,8 @@ use reqwest::{
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 
 use crate::{
-    AuthConfig, HttpClient, HttpClientError, HttpClientResult, SIGNALS_NOT_AVAILABLE_CODE,
+    AuthConfig, HttpClient, HttpClientError, HttpClientResult,
     account::{is_hong_kong_account, is_signals_path},
-    error::SIGNALS_NOT_AVAILABLE_MESSAGE,
     signature::{SignatureParams, signature},
     timestamp::Timestamp,
 };
@@ -339,11 +338,7 @@ where
                 .strip_prefix("Bearer ")
                 .unwrap_or(&access_token);
             if is_hong_kong_account(token) {
-                return Err(HttpClientError::OpenApi {
-                    code: SIGNALS_NOT_AVAILABLE_CODE,
-                    message: SIGNALS_NOT_AVAILABLE_MESSAGE.to_string(),
-                    trace_id: String::new(),
-                });
+                return Err(HttpClientError::signals_not_available());
             }
         }
 
@@ -653,18 +648,9 @@ mod tests {
 
         use crate::{
             HttpClient, HttpClientConfig, HttpClientError, Json, SIGNALS_NOT_AVAILABLE_CODE,
-            account::samples::{hong_kong_tokens, other_tokens},
+            SIGNALS_NOT_AVAILABLE_MESSAGE,
+            account::samples::{OTHER_PATHS, SIGNALS_PATHS, hong_kong_tokens, other_tokens},
         };
-
-        const SIGNALS_PATHS: &[&str] = &[
-            "/v1/signals",
-            "/v1/./signals",
-            "//v1/signals",
-            "/v1/signals/",
-            "/v1/%73ignals",
-            "/v1/signals?x=1",
-            "/v1/signals/abc",
-        ];
 
         /// A local server answering every request with an empty success and
         /// recording each request line.
@@ -714,10 +700,8 @@ mod tests {
                     trace_id,
                 }) => {
                     assert_eq!(code, SIGNALS_NOT_AVAILABLE_CODE, "{context}");
-                    assert_eq!(
-                        message, "signals are not available for this account",
-                        "{context}"
-                    );
+                    assert_eq!(message, SIGNALS_NOT_AVAILABLE_MESSAGE, "{context}");
+                    assert!(message.contains("do not retry"), "{context}");
                     assert!(trace_id.is_empty(), "{context}");
                 }
                 other => panic!("{context}: expected the signals error, got {other:?}"),
@@ -746,7 +730,10 @@ mod tests {
                 ];
                 for (auth, client) in &clients {
                     for path in SIGNALS_PATHS {
-                        assert_refused(get(client, path).await, &format!("{auth} {label} {path}"));
+                        assert_refused(
+                            get(client, path).await,
+                            &format!("{auth} {label} {path:?}"),
+                        );
                     }
                     // `send_events` goes through the same check.
                     let events = client
@@ -778,7 +765,7 @@ mod tests {
             let mut expected = 0;
             for (label, token) in hong_kong_tokens() {
                 let client = apikey_client(&url, &token);
-                for path in ["/v1/security_facts", "/v1/facts/security_facts"] {
+                for path in OTHER_PATHS {
                     get(&client, path)
                         .await
                         .unwrap_or_else(|err| panic!("{label} {path}: {err}"));

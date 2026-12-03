@@ -1,6 +1,8 @@
 use std::sync::Arc;
 
-use longbridge_httpcli::{HttpClient, Json, Method};
+use longbridge_httpcli::{
+    HttpClient, HttpClientError, Json, Method, account::is_hong_kong_account,
+};
 use serde::Deserialize;
 use tracing::{Subscriber, dispatcher, instrument::WithSubscriber};
 
@@ -46,6 +48,18 @@ impl SignalContext {
         self.0.log_subscriber.clone()
     }
 
+    /// Refuses the signal APIs for a Longbridge Hong Kong account before
+    /// anything is sent, whatever the request path turns out to be (the HTTP
+    /// client also refuses any path under `/v1/signals`). A token that cannot
+    /// be obtained fails with its own error.
+    async fn ensure_signals_available(&self) -> Result<()> {
+        let token = self.0.http_cli.access_token().await?;
+        if is_hong_kong_account(&token) {
+            return Err(HttpClientError::signals_not_available().into());
+        }
+        Ok(())
+    }
+
     /// Query signals, filtered by symbol, strategy, catalyst and time range.
     ///
     /// Path: `GET /v1/signals`
@@ -55,8 +69,13 @@ impl SignalContext {
     /// token names no channel or cannot be decoded, this fails without
     /// sending a request, with an OpenAPI error whose code is
     /// [`SIGNALS_NOT_AVAILABLE_CODE`](longbridge_httpcli::SIGNALS_NOT_AVAILABLE_CODE)
-    /// and message `signals are not available for this account`.
+    /// and message
+    /// [`SIGNALS_NOT_AVAILABLE_MESSAGE`](longbridge_httpcli::SIGNALS_NOT_AVAILABLE_MESSAGE).
+    /// There is no alternative API; do not retry.
     pub async fn signals(&self, opts: SignalsOptions) -> Result<SignalsResponse> {
+        self.ensure_signals_available()
+            .with_subscriber(self.0.log_subscriber.clone())
+            .await?;
         Ok(self
             .0
             .http_cli
@@ -83,6 +102,9 @@ impl SignalContext {
             signal: Signal,
         }
 
+        self.ensure_signals_available()
+            .with_subscriber(self.0.log_subscriber.clone())
+            .await?;
         let signal_id = signal_id.into();
         Ok(self
             .0
@@ -131,7 +153,7 @@ mod tests {
     use std::sync::{Arc, Mutex};
 
     use longbridge_httpcli::{
-        HttpClientError, SIGNALS_NOT_AVAILABLE_CODE,
+        HttpClientError, SIGNALS_NOT_AVAILABLE_CODE, SIGNALS_NOT_AVAILABLE_MESSAGE,
         account::samples::{hong_kong_tokens, other_tokens, token},
     };
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -204,7 +226,11 @@ mod tests {
         );
         assert_eq!(
             simple.message(),
-            "signals are not available for this account",
+            SIGNALS_NOT_AVAILABLE_MESSAGE,
+            "{context}: binding message"
+        );
+        assert!(
+            simple.message().contains("do not retry"),
             "{context}: binding message"
         );
     }
@@ -220,8 +246,10 @@ mod tests {
                 .await
                 .expect_err("signals refused");
             assert_refused(err, &format!("{label}: signals"));
-            let err = ctx.signal("123").await.expect_err("signal detail refused");
-            assert_refused(err, &format!("{label}: signal"));
+            for id in ["123", "x/../..", "x%2F..%2F.."] {
+                let err = ctx.signal(id).await.expect_err("signal detail refused");
+                assert_refused(err, &format!("{label}: signal({id:?})"));
+            }
         }
         assert!(
             requests.lock().expect("request log lock").is_empty(),
