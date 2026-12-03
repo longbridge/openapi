@@ -147,8 +147,9 @@ class HttpClient:
         The signal APIs (``/v1/signals`` and ``/v1/signals/...``) are not
         available for Longbridge Hong Kong accounts: for such a token the call
         raises ``OpenApiException`` (kind ``OpenApi``, code ``-403001``,
-        message ``signals are not available for this account; there is no
-        alternative, do not retry``) without sending a request. Do not retry.
+        message ``signals are not available for this account. There is no
+        alternative; do not retry.``) without sending a request. Do not retry.
+        A ``path`` that does not start with ``/`` is refused for every account.
 
         Examples:
             ::
@@ -180,8 +181,9 @@ class HttpClient:
         The signal APIs (``/v1/signals`` and ``/v1/signals/...``) are not
         available for Longbridge Hong Kong accounts: for such a token the call
         raises ``OpenApiException`` (kind ``OpenApi``, code ``-403001``,
-        message ``signals are not available for this account; there is no
-        alternative, do not retry``) without sending a request. Do not retry.
+        message ``signals are not available for this account. There is no
+        alternative; do not retry.``) without sending a request. Do not retry.
+        A ``path`` that does not start with ``/`` is refused for every account.
 
         Args:
             method: HTTP method (e.g. "get", "post").

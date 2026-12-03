@@ -4,12 +4,13 @@
 //! signed-in account (`account_channel`, e.g. `lb`) as a query parameter, as
 //! the Longbridge app and MCP server send it, and some APIs are not offered to
 //! Longbridge Hong Kong accounts (see [`is_hong_kong_account`] and
-//! [`is_signals_path`]). The channel is read from the access token, which is
+//! [`is_signals_request`]). The channel is read from the access token, which is
 //! a JWT for both API-key and OAuth sessions (an API-key token carries a
 //! prefix such as `hk_m_` on its header segment). The payload is only
 //! decoded, never verified: the gateway remains the authority on the token.
 
 use percent_encoding::percent_decode_str;
+use reqwest::Url;
 use serde_json::Value;
 
 /// The account channel used when the token decodes but names none, as the
@@ -70,8 +71,54 @@ pub fn is_hong_kong_account(token: &str) -> bool {
     })
 }
 
-/// How many times [`is_signals_path`] percent-decodes a path at most.
+/// How many times a path is percent-decoded at most when looking for the
+/// signal APIs.
 const MAX_PATH_DECODES: usize = 5;
+
+/// The path itself followed by each successive percent-decoded form, decoded
+/// until it no longer changes (at most [`MAX_PATH_DECODES`] times).
+fn decoded_forms(path: &str) -> Vec<String> {
+    let mut forms = vec![path.to_string()];
+    for _ in 0..MAX_PATH_DECODES {
+        let last = forms.last().map(String::as_str).unwrap_or_default();
+        let decoded = percent_decode_str(last).decode_utf8_lossy().into_owned();
+        if decoded == last {
+            break;
+        }
+        forms.push(decoded);
+    }
+    forms
+}
+
+/// Whether a request is for the signal APIs: `/v1/signals` or anything under
+/// `/v1/signals/`.
+///
+/// `path` is the path given by the caller and `url` the URL actually
+/// requested (the base URL joined with `path`, as parsed by the URL parser).
+/// Two checks are made and either one refuses, so a spelling that only one of
+/// them understands is still refused:
+///
+/// - [`is_signals_url_path`] on the path of `url`, the one sent on the wire;
+/// - [`is_signals_path`] on `path`, normalized the way a server might.
+pub fn is_signals_request(path: &str, url: &Url) -> bool {
+    is_signals_url_path(url.path()) || is_signals_path(path)
+}
+
+/// Whether the path of a parsed URL (`Url::path`, as sent on the wire)
+/// addresses the signal APIs.
+///
+/// True when the path, or any percent-decoded form of it (decoded until it
+/// no longer changes, at most five times), is `/v1/signals` or starts with
+/// `/v1/signals/`, ignoring ASCII case, or when [`is_signals_path`] matches
+/// it. The prefix comparison takes the path as the URL parser left it, so a
+/// segment the parser does not resolve (`..;`, `%20..`) cannot take the
+/// request out of `/v1/signals/`.
+pub fn is_signals_url_path(path: &str) -> bool {
+    decoded_forms(path).iter().any(|form| {
+        let form = form.to_ascii_lowercase();
+        form == "/v1/signals" || form.starts_with("/v1/signals/")
+    }) || is_signals_path(path)
+}
 
 /// Whether a request path addresses the signal APIs: `/v1/signals` or
 /// anything under `/v1/signals/`.
@@ -80,28 +127,19 @@ const MAX_PATH_DECODES: usize = 5;
 /// it is decoded repeatedly until it no longer changes (at most five times),
 /// and each form is checked, so an encoded slash cannot hide the prefix in
 /// either direction (`/v1%2Fsignals` decodes to a match; `/v1/signals/x%2F..`
-/// matches as sent). Each form is normalized the way the URL parser treats
-/// a request path: tabs, line feeds and carriage returns are removed, `\`
+/// matches as sent). Each form is normalized the way a server might treat a
+/// request path: tabs, line feeds and carriage returns are removed, `\`
 /// counts as `/`, the query string and fragment are dropped, repeated and
 /// trailing slashes are ignored, `.` segments are dropped and `..` segments
 /// remove the previous one (`%2e` counts as a dot), a `;` parameter is
 /// ignored and segments are compared ignoring ASCII case.
+///
+/// This only looks at the path given; [`is_signals_request`] also checks the
+/// URL actually requested.
 pub fn is_signals_path(path: &str) -> bool {
-    let mut form = path.to_string();
-    if normalized_is_signals(&form) {
-        return true;
-    }
-    for _ in 0..MAX_PATH_DECODES {
-        let decoded = percent_decode_str(&form).decode_utf8_lossy().into_owned();
-        if decoded == form {
-            break;
-        }
-        if normalized_is_signals(&decoded) {
-            return true;
-        }
-        form = decoded;
-    }
-    false
+    decoded_forms(path)
+        .iter()
+        .any(|form| normalized_is_signals(form))
 }
 
 /// [`is_signals_path`] for one form of the path, without decoding it.
@@ -231,7 +269,8 @@ pub mod samples {
         ]
     }
 
-    /// Request paths that address the signal APIs, however they are spelled.
+    /// Request paths that address the signal APIs, however they are spelled
+    /// (each starts with `/`, so it stays on the configured endpoint).
     pub const SIGNALS_PATHS: &[&str] = &[
         "/v1/signals",
         "/v1/./signals",
@@ -255,7 +294,17 @@ pub mod samples {
         "/v1/x/%2e%2e/signals",
         "/v1/%252Fsignals/../signals",
         "/v1/%2573ignals",
+        "/v1/signals/..;/x",
+        "/v1/signals/%20../x",
+    ];
+
+    /// Request paths that are refused for every account because they do not
+    /// start with `/`, so joined to the base URL they could leave the path
+    /// (`:443/...` names a port, `@host/...` a user and another host).
+    pub const INVALID_PATHS: &[&str] = &[
         "v1/signals",
+        ":443/v1/signals",
+        "@openapi.longbridge.com/v1/signals",
     ];
 
     /// Request paths that do not address the signal APIs.
@@ -382,9 +431,46 @@ mod tests {
         assert!(is_hong_kong_account(""), "empty token");
     }
 
+    fn url(path: &str) -> Url {
+        Url::parse(&format!("https://openapi.longbridge.com{path}"))
+            .unwrap_or_else(|err| panic!("{path:?} forms a URL: {err}"))
+    }
+
+    #[test]
+    fn signals_requests() {
+        for path in SIGNALS_PATHS {
+            assert!(is_signals_request(path, &url(path)), "{path:?}");
+        }
+        for path in OTHER_PATHS.iter().chain(&[
+            "/v1/signals/../security_facts",
+            "/v1/signals/%2e%2e/security_facts",
+            "/",
+        ]) {
+            assert!(!is_signals_request(path, &url(path)), "{path:?}");
+        }
+    }
+
+    #[test]
+    fn url_path_check_covers_what_the_parser_keeps() {
+        // The URL parser keeps `..;` and `%20..` as plain segments, so the
+        // request stays under `/v1/signals/` although the path normalization
+        // reads `..;` as `..`.
+        assert!(!is_signals_path("/v1/signals/..;/x"), "normalization only");
+        assert_eq!(url("/v1/signals/..;/x").path(), "/v1/signals/..;/x");
+        assert!(is_signals_url_path("/v1/signals/..;/x"), "..;");
+        assert!(is_signals_url_path("/v1/signals/%20../x"), "%20..");
+        assert!(is_signals_url_path("/V1/%53ignals"), "decoded, any case");
+        assert!(is_signals_url_path("//v1/signals"), "normalized too");
+        assert!(!is_signals_url_path("/v1/signalsx"), "another API");
+    }
+
     #[test]
     fn signals_paths() {
-        for path in SIGNALS_PATHS {
+        for path in SIGNALS_PATHS
+            .iter()
+            .filter(|path| !path.contains("..;"))
+            .chain(&["v1/signals"])
+        {
             assert!(is_signals_path(path), "{path:?}");
         }
         for path in OTHER_PATHS.iter().chain(&[

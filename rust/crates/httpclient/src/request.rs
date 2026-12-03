@@ -11,14 +11,14 @@ use eventsource_stream::{Event as SseEvent, Eventsource};
 use futures_util::{Stream, StreamExt};
 use longbridge_geo::{DC_REGION_HEADER, DcRegion, is_cn};
 use reqwest::{
-    Method, StatusCode,
+    Method, StatusCode, Url,
     header::{ACCEPT, HeaderMap, HeaderName, HeaderValue},
 };
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 
 use crate::{
     AuthConfig, HttpClient, HttpClientError, HttpClientResult,
-    account::{is_hong_kong_account, is_signals_path},
+    account::{is_hong_kong_account, is_signals_request},
     signature::{SignatureParams, signature},
     timestamp::Timestamp,
 };
@@ -248,6 +248,40 @@ impl<'a, T, Q, R> RequestBuilder<'a, T, Q, R> {
     }
 }
 
+/// The URL a request is sent to: the base URL joined with the path, as
+/// parsed by the URL parser.
+///
+/// Refused with [`HttpClientError::InvalidRequestPath`] when the path does
+/// not start with `/`, when either URL does not parse, or when the joined URL
+/// addresses another scheme, host, port, user or password than the base URL,
+/// so a path cannot move the request to another endpoint or hide its real
+/// path from the checks made on it.
+fn request_url(base_url: &str, path: &str) -> HttpClientResult<Url> {
+    let invalid = || HttpClientError::InvalidRequestPath {
+        path: path.to_string(),
+        base_url: base_url.to_string(),
+    };
+    if !path.starts_with('/') {
+        return Err(invalid());
+    }
+    let base = Url::parse(base_url).map_err(|_| invalid())?;
+    let url = Url::parse(&format!("{base_url}{path}")).map_err(|_| invalid())?;
+    if !same_endpoint(&base, &url) {
+        return Err(invalid());
+    }
+    Ok(url)
+}
+
+/// Whether two URLs address the same endpoint: scheme, host, port (the
+/// scheme's default when none is given), user and password.
+fn same_endpoint(a: &Url, b: &Url) -> bool {
+    a.scheme() == b.scheme()
+        && a.host() == b.host()
+        && a.port_or_known_default() == b.port_or_known_default()
+        && a.username() == b.username()
+        && a.password() == b.password()
+}
+
 /// Parse the `{code, message, data}` OpenAPI response envelope, given the HTTP
 /// status and trace id already extracted from the response. Shared by the
 /// blocking (`do_send`) and streaming (`send_events`) request paths, since both
@@ -301,6 +335,10 @@ where
             .and_then(|value| value.parse().ok())
             .unwrap_or_else(Timestamp::now);
 
+        // The URL actually requested. Checks below look at it, not only at
+        // the path given, since the two can differ once joined and parsed.
+        let url = request_url(self.http_url().await, &self.path)?;
+
         // Resolve app_key, access_token, optional app_secret, and the
         // data-center region from the auth config.
         let (app_key, access_token, app_secret, dc_region) = match &config.auth {
@@ -332,8 +370,8 @@ where
         // The signal APIs are not offered to Longbridge Hong Kong accounts:
         // refuse them here, before anything is sent, so every caller (the SDK
         // contexts and the raw `HttpClient.request` of each binding) gets the
-        // same error.
-        if is_signals_path(&self.path) {
+        // same error. Both the URL requested and the path given are checked.
+        if is_signals_request(&self.path, &url) {
             let token = access_token
                 .strip_prefix("Bearer ")
                 .unwrap_or(&access_token);
@@ -359,9 +397,8 @@ where
         let access_token_value = HeaderValue::from_str(&access_token)
             .map_err(|_| HttpClientError::InvalidAccessToken)?;
 
-        let url = self.http_url().await;
         let mut request_builder = http_cli
-            .request(self.method.clone(), format!("{}{}", url, self.path))
+            .request(self.method.clone(), url)
             .headers(default_headers.clone())
             .headers(self.headers.clone())
             .header("User-Agent", USER_AGENT)
@@ -588,8 +625,61 @@ where
 mod tests {
     use reqwest::{StatusCode, header::HeaderMap};
 
-    use super::is_too_many_requests;
+    use super::{is_too_many_requests, request_url};
     use crate::HttpClientError;
+
+    #[test]
+    fn request_url_stays_on_the_base_endpoint() {
+        let base = "https://openapi.longbridge.com";
+        let url = request_url(base, "/v1/quote?x=1").expect("a plain path");
+        assert_eq!(url.as_str(), "https://openapi.longbridge.com/v1/quote?x=1");
+        for path in [
+            "",
+            "v1/signals",
+            ":443/v1/signals",
+            ":8443/v1/signals",
+            "@openapi.longbridge.com/v1/signals",
+            ".evil.com/v1/signals",
+        ] {
+            assert!(
+                matches!(
+                    request_url(base, path),
+                    Err(HttpClientError::InvalidRequestPath { .. })
+                ),
+                "{path:?}"
+            );
+        }
+        assert!(
+            matches!(
+                request_url("not a url", "/v1/quote"),
+                Err(HttpClientError::InvalidRequestPath { .. })
+            ),
+            "base URL that does not parse"
+        );
+    }
+
+    #[test]
+    fn same_endpoint_compares_the_authority() {
+        use reqwest::Url;
+
+        use super::same_endpoint;
+
+        let parse = |s: &str| Url::parse(s).expect("a valid URL");
+        let base = parse("https://openapi.longbridge.com");
+        assert!(same_endpoint(
+            &base,
+            &parse("https://openapi.longbridge.com:443/v1")
+        ));
+        for other in [
+            "http://openapi.longbridge.com/v1",
+            "https://openapi.longbridge.com:8443/v1",
+            "https://evil.com/v1",
+            "https://user@openapi.longbridge.com/v1",
+            "https://:pw@openapi.longbridge.com/v1",
+        ] {
+            assert!(!same_endpoint(&base, &parse(other)), "{other}");
+        }
+    }
 
     #[test]
     fn unexpected_http_response_preserves_original_context() {
@@ -649,7 +739,9 @@ mod tests {
         use crate::{
             HttpClient, HttpClientConfig, HttpClientError, Json, SIGNALS_NOT_AVAILABLE_CODE,
             SIGNALS_NOT_AVAILABLE_MESSAGE,
-            account::samples::{OTHER_PATHS, SIGNALS_PATHS, hong_kong_tokens, other_tokens},
+            account::samples::{
+                INVALID_PATHS, OTHER_PATHS, SIGNALS_PATHS, hong_kong_tokens, other_tokens,
+            },
         };
 
         /// A local server answering every request with an empty success and
@@ -708,27 +800,38 @@ mod tests {
             }
         }
 
+        fn assert_invalid_path(result: Result<Value, HttpClientError>, context: &str) {
+            assert!(
+                matches!(result, Err(HttpClientError::InvalidRequestPath { .. })),
+                "{context}: expected an invalid path error, got {result:?}"
+            );
+        }
+
         fn apikey_client(url: &str, token: &str) -> HttpClient {
             HttpClient::new(
                 HttpClientConfig::from_apikey("app_key", "app_secret", token).http_url(url),
             )
         }
 
+        fn oauth_client(url: &str, token: &str) -> HttpClient {
+            HttpClient::new(
+                HttpClientConfig::from_oauth(OAuth::from_token(token.to_string())).http_url(url),
+            )
+        }
+
+        /// An API-key and an OAuth client for the same token.
+        fn clients(url: &str, token: &str) -> [(&'static str, HttpClient); 2] {
+            [
+                ("api key", apikey_client(url, token)),
+                ("oauth", oauth_client(url, token)),
+            ]
+        }
+
         #[tokio::test]
         async fn hong_kong_accounts_are_refused() {
             let (url, requests) = mock_server().await;
             for (label, token) in hong_kong_tokens() {
-                let clients = [
-                    ("api key", apikey_client(&url, &token)),
-                    (
-                        "oauth",
-                        HttpClient::new(
-                            HttpClientConfig::from_oauth(OAuth::from_token(token.clone()))
-                                .http_url(&url),
-                        ),
-                    ),
-                ];
-                for (auth, client) in &clients {
+                for (auth, client) in &clients(&url, &token) {
                     for path in SIGNALS_PATHS {
                         assert_refused(
                             get(client, path).await,
@@ -751,6 +854,35 @@ mod tests {
                         "{auth} {label}: send_events refused"
                     );
                 }
+                // A base URL ending in `/` makes the path sent `//v1/signals`.
+                for (auth, client) in &clients(&format!("{url}/"), &token) {
+                    assert_refused(
+                        get(client, "/v1/signals").await,
+                        &format!("{auth} {label}: base URL ending in /"),
+                    );
+                }
+            }
+            assert!(
+                requests.lock().expect("request log lock").is_empty(),
+                "no request sent: {:?}",
+                requests.lock().expect("request log lock")
+            );
+        }
+
+        /// A path that does not start with `/` is refused for every account,
+        /// before anything is sent.
+        #[tokio::test]
+        async fn invalid_paths_are_refused() {
+            let (url, requests) = mock_server().await;
+            for (label, token) in hong_kong_tokens().into_iter().chain(other_tokens()) {
+                for (auth, client) in &clients(&url, &token) {
+                    for path in INVALID_PATHS {
+                        assert_invalid_path(
+                            get(client, path).await,
+                            &format!("{auth} {label} {path:?}"),
+                        );
+                    }
+                }
             }
             assert!(
                 requests.lock().expect("request log lock").is_empty(),
@@ -764,26 +896,17 @@ mod tests {
             let (url, requests) = mock_server().await;
             let mut expected = 0;
             for (label, token) in hong_kong_tokens() {
-                let client = apikey_client(&url, &token);
-                for path in OTHER_PATHS {
-                    get(&client, path)
-                        .await
-                        .unwrap_or_else(|err| panic!("{label} {path}: {err}"));
-                    expected += 1;
+                for (auth, client) in &clients(&url, &token) {
+                    for path in OTHER_PATHS {
+                        get(client, path)
+                            .await
+                            .unwrap_or_else(|err| panic!("{auth} {label} {path}: {err}"));
+                        expected += 1;
+                    }
                 }
             }
             for (label, token) in other_tokens() {
-                let clients = [
-                    ("api key", apikey_client(&url, &token)),
-                    (
-                        "oauth",
-                        HttpClient::new(
-                            HttpClientConfig::from_oauth(OAuth::from_token(token.clone()))
-                                .http_url(&url),
-                        ),
-                    ),
-                ];
-                for (auth, client) in &clients {
+                for (auth, client) in &clients(&url, &token) {
                     for path in ["/v1/signals", "/v1/signals/abc"] {
                         get(client, path)
                             .await

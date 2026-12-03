@@ -113,6 +113,20 @@ pub enum HttpClientError {
     /// Server-sent events stream error
     #[error("sse stream error: {0}")]
     Sse(String),
+
+    /// The request path is not a path on the configured HTTP endpoint: it
+    /// does not start with `/`, or the URL it forms with the base URL does
+    /// not parse or addresses another scheme, host, port or user. Returned
+    /// before anything is sent, whatever the account.
+    #[error(
+        "invalid request path {path:?}: it must start with `/` and stay on the configured HTTP endpoint {base_url}"
+    )]
+    InvalidRequestPath {
+        /// The request path given by the caller.
+        path: String,
+        /// The base URL of the HTTP endpoint.
+        base_url: String,
+    },
 }
 
 /// The [`HttpClientError::OpenApi`] code of the error returned, before any
@@ -129,7 +143,7 @@ pub const SIGNALS_NOT_AVAILABLE_CODE: i32 = -403001;
 /// The message of the [`SIGNALS_NOT_AVAILABLE_CODE`] error. It tells the
 /// caller (including an LLM agent) that retrying cannot help.
 pub const SIGNALS_NOT_AVAILABLE_MESSAGE: &str =
-    "signals are not available for this account; there is no alternative, do not retry";
+    "signals are not available for this account. There is no alternative; do not retry.";
 
 impl HttpClientError {
     /// The error returned for a signal API called with the token of a
