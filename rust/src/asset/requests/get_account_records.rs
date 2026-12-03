@@ -27,7 +27,7 @@ where
 {
     #[serde(skip_serializing_if = "Option::is_none")]
     market: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(serialize_with = "serialize_state_or_all")]
     state: Option<S>,
     #[serde(
         skip_serializing_if = "Option::is_none",
@@ -50,6 +50,22 @@ mod sealed {
 
     impl Sealed for crate::asset::StockTransferInState {}
     impl Sealed for crate::asset::StockTransferOutState {}
+}
+
+/// The `state` that lists every state, as the app's "All" filter sends. The
+/// server reads `state` as a plain int32, so an absent `state` is 0 there —
+/// "submitted" — and would hide every other state.
+const STOCK_TRANSFER_STATE_ALL: i32 = -1;
+
+fn serialize_state_or_all<S, Z>(state: &Option<S>, serializer: Z) -> Result<Z::Ok, Z::Error>
+where
+    S: Serialize,
+    Z: serde::Serializer,
+{
+    match state {
+        Some(state) => state.serialize(serializer),
+        None => STOCK_TRANSFER_STATE_ALL.serialize(serializer),
+    }
 }
 
 /// The state enum of a stock transfer list: [`StockTransferInState`] or
@@ -89,7 +105,8 @@ where
     }
 
     /// Filter by state; it is sent as the state's server code. The `Unknown`
-    /// state is not a server code, so it clears the filter instead.
+    /// state is not a server code, so it clears the filter instead. Without a
+    /// filter every state is listed.
     #[inline]
     #[must_use]
     pub fn state(self, state: S) -> Self {

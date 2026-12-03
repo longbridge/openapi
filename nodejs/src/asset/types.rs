@@ -583,6 +583,8 @@ pub struct BankCard {
     bind_state_raw: Option<i32>,
     /// Binding hint text
     bind_tip: String,
+    /// Why binding the card failed (empty unless binding failed)
+    bind_fail_reason: String,
     /// Withdrawal fee text, as returned by the server
     withdraw_fee: String,
     /// Time the card was added
@@ -718,6 +720,15 @@ pub struct StockTransferIn {
     /// Execution time (none when not executed)
     #[js(opt, datetime)]
     exec_at: Option<DateTime<Utc>>,
+    /// Time the other broker agreed (none when not set)
+    #[js(opt, datetime)]
+    agree_at: Option<DateTime<Utc>>,
+    /// Time the application was refused (none when not set)
+    #[js(opt, datetime)]
+    refuse_at: Option<DateTime<Utc>>,
+    /// Time the application was cancelled (none when not set)
+    #[js(opt, datetime)]
+    cancel_at: Option<DateTime<Utc>>,
     /// Remark
     remark: String,
     /// Reason (e.g. for a failure)

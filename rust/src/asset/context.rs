@@ -500,8 +500,13 @@ mod tests {
         );
         assert_eq!(
             query(&GetStockTransfersInOptions::new().state(StockTransferInState::Unknown)),
-            json("{}"),
+            json(r#"{"state":-1}"#),
             "unknown state is not sent"
+        );
+        assert_eq!(
+            query(&GetStockTransfersOutOptions::new()),
+            json(r#"{"state":-1}"#),
+            "no state filter lists every state instead of leaving the server to read 0 (submitted)"
         );
         assert_eq!(
             query(&GetRewardRecordsOptions::new().reward_type(RewardType::Unknown)),

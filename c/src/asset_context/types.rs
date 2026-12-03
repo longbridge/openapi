@@ -241,6 +241,8 @@ pub struct CBankCard {
     pub auth_list: *const CBankCardAuthorization,
     /// Number of `auth_list`
     pub num_auth_list: usize,
+    /// Why binding the card failed (empty unless binding failed)
+    pub bind_fail_reason: *const c_char,
 }
 
 #[derive(Debug)]
@@ -269,6 +271,7 @@ pub(crate) struct CBankCardOwned {
     withdraw_fee: CString,
     created_at: Option<i64>,
     auth_list: CVec<CBankCardAuthorizationOwned>,
+    bind_fail_reason: CString,
 }
 
 impl From<BankCard> for CBankCardOwned {
@@ -298,6 +301,7 @@ impl From<BankCard> for CBankCardOwned {
             withdraw_fee: v.withdraw_fee.into(),
             created_at: v.created_at.map(OffsetDateTime::unix_timestamp),
             auth_list: v.auth_list.into(),
+            bind_fail_reason: v.bind_fail_reason.into(),
         }
     }
 }
@@ -348,6 +352,7 @@ impl ToFFI for CBankCardOwned {
                 .unwrap_or(std::ptr::null()),
             auth_list: self.auth_list.to_ffi_type(),
             num_auth_list: self.auth_list.len(),
+            bind_fail_reason: self.bind_fail_reason.to_ffi_type(),
         }
     }
 }
@@ -617,6 +622,14 @@ pub struct CStockTransferIn {
     pub stocks: *const CTransferStock,
     /// Number of `stocks`
     pub num_stocks: usize,
+    /// Time the other broker agreed as a unix timestamp (null when not set)
+    pub agree_at: *const i64,
+    /// Time the application was refused as a unix timestamp (null when not
+    /// set)
+    pub refuse_at: *const i64,
+    /// Time the application was cancelled as a unix timestamp (null when not
+    /// set)
+    pub cancel_at: *const i64,
 }
 
 #[derive(Debug)]
@@ -641,6 +654,9 @@ pub(crate) struct CStockTransferInOwned {
     remark: CString,
     reason: CString,
     stocks: CVec<CTransferStockOwned>,
+    agree_at: Option<i64>,
+    refuse_at: Option<i64>,
+    cancel_at: Option<i64>,
 }
 
 impl From<StockTransferIn> for CStockTransferInOwned {
@@ -666,6 +682,9 @@ impl From<StockTransferIn> for CStockTransferInOwned {
             remark: v.remark.into(),
             reason: v.reason.into(),
             stocks: v.stocks.into(),
+            agree_at: v.agree_at.map(OffsetDateTime::unix_timestamp),
+            refuse_at: v.refuse_at.map(OffsetDateTime::unix_timestamp),
+            cancel_at: v.cancel_at.map(OffsetDateTime::unix_timestamp),
         }
     }
 }
@@ -716,6 +735,21 @@ impl ToFFI for CStockTransferInOwned {
             reason: self.reason.to_ffi_type(),
             stocks: self.stocks.to_ffi_type(),
             num_stocks: self.stocks.len(),
+            agree_at: self
+                .agree_at
+                .as_ref()
+                .map(|v| v as *const i64)
+                .unwrap_or(std::ptr::null()),
+            refuse_at: self
+                .refuse_at
+                .as_ref()
+                .map(|v| v as *const i64)
+                .unwrap_or(std::ptr::null()),
+            cancel_at: self
+                .cancel_at
+                .as_ref()
+                .map(|v| v as *const i64)
+                .unwrap_or(std::ptr::null()),
         }
     }
 }

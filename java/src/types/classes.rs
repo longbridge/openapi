@@ -4557,6 +4557,7 @@ impl_java_class!(
         bind_state,
         bind_state_raw,
         bind_tip,
+        bind_fail_reason,
         withdraw_fee,
         created_at,
         #[java(objarray)]
@@ -4615,6 +4616,9 @@ impl_java_class!(
         updated_at,
         process_at,
         exec_at,
+        agree_at,
+        refuse_at,
+        cancel_at,
         remark,
         reason,
         #[java(objarray)]
