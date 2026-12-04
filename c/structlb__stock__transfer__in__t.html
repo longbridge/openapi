@@ -114,6 +114,12 @@ Data Fields</h2></td></tr>
 <tr class="separator:a83080c2497cef0eb0216499f393d5bfc"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa7e4b23958d9a3dabfb319198b2deb8f"><td class="memItemLeft" align="right" valign="top">uintptr_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlb__stock__transfer__in__t.html#aa7e4b23958d9a3dabfb319198b2deb8f">num_stocks</a></td></tr>
 <tr class="separator:aa7e4b23958d9a3dabfb319198b2deb8f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a69ae011028a79e4d0daa109d77d42811"><td class="memItemLeft" align="right" valign="top">const int64_t *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlb__stock__transfer__in__t.html#a69ae011028a79e4d0daa109d77d42811">agree_at</a></td></tr>
+<tr class="separator:a69ae011028a79e4d0daa109d77d42811"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a156208d8caa2b71a5e7755e07cea7ffe"><td class="memItemLeft" align="right" valign="top">const int64_t *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlb__stock__transfer__in__t.html#a156208d8caa2b71a5e7755e07cea7ffe">refuse_at</a></td></tr>
+<tr class="separator:a156208d8caa2b71a5e7755e07cea7ffe"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a58b372e7a938b7b826d9b18c5b1e53ec"><td class="memItemLeft" align="right" valign="top">const int64_t *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlb__stock__transfer__in__t.html#a58b372e7a938b7b826d9b18c5b1e53ec">cancel_at</a></td></tr>
+<tr class="separator:a58b372e7a938b7b826d9b18c5b1e53ec"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A stock transfer-in application (another broker -&gt; this account) </p>
@@ -130,6 +136,21 @@ Data Fields</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Account number at the other broker, as returned by the server (not masked) </p>
+
+</div>
+</div>
+<a id="a69ae011028a79e4d0daa109d77d42811"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a69ae011028a79e4d0daa109d77d42811">&#9670;&nbsp;</a></span>agree_at</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const int64_t* agree_at</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Time the other broker agreed as a unix timestamp (null when not set) </p>
 
 </div>
 </div>
@@ -221,6 +242,21 @@ broker" in the app; <code>default</code> otherwise </p>
       </table>
 </div><div class="memdoc">
 <p>Whether the application can still be cancelled or changed </p>
+
+</div>
+</div>
+<a id="a58b372e7a938b7b826d9b18c5b1e53ec"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a58b372e7a938b7b826d9b18c5b1e53ec">&#9670;&nbsp;</a></span>cancel_at</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const int64_t* cancel_at</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Time the application was cancelled as a unix timestamp (null when not set) </p>
 
 </div>
 </div>
@@ -341,6 +377,21 @@ broker" in the app; <code>default</code> otherwise </p>
       </table>
 </div><div class="memdoc">
 <p>Reason (e.g. for a failure) </p>
+
+</div>
+</div>
+<a id="a156208d8caa2b71a5e7755e07cea7ffe"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a156208d8caa2b71a5e7755e07cea7ffe">&#9670;&nbsp;</a></span>refuse_at</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const int64_t* refuse_at</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Time the application was refused as a unix timestamp (null when not set) </p>
 
 </div>
 </div>

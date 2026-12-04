@@ -129,6 +129,15 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:aea51a65f8639a67eef91ed322cd2d224"><td class="memItemLeft" align="right" valign="top">std::optional&lt; int64_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlongbridge_1_1asset_1_1_stock_transfer_in.html#aea51a65f8639a67eef91ed322cd2d224">exec_at</a></td></tr>
 <tr class="memdesc:aea51a65f8639a67eef91ed322cd2d224"><td class="mdescLeft">&#160;</td><td class="mdescRight">Execution time as a unix timestamp (null when not executed)  <a href="structlongbridge_1_1asset_1_1_stock_transfer_in.html#aea51a65f8639a67eef91ed322cd2d224">More...</a><br /></td></tr>
 <tr class="separator:aea51a65f8639a67eef91ed322cd2d224"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad15f3f8026458cafa0538126fb9a5153"><td class="memItemLeft" align="right" valign="top">std::optional&lt; int64_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlongbridge_1_1asset_1_1_stock_transfer_in.html#ad15f3f8026458cafa0538126fb9a5153">agree_at</a></td></tr>
+<tr class="memdesc:ad15f3f8026458cafa0538126fb9a5153"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="structlongbridge_1_1_time.html">Time</a> the other broker agreed as a unix timestamp (null when not set)  <a href="structlongbridge_1_1asset_1_1_stock_transfer_in.html#ad15f3f8026458cafa0538126fb9a5153">More...</a><br /></td></tr>
+<tr class="separator:ad15f3f8026458cafa0538126fb9a5153"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7089b71ca5f366752bb2cbe1e0d6705b"><td class="memItemLeft" align="right" valign="top">std::optional&lt; int64_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlongbridge_1_1asset_1_1_stock_transfer_in.html#a7089b71ca5f366752bb2cbe1e0d6705b">refuse_at</a></td></tr>
+<tr class="memdesc:a7089b71ca5f366752bb2cbe1e0d6705b"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="structlongbridge_1_1_time.html">Time</a> the application was refused as a unix timestamp (null when not set)  <a href="structlongbridge_1_1asset_1_1_stock_transfer_in.html#a7089b71ca5f366752bb2cbe1e0d6705b">More...</a><br /></td></tr>
+<tr class="separator:a7089b71ca5f366752bb2cbe1e0d6705b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a136bd3ffe8f7a34c5be91d0e5691f0c6"><td class="memItemLeft" align="right" valign="top">std::optional&lt; int64_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlongbridge_1_1asset_1_1_stock_transfer_in.html#a136bd3ffe8f7a34c5be91d0e5691f0c6">cancel_at</a></td></tr>
+<tr class="memdesc:a136bd3ffe8f7a34c5be91d0e5691f0c6"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="structlongbridge_1_1_time.html">Time</a> the application was cancelled as a unix timestamp (null when not set)  <a href="structlongbridge_1_1asset_1_1_stock_transfer_in.html#a136bd3ffe8f7a34c5be91d0e5691f0c6">More...</a><br /></td></tr>
+<tr class="separator:a136bd3ffe8f7a34c5be91d0e5691f0c6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:afd2a3a691b3c0431076a7057bda25a20"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlongbridge_1_1asset_1_1_stock_transfer_in.html#afd2a3a691b3c0431076a7057bda25a20">remark</a></td></tr>
 <tr class="memdesc:afd2a3a691b3c0431076a7057bda25a20"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remark.  <a href="structlongbridge_1_1asset_1_1_stock_transfer_in.html#afd2a3a691b3c0431076a7057bda25a20">More...</a><br /></td></tr>
 <tr class="separator:afd2a3a691b3c0431076a7057bda25a20"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -155,6 +164,22 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Account number at the other broker, as returned by the server (not masked) </p>
+
+</div>
+</div>
+<a id="ad15f3f8026458cafa0538126fb9a5153"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad15f3f8026458cafa0538126fb9a5153">&#9670;&nbsp;</a></span>agree_at</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt;int64_t&gt; longbridge::asset::StockTransferIn::agree_at</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p><a class="el" href="structlongbridge_1_1_time.html">Time</a> the other broker agreed as a unix timestamp (null when not set) </p>
 
 </div>
 </div>
@@ -251,6 +276,22 @@ broker" in the app (the user's own confirmation, not a Longbridge action); <code
 </div><div class="memdoc">
 
 <p>Whether the application can still be cancelled or changed. </p>
+
+</div>
+</div>
+<a id="a136bd3ffe8f7a34c5be91d0e5691f0c6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a136bd3ffe8f7a34c5be91d0e5691f0c6">&#9670;&nbsp;</a></span>cancel_at</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt;int64_t&gt; longbridge::asset::StockTransferIn::cancel_at</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p><a class="el" href="structlongbridge_1_1_time.html">Time</a> the application was cancelled as a unix timestamp (null when not set) </p>
 
 </div>
 </div>
@@ -363,6 +404,22 @@ broker" in the app (the user's own confirmation, not a Longbridge action); <code
 </div><div class="memdoc">
 
 <p>Reason (e.g. for a failure) </p>
+
+</div>
+</div>
+<a id="a7089b71ca5f366752bb2cbe1e0d6705b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7089b71ca5f366752bb2cbe1e0d6705b">&#9670;&nbsp;</a></span>refuse_at</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt;int64_t&gt; longbridge::asset::StockTransferIn::refuse_at</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p><a class="el" href="structlongbridge_1_1_time.html">Time</a> the application was refused as a unix timestamp (null when not set) </p>
 
 </div>
 </div>

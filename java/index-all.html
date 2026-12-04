@@ -3885,6 +3885,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns the identifier of the Agent being called.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/StockTransferIn.html#getAgreeAt()">getAgreeAt()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/StockTransferIn.html" title="class in com.longbridge.asset">StockTransferIn</a></dt>
+<dd>
+<div class="block">Returns the time the other broker agreed (<code>null</code> when not set).</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/StockTransferOut.html#getAgreeAt()">getAgreeAt()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/StockTransferOut.html" title="class in com.longbridge.asset">StockTransferOut</a></dt>
 <dd>
 <div class="block">Returns the time the other broker agreed (<code>null</code> when not set).</div>
@@ -4261,6 +4265,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns billPurchaseRate.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/BankCard.html#getBindFailReason()">getBindFailReason()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/BankCard.html" title="class in com.longbridge.asset">BankCard</a></dt>
+<dd>
+<div class="block">Returns why binding the card failed (empty unless binding failed).</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/BankCard.html#getBindState()">getBindState()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/BankCard.html" title="class in com.longbridge.asset">BankCard</a></dt>
 <dd>
 <div class="block">Returns the binding state.</div>
@@ -4438,6 +4446,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/trade/ReplaceAttachedParams.html#getCancelAllAttached()">getCancelAllAttached()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/ReplaceAttachedParams.html" title="class in com.longbridge.trade">ReplaceAttachedParams</a></dt>
 <dd>&nbsp;</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/StockTransferIn.html#getCancelAt()">getCancelAt()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/StockTransferIn.html" title="class in com.longbridge.asset">StockTransferIn</a></dt>
+<dd>
+<div class="block">Returns the time the application was cancelled (<code>null</code> when not set).</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/StockTransferOut.html#getCancelAt()">getCancelAt()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/StockTransferOut.html" title="class in com.longbridge.asset">StockTransferOut</a></dt>
 <dd>
 <div class="block">Returns the time the application was cancelled (<code>null</code> when not set).</div>
@@ -6397,7 +6409,9 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/fundamental/FundamentalContext.html#getIndustryValuationDist(java.lang.String)">getIndustryValuationDist(String)</a></span> - Method in class com.longbridge.fundamental.<a href="com/longbridge/fundamental/FundamentalContext.html" title="class in com.longbridge.fundamental">FundamentalContext</a></dt>
 <dd>
-<div class="block">Get industry valuation distribution.</div>
+<div class="deprecationBlock"><span class="deprecatedLabel">Deprecated.</span>
+<div class="deprecationComment">the industry valuation distribution API is being taken offline; this will be removed in the next major version.</div>
+</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/quote/CapitalFlowLine.html#getInflow()">getInflow()</a></span> - Method in class com.longbridge.quote.<a href="com/longbridge/quote/CapitalFlowLine.html" title="class in com.longbridge.quote">CapitalFlowLine</a></dt>
 <dd>
@@ -8407,6 +8421,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dt><span class="memberNameLink"><a href="com/longbridge/agent/Reference.html#getRefType()">getRefType()</a></span> - Method in class com.longbridge.agent.<a href="com/longbridge/agent/Reference.html" title="class in com.longbridge.agent">Reference</a></dt>
 <dd>
 <div class="block">Returns the reference kind, e.g.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/StockTransferIn.html#getRefuseAt()">getRefuseAt()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/StockTransferIn.html" title="class in com.longbridge.asset">StockTransferIn</a></dt>
+<dd>
+<div class="block">Returns the time the application was refused (<code>null</code> when not set).</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/StockTransferOut.html#getRefuseAt()">getRefuseAt()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/StockTransferOut.html" title="class in com.longbridge.asset">StockTransferOut</a></dt>
 <dd>
@@ -10873,6 +10891,7 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/fundamental/ValuationDist.html#high">high</a></span> - Variable in class com.longbridge.fundamental.<a href="com/longbridge/fundamental/ValuationDist.html" title="class in com.longbridge.fundamental">ValuationDist</a></dt>
 <dd>
+<div class="deprecationBlock"><span class="deprecatedLabel">Deprecated.</span></div>
 <div class="block">Maximum value in the industry.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/fundamental/ValuationHistoryMetric.html#high">high</a></span> - Variable in class com.longbridge.fundamental.<a href="com/longbridge/fundamental/ValuationHistoryMetric.html" title="class in com.longbridge.fundamental">ValuationHistoryMetric</a></dt>
@@ -11290,10 +11309,14 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 </dd>
 <dt><a href="com/longbridge/fundamental/IndustryValuationDist.html" title="class in com.longbridge.fundamental"><span class="typeNameLink">IndustryValuationDist</span></a> - Class in <a href="com/longbridge/fundamental/package-summary.html">com.longbridge.fundamental</a></dt>
 <dd>
-<div class="block">Valuation ratio distributions for an industry, used for percentile ranking.</div>
+<div class="deprecationBlock"><span class="deprecatedLabel">Deprecated.</span>
+<div class="deprecationComment">the industry valuation distribution API is being taken offline; this will be removed in the next major version.</div>
+</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/fundamental/IndustryValuationDist.html#%3Cinit%3E()">IndustryValuationDist()</a></span> - Constructor for class com.longbridge.fundamental.<a href="com/longbridge/fundamental/IndustryValuationDist.html" title="class in com.longbridge.fundamental">IndustryValuationDist</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="deprecationBlock"><span class="deprecatedLabel">Deprecated.</span></div>
+&nbsp;</dd>
 <dt><a href="com/longbridge/fundamental/IndustryValuationHistory.html" title="class in com.longbridge.fundamental"><span class="typeNameLink">IndustryValuationHistory</span></a> - Class in <a href="com/longbridge/fundamental/package-summary.html">com.longbridge.fundamental</a></dt>
 <dd>
 <div class="block">Historical valuation snapshot for an industry peer.</div>
@@ -11999,6 +12022,7 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/fundamental/ValuationDist.html#low">low</a></span> - Variable in class com.longbridge.fundamental.<a href="com/longbridge/fundamental/ValuationDist.html" title="class in com.longbridge.fundamental">ValuationDist</a></dt>
 <dd>
+<div class="deprecationBlock"><span class="deprecatedLabel">Deprecated.</span></div>
 <div class="block">Minimum value in the industry.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/fundamental/ValuationHistoryMetric.html#low">low</a></span> - Variable in class com.longbridge.fundamental.<a href="com/longbridge/fundamental/ValuationHistoryMetric.html" title="class in com.longbridge.fundamental">ValuationHistoryMetric</a></dt>
@@ -12206,6 +12230,7 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/fundamental/ValuationDist.html#median">median</a></span> - Variable in class com.longbridge.fundamental.<a href="com/longbridge/fundamental/ValuationDist.html" title="class in com.longbridge.fundamental">ValuationDist</a></dt>
 <dd>
+<div class="deprecationBlock"><span class="deprecatedLabel">Deprecated.</span></div>
 <div class="block">Median value in the industry.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/fundamental/ValuationHistoryMetric.html#median">median</a></span> - Variable in class com.longbridge.fundamental.<a href="com/longbridge/fundamental/ValuationHistoryMetric.html" title="class in com.longbridge.fundamental">ValuationHistoryMetric</a></dt>
@@ -13129,6 +13154,7 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/fundamental/IndustryValuationDist.html#pb">pb</a></span> - Variable in class com.longbridge.fundamental.<a href="com/longbridge/fundamental/IndustryValuationDist.html" title="class in com.longbridge.fundamental">IndustryValuationDist</a></dt>
 <dd>
+<div class="deprecationBlock"><span class="deprecatedLabel">Deprecated.</span></div>
 <div class="block">PB ratio distribution within the industry.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/fundamental/IndustryValuationHistory.html#pb">pb</a></span> - Variable in class com.longbridge.fundamental.<a href="com/longbridge/fundamental/IndustryValuationHistory.html" title="class in com.longbridge.fundamental">IndustryValuationHistory</a></dt>
@@ -13165,6 +13191,7 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>&nbsp;</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/fundamental/IndustryValuationDist.html#pe">pe</a></span> - Variable in class com.longbridge.fundamental.<a href="com/longbridge/fundamental/IndustryValuationDist.html" title="class in com.longbridge.fundamental">IndustryValuationDist</a></dt>
 <dd>
+<div class="deprecationBlock"><span class="deprecatedLabel">Deprecated.</span></div>
 <div class="block">PE ratio distribution within the industry.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/fundamental/IndustryValuationHistory.html#pe">pe</a></span> - Variable in class com.longbridge.fundamental.<a href="com/longbridge/fundamental/IndustryValuationHistory.html" title="class in com.longbridge.fundamental">IndustryValuationHistory</a></dt>
@@ -13664,6 +13691,7 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/fundamental/IndustryValuationDist.html#ps">ps</a></span> - Variable in class com.longbridge.fundamental.<a href="com/longbridge/fundamental/IndustryValuationDist.html" title="class in com.longbridge.fundamental">IndustryValuationDist</a></dt>
 <dd>
+<div class="deprecationBlock"><span class="deprecatedLabel">Deprecated.</span></div>
 <div class="block">PS ratio distribution within the industry.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/fundamental/IndustryValuationHistory.html#ps">ps</a></span> - Variable in class com.longbridge.fundamental.<a href="com/longbridge/fundamental/IndustryValuationHistory.html" title="class in com.longbridge.fundamental">IndustryValuationHistory</a></dt>
@@ -13878,10 +13906,12 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>&nbsp;</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/fundamental/ValuationDist.html#rankIndex">rankIndex</a></span> - Variable in class com.longbridge.fundamental.<a href="com/longbridge/fundamental/ValuationDist.html" title="class in com.longbridge.fundamental">ValuationDist</a></dt>
 <dd>
+<div class="deprecationBlock"><span class="deprecatedLabel">Deprecated.</span></div>
 <div class="block">Ordinal rank index (1-based).</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/fundamental/ValuationDist.html#ranking">ranking</a></span> - Variable in class com.longbridge.fundamental.<a href="com/longbridge/fundamental/ValuationDist.html" title="class in com.longbridge.fundamental">ValuationDist</a></dt>
 <dd>
+<div class="deprecationBlock"><span class="deprecatedLabel">Deprecated.</span></div>
 <div class="block">Percentile ranking (0–1 range).</div>
 </dd>
 <dt><a href="com/longbridge/market/RankListItem.html" title="class in com.longbridge.market"><span class="typeNameLink">RankListItem</span></a> - Class in <a href="com/longbridge/market/package-summary.html">com.longbridge.market</a></dt>
@@ -13910,6 +13940,7 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>&nbsp;</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/fundamental/ValuationDist.html#rankTotal">rankTotal</a></span> - Variable in class com.longbridge.fundamental.<a href="com/longbridge/fundamental/ValuationDist.html" title="class in com.longbridge.fundamental">ValuationDist</a></dt>
 <dd>
+<div class="deprecationBlock"><span class="deprecatedLabel">Deprecated.</span></div>
 <div class="block">Total number of securities in the industry.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/quote/ShortPosition.html#rate">rate</a></span> - Variable in class com.longbridge.quote.<a href="com/longbridge/quote/ShortPosition.html" title="class in com.longbridge.quote">ShortPosition</a></dt>
@@ -17573,10 +17604,14 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>&nbsp;</dd>
 <dt><a href="com/longbridge/fundamental/ValuationDist.html" title="class in com.longbridge.fundamental"><span class="typeNameLink">ValuationDist</span></a> - Class in <a href="com/longbridge/fundamental/package-summary.html">com.longbridge.fundamental</a></dt>
 <dd>
-<div class="block">Distribution statistics for one valuation metric within an industry.</div>
+<div class="deprecationBlock"><span class="deprecatedLabel">Deprecated.</span>
+<div class="deprecationComment">the industry valuation distribution API is being taken offline; this will be removed in the next major version.</div>
+</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/fundamental/ValuationDist.html#%3Cinit%3E()">ValuationDist()</a></span> - Constructor for class com.longbridge.fundamental.<a href="com/longbridge/fundamental/ValuationDist.html" title="class in com.longbridge.fundamental">ValuationDist</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="deprecationBlock"><span class="deprecatedLabel">Deprecated.</span></div>
+&nbsp;</dd>
 <dt><a href="com/longbridge/fundamental/ValuationHistoryData.html" title="class in com.longbridge.fundamental"><span class="typeNameLink">ValuationHistoryData</span></a> - Class in <a href="com/longbridge/fundamental/package-summary.html">com.longbridge.fundamental</a></dt>
 <dd>
 <div class="block">Container for historical valuation metrics.</div>
@@ -17651,6 +17686,7 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/fundamental/ValuationDist.html#value">value</a></span> - Variable in class com.longbridge.fundamental.<a href="com/longbridge/fundamental/ValuationDist.html" title="class in com.longbridge.fundamental">ValuationDist</a></dt>
 <dd>
+<div class="deprecationBlock"><span class="deprecatedLabel">Deprecated.</span></div>
 <div class="block">Current value of the queried security.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/fundamental/ValuationPoint.html#value">value</a></span> - Variable in class com.longbridge.fundamental.<a href="com/longbridge/fundamental/ValuationPoint.html" title="class in com.longbridge.fundamental">ValuationPoint</a></dt>

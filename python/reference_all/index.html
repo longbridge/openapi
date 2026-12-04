@@ -4300,6 +4300,8 @@
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#longbridge.openapi.BankCard.bind_tip">bind_tip</a>
     </li>
+    <li class="toctree-l3"><a class="reference internal" href="#longbridge.openapi.BankCard.bind_fail_reason">bind_fail_reason</a>
+    </li>
     <li class="toctree-l3"><a class="reference internal" href="#longbridge.openapi.BankCard.withdraw_fee">withdraw_fee</a>
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#longbridge.openapi.BankCard.created_at">created_at</a>
@@ -4399,6 +4401,12 @@
     <li class="toctree-l3"><a class="reference internal" href="#longbridge.openapi.StockTransferIn.process_at">process_at</a>
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#longbridge.openapi.StockTransferIn.exec_at">exec_at</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#longbridge.openapi.StockTransferIn.agree_at">agree_at</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#longbridge.openapi.StockTransferIn.refuse_at">refuse_at</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#longbridge.openapi.StockTransferIn.cancel_at">cancel_at</a>
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#longbridge.openapi.StockTransferIn.remark">remark</a>
     </li>
@@ -10061,6 +10069,12 @@ from env if omitted; falls back to
     <div class="doc doc-contents ">
 
         <p>Performs a HTTP reqest</p>
+<p>The signal APIs (<code>/v1/signals</code> and <code>/v1/signals/...</code>) are not
+available for Longbridge Hong Kong accounts: for such a token the call
+raises <code>OpenApiException</code> (kind <code>OpenApi</code>, code <code>-403001</code>,
+message <code>signals are not available for this account. There is no
+alternative; do not retry.</code>) without sending a request. Do not retry.
+A <code>path</code> that does not start with <code>/</code> is refused for every account.</p>
 
 
 <p><span class="doc-section-title">Examples:</span></p>
@@ -10095,6 +10109,12 @@ client.request("post", "/foo/bar", body={ "foo": 1, "bar": 2 })</code></pre>
     <div class="doc doc-contents ">
 
         <p>Performs an async HTTP request. Returns an awaitable; must be awaited inside asyncio.</p>
+<p>The signal APIs (<code>/v1/signals</code> and <code>/v1/signals/...</code>) are not
+available for Longbridge Hong Kong accounts: for such a token the call
+raises <code>OpenApiException</code> (kind <code>OpenApi</code>, code <code>-403001</code>,
+message <code>signals are not available for this account. There is no
+alternative; do not retry.</code>) without sending a request. Do not retry.
+A <code>path</code> that does not start with <code>/</code> is refused for every account.</p>
 
 
 <table class="field-list">
@@ -80992,6 +81012,29 @@ value is missing or is not a code</p>
 
 
 
+<h3 id="longbridge.openapi.BankCard.bind_fail_reason" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">bind_fail_reason</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<pre class="highlight"><code class="language-python doc-signature">bind_fail_reason: str</code></pre>
+
+    <div class="doc doc-contents ">
+
+        <p>Why binding the card failed (empty unless binding failed)</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
 <h3 id="longbridge.openapi.BankCard.withdraw_fee" class="doc doc-heading">
             <span class="doc doc-object-name doc-attribute-name">withdraw_fee</span>
 
@@ -82141,6 +82184,75 @@ otherwise</p>
     <div class="doc doc-contents ">
 
         <p>Execution time (none when not executed)</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="longbridge.openapi.StockTransferIn.agree_at" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">agree_at</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<pre class="highlight"><code class="language-python doc-signature">agree_at: Optional[datetime]</code></pre>
+
+    <div class="doc doc-contents ">
+
+        <p>Time the other broker agreed (none when not set)</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="longbridge.openapi.StockTransferIn.refuse_at" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">refuse_at</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<pre class="highlight"><code class="language-python doc-signature">refuse_at: Optional[datetime]</code></pre>
+
+    <div class="doc doc-contents ">
+
+        <p>Time the application was refused (none when not set)</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="longbridge.openapi.StockTransferIn.cancel_at" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">cancel_at</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<pre class="highlight"><code class="language-python doc-signature">cancel_at: Optional[datetime]</code></pre>
+
+    <div class="doc doc-contents ">
+
+        <p>Time the application was cancelled (none when not set)</p>
 
     </div>
 
@@ -98631,6 +98743,7 @@ for t in topics:
 
 
         <p>Distribution statistics for one valuation metric.</p>
+<p>Deprecated: the industry valuation distribution API is being taken offline; this will be removed in the next major version.</p>
 
 
 
@@ -98838,6 +98951,7 @@ for t in topics:
 
 
         <p>Industry valuation distribution response.</p>
+<p>Deprecated: the industry valuation distribution API is being taken offline; this will be removed in the next major version.</p>
 
 
 
@@ -104185,6 +104299,7 @@ for d in dividends.list:
     <div class="doc doc-contents ">
 
         <p>Get industry valuation distribution.</p>
+<p>Deprecated: the industry valuation distribution API is being taken offline; this will be removed in the next major version. Calling it emits a <code>DeprecationWarning</code>.</p>
 
 
     </div>
@@ -106712,6 +106827,7 @@ for d in dividends.list:
     <div class="doc doc-contents ">
 
         <p>Get industry valuation distribution.</p>
+<p>Deprecated: the industry valuation distribution API is being taken offline; this will be removed in the next major version. Calling it emits a <code>DeprecationWarning</code>.</p>
 
 
     </div>
