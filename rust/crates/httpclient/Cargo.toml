@@ -28,5 +28,9 @@ tokio = { workspace = true, features = ["rt", "time"] }
 percent-encoding.workspace = true
 dotenv.workspace = true
 
+[features]
+# Token samples for tests (`account::samples`).
+test-util = []
+
 [dev-dependencies]
-tokio = { workspace = true, features = ["rt", "macros"] }
+tokio = { workspace = true, features = ["rt", "macros", "net", "io-util"] }

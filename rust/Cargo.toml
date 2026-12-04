@@ -53,6 +53,7 @@ anyhow = "1.0"
 url.workspace = true
 
 [dev-dependencies]
+longbridge-httpcli = { workspace = true, features = ["test-util"] }
 tokio = { workspace = true, features = ["rt-multi-thread"] }
 
 [package.metadata.docs.rs]
