@@ -360,6 +360,10 @@ pub unsafe extern "C" fn lb_fundamental_context_industry_valuation(
 }
 
 /// Get industry valuation distribution. Returns `CIndustryValuationDist`.
+///
+/// @deprecated the industry valuation distribution API is being taken offline;
+/// this will be removed in the next major version.
+#[allow(deprecated)]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn lb_fundamental_context_industry_valuation_dist(
     ctx: *const CFundamentalContext,

@@ -2,7 +2,12 @@ package com.longbridge.fundamental;
 
 import java.math.BigDecimal;
 
-/** Distribution statistics for one valuation metric within an industry. */
+/**
+ * Distribution statistics for one valuation metric within an industry.
+ *
+ * @deprecated the industry valuation distribution API is being taken offline; this will be removed in the next major version.
+ */
+@Deprecated
 public class ValuationDist {
     /** Minimum value in the industry. */
     public BigDecimal low;

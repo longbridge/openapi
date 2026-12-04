@@ -811,6 +811,9 @@ impl From<lb::IndustryValuationHistory> for IndustryValuationHistory {
 // ── IndustryValuationDist ─────────────────────────────────────────
 
 /// Industry valuation distribution response
+///
+/// @deprecated the industry valuation distribution API is being taken offline;
+/// this will be removed in the next major version.
 #[napi_derive::napi(object)]
 #[derive(Debug, Clone)]
 pub struct IndustryValuationDist {
@@ -822,6 +825,7 @@ pub struct IndustryValuationDist {
     pub ps: Option<ValuationDist>,
 }
 
+#[allow(deprecated)]
 impl From<lb::IndustryValuationDist> for IndustryValuationDist {
     fn from(v: lb::IndustryValuationDist) -> Self {
         Self {
@@ -833,6 +837,9 @@ impl From<lb::IndustryValuationDist> for IndustryValuationDist {
 }
 
 /// Distribution statistics for one valuation metric
+///
+/// @deprecated the industry valuation distribution API is being taken offline;
+/// this will be removed in the next major version.
 #[napi_derive::napi(object)]
 #[derive(Debug, Clone)]
 pub struct ValuationDist {
@@ -852,6 +859,7 @@ pub struct ValuationDist {
     pub rank_total: String,
 }
 
+#[allow(deprecated)]
 impl From<lb::ValuationDist> for ValuationDist {
     fn from(v: lb::ValuationDist) -> Self {
         Self {

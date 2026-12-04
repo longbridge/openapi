@@ -5,7 +5,11 @@ use pyo3::prelude::*;
 #[allow(unused_imports)]
 use pythonize;
 
-use crate::{config::Config, error::ErrorNewType, fundamental::types::*};
+use crate::{
+    config::Config,
+    error::ErrorNewType,
+    fundamental::{types::*, warn_industry_valuation_dist_deprecated},
+};
 
 /// Fundamental data context (synchronous).
 #[pyclass]
@@ -107,7 +111,16 @@ impl FundamentalContext {
     }
 
     /// Get industry valuation distribution.
-    fn industry_valuation_dist(&self, symbol: String) -> PyResult<IndustryValuationDist> {
+    ///
+    /// Deprecated: the industry valuation distribution API is being taken
+    /// offline; this will be removed in the next major version.
+    #[allow(deprecated)]
+    fn industry_valuation_dist(
+        &self,
+        py: Python<'_>,
+        symbol: String,
+    ) -> PyResult<IndustryValuationDist> {
+        warn_industry_valuation_dist_deprecated(py)?;
         Ok(self
             .ctx
             .industry_valuation_dist(symbol)

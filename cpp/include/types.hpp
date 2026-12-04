@@ -4000,6 +4000,8 @@ struct IndustryValuationList
 };
 
 /// Distribution statistics for one valuation metric within an industry.
+///
+/// @deprecated the industry valuation distribution API is being taken offline; this will be removed in the next major version.
 struct ValuationDist
 {
   std::string low;
@@ -4012,6 +4014,8 @@ struct ValuationDist
 };
 
 /// Industry valuation distribution for PE, PB, PS ratios.
+///
+/// @deprecated the industry valuation distribution API is being taken offline; this will be removed in the next major version.
 struct IndustryValuationDist
 {
   std::optional<ValuationDist> pe;
