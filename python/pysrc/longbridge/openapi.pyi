@@ -17523,7 +17523,11 @@ class IndustryValuationList:
 
 
 class ValuationDist:
-    """Distribution statistics for one valuation metric."""
+    """
+    Distribution statistics for one valuation metric.
+
+    Deprecated: the industry valuation distribution API is being taken offline; this will be removed in the next major version.
+    """
 
     low: str
     """Minimum value in the industry"""
@@ -17542,7 +17546,11 @@ class ValuationDist:
 
 
 class IndustryValuationDist:
-    """Industry valuation distribution response."""
+    """
+    Industry valuation distribution response.
+
+    Deprecated: the industry valuation distribution API is being taken offline; this will be removed in the next major version.
+    """
 
     pe: ValuationDist | None
     """PE ratio distribution"""
@@ -18073,7 +18081,11 @@ class FundamentalContext:
         ...
 
     def industry_valuation_dist(self, symbol: str) -> "IndustryValuationDist":
-        """Get industry valuation distribution."""
+        """
+        Get industry valuation distribution.
+
+        Deprecated: the industry valuation distribution API is being taken offline; this will be removed in the next major version. Calling it emits a ``DeprecationWarning``.
+        """
         ...
 
     def company(self, symbol: str) -> "CompanyOverview":
@@ -18535,7 +18547,11 @@ class AsyncFundamentalContext:
         ...
 
     async def industry_valuation_dist(self, symbol: str) -> "IndustryValuationDist":
-        """Get industry valuation distribution."""
+        """
+        Get industry valuation distribution.
+
+        Deprecated: the industry valuation distribution API is being taken offline; this will be removed in the next major version. Calling it emits a ``DeprecationWarning``.
+        """
         ...
 
     async def institution_rating(self, symbol: str) -> "InstitutionRating":

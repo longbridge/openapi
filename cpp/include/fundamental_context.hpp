@@ -131,6 +131,9 @@ public:
                           AsyncCallback<FundamentalContext, IndustryValuationList> callback) const;
 
   /// Get industry valuation distribution
+  ///
+  /// @deprecated the industry valuation distribution API is being taken offline; this will be removed in the next major version.
+  [[deprecated("the industry valuation distribution API is being taken offline; this will be removed in the next major version")]]
   void industry_valuation_dist(const std::string& symbol,
                                AsyncCallback<FundamentalContext, IndustryValuationDist> callback) const;
 

@@ -179,7 +179,8 @@ pub unsafe extern "system" fn Java_com_longbridge_SdkNative_fundamentalContextGe
 // ── simple symbol-only methods ────────────────────────────────────
 
 macro_rules! symbol_method {
-    ($jni_name:ident, $method:ident) => {
+    ($(#[$attr:meta])* $jni_name:ident, $method:ident) => {
+        $(#[$attr])*
         #[unsafe(no_mangle)]
         pub unsafe extern "system" fn $jni_name(
             mut env: JNIEnv,
@@ -247,6 +248,7 @@ symbol_method!(
     industry_valuation
 );
 symbol_method!(
+    #[allow(deprecated)]
     Java_com_longbridge_SdkNative_fundamentalContextIndustryValuationDist,
     industry_valuation_dist
 );

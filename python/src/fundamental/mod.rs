@@ -2,7 +2,17 @@ mod context;
 mod context_async;
 pub(crate) mod types;
 
-use pyo3::prelude::*;
+use pyo3::{exceptions::PyDeprecationWarning, prelude::*};
+
+/// Emit a `DeprecationWarning` for `industry_valuation_dist`.
+pub(crate) fn warn_industry_valuation_dist_deprecated(py: Python<'_>) -> PyResult<()> {
+    PyErr::warn(
+        py,
+        &py.get_type::<PyDeprecationWarning>(),
+        c"industry_valuation_dist is deprecated: the industry valuation distribution API is being taken offline; this will be removed in the next major version",
+        1,
+    )
+}
 
 pub(crate) fn register_types(parent: &Bound<PyModule>) -> PyResult<()> {
     use types::*;

@@ -173,7 +173,9 @@ public class FundamentalContext implements AutoCloseable {
      *
      * @param symbol Security symbol
      * @return JSON string response
+     * @deprecated the industry valuation distribution API is being taken offline; this will be removed in the next major version.
      */
+    @Deprecated
     public synchronized CompletableFuture<IndustryValuationDist> getIndustryValuationDist(String symbol)
             throws OpenApiException {
         return AsyncCallback.executeTask((callback) -> {
