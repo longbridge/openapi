@@ -529,6 +529,11 @@ where
             .map_err(|err| HttpClientError::DeserializeResponseBody(err.to_string()))
     }
 
+    /// Send the request without automatically retrying an HTTP 429 response.
+    pub async fn send_once(self) -> HttpClientResult<R> {
+        self.do_send().await
+    }
+
     /// Send request and get the response
     pub async fn send(self) -> HttpClientResult<R> {
         match self.do_send().await {

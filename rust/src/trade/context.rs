@@ -661,7 +661,7 @@ impl TradeContext {
             .request(Method::DELETE, "/v1/trade/order")
             .response::<Json<EmptyResponse>>()
             .query_params(options.into())
-            .send()
+            .send_once()
             .with_subscriber(self.0.log_subscriber.clone())
             .await
             .map(|_| ())?)
@@ -1323,6 +1323,59 @@ impl TradeContext {
             .with_subscriber(self.0.log_subscriber.clone())
             .await?
             .0)
+    }
+}
+
+#[cfg(test)]
+mod rate_limit_tests {
+    use longbridge_httpcli::HttpClientError;
+    use tokio::{
+        io::{AsyncBufReadExt, AsyncWriteExt, BufReader},
+        net::TcpListener,
+    };
+
+    use super::*;
+
+    #[tokio::test]
+    async fn cancel_returns_first_rate_limit_while_order_queries_retry() {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        let server = tokio::spawn(async move {
+            let mut methods = Vec::new();
+            for (status, body) in [
+                ("429 Too Many Requests", ""),
+                ("429 Too Many Requests", ""),
+                ("200 OK", r#"{"code":0,"message":"","data":{"orders":[]}}"#),
+            ] {
+                let (mut socket, _) = listener.accept().await.unwrap();
+                let mut lines = BufReader::new(&mut socket).lines();
+                let request = lines.next_line().await.unwrap().unwrap();
+                methods.push(request.split_whitespace().next().unwrap().to_owned());
+                while let Some(line) = lines.next_line().await.unwrap() {
+                    if line.is_empty() {
+                        break;
+                    }
+                }
+                let reply = format!(
+                    "HTTP/1.1 {status}\r\nx-trace-id: test-trace\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
+                    body.len()
+                );
+                socket.write_all(reply.as_bytes()).await.unwrap();
+            }
+            methods
+        });
+
+        let config = Config::from_apikey("app_key", "app_secret", "token").http_url(url);
+        let (ctx, _) = TradeContext::new(Arc::new(config));
+        let error = ctx.cancel_order("123").await.unwrap_err();
+        assert!(matches!(
+            error,
+            crate::Error::HttpClient(HttpClientError::UnexpectedHttpResponse {
+                status, trace_id, body, ..
+            }) if status.as_u16() == 429 && trace_id == "test-trace" && body.is_empty()
+        ));
+        assert!(ctx.today_orders(None).await.unwrap().is_empty());
+        assert_eq!(server.await.unwrap(), ["DELETE", "GET", "GET"]);
     }
 }
 
