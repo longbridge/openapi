@@ -2092,6 +2092,8 @@ struct CashInfo
   Decimal settling_cash;
   /// Currency
   std::string currency;
+  /// Redeemable cash
+  Decimal redemption_cash;
 };
 
 /// Frozen transaction fee
@@ -2288,6 +2290,41 @@ struct MarginRatio
   Decimal mm_factor;
   /// Forced close-out margin ratio
   Decimal fm_factor;
+};
+
+/// Risk assessment (suitability questionnaire) result of the current member
+struct RiskAssessment
+{
+  /// Risk level of the latest questionnaire (e.g. `A5`). The server does not
+  /// document the scale, so do not infer an ordering between levels.
+  std::string risk;
+  /// Professional investor (PI) status code. The server does not document
+  /// the code values; treat it as opaque.
+  int32_t pi;
+  /// Approval states keyed by item (e.g. `car`, `cka`, `risk_audit`).
+  /// Values are strings, not booleans: `is_corporate_client` arrives as
+  /// `"true"` / `"false"`.
+  std::map<std::string, std::string> approvals;
+  /// Re-authentication flag, as returned by the server (empty when not set)
+  std::string re_authentication;
+  /// Professional investor status end time, as returned by the server (`0`
+  /// when not set). The unit (seconds or milliseconds) is not documented, so
+  /// the SDK does not interpret it.
+  int64_t pi_end_at;
+  /// Deadlines keyed by item, as returned by the server. Raw integers with
+  /// the same undocumented unit as `pi_end_at`.
+  std::map<std::string, int64_t> deadlines;
+  /// Date of the latest risk assessment, as returned by the server (e.g.
+  /// `2026-10-14`). Kept as the server's string: the `yyyy-mm-dd` form is not
+  /// documented to be guaranteed. May be empty; a null or absent value also
+  /// decodes to an empty string, so emptiness does not by itself mean
+  /// "never assessed".
+  std::string risk_assessment_at;
+  /// Questionnaire score
+  int32_t score;
+  /// Strategy risk levels of the member. The server does not document what
+  /// these levels permit, so do not read them as a trading entitlement.
+  std::vector<std::string> strategy_risk_levels;
 };
 
 /// Commission-free Status
@@ -3762,7 +3799,9 @@ struct ValuationPoint
 struct ValuationMetricData
 {
   std::string desc;
+  /// Upper bound of the fair-value band (not the period maximum; the series can rise above it)
   std::string high;
+  /// Lower bound of the fair-value band (not the period minimum; the series can fall below it)
   std::string low;
   std::string median;
   std::vector<ValuationPoint> list;
@@ -4143,11 +4182,20 @@ struct StockRatings
   std::vector<RatingCategory> ratings;
 };
 
-/// One business segment item (latest snapshot).
+/// One business or regional segment item (latest snapshot).
 struct BusinessSegmentItem
 {
   std::string name;
   std::string percent;
+  /// Absolute value, in the response's currency. Empty when the server does
+  /// not supply one.
+  std::string value;
+  /// Stable identifier for the segment. Empty when the server does not
+  /// supply one.
+  std::string id;
+  /// Year-on-year change for this segment. Empty when the server does not
+  /// supply one.
+  std::string yoy;
 };
 
 /// Business segments response.
@@ -4156,7 +4204,19 @@ struct BusinessSegments
   std::string date;
   std::string total;
   std::string currency;
+  /// Fiscal period label, e.g. `2026.Q2`. Follows the issuer's own fiscal
+  /// calendar, so it does not always match the calendar year of `fp_end`.
+  std::string report_txt;
+  /// First day of the reported period, `YYYY.MM.DD`.
+  std::string fp_start;
+  /// Last day of the reported period, `YYYY.MM.DD`.
+  std::string fp_end;
+  /// Year-on-year change of `total`. Empty when the server does not supply one.
+  std::string yoy;
   std::vector<BusinessSegmentItem> business;
+  /// Regional breakdown, same shape as `business`. Empty for issuers that do
+  /// not report one.
+  std::vector<BusinessSegmentItem> regionals;
 };
 
 /// One business/regional segment item in a historical snapshot.
@@ -5473,7 +5533,8 @@ namespace fund {
 /// Options for the fund list request.
 struct GetFundsOptions
 {
-  /// Server-defined filter object as a raw JSON string
+  /// Server-defined filter object as a raw JSON string. Invalid JSON fails
+  /// the call with an `invalid filter JSON: …` error.
   std::optional<std::string> filter;
   /// Quick-filter ids
   std::vector<int64_t> quick_ids;

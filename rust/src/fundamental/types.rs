@@ -360,10 +360,12 @@ pub struct ValuationMetricsData {
 pub struct ValuationMetricData {
     /// Human-readable description with current value and percentile
     pub desc: String,
-    /// Historical high value
+    /// Upper bound of the fair-value band (not the period maximum; the series
+    /// can rise above it)
     #[serde(with = "crate::serde_utils::decimal_opt_str_is_none")]
     pub high: Option<Decimal>,
-    /// Historical low value
+    /// Lower bound of the fair-value band (not the period minimum; the series
+    /// can fall below it)
     #[serde(with = "crate::serde_utils::decimal_opt_str_is_none")]
     pub low: Option<Decimal>,
     /// Historical median value
@@ -416,10 +418,12 @@ pub struct ValuationHistoryMetrics {
 pub struct ValuationHistoryMetric {
     /// Human-readable description
     pub desc: String,
-    /// Historical high over the period
+    /// Upper bound of the fair-value band (not the period maximum; the series
+    /// can rise above it)
     #[serde(with = "crate::serde_utils::decimal_opt_str_is_none")]
     pub high: Option<Decimal>,
-    /// Historical low over the period
+    /// Lower bound of the fair-value band (not the period minimum; the series
+    /// can fall below it)
     #[serde(with = "crate::serde_utils::decimal_opt_str_is_none")]
     pub low: Option<Decimal>,
     /// Historical median over the period
@@ -1197,24 +1201,54 @@ impl IndustryRankSortType {
 /// Response for [`crate::FundamentalContext::business_segments`]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BusinessSegments {
-    /// Report date
+    /// Report date, `YYYYMMDD`
     pub date: String,
     /// Total revenue
     pub total: String,
     /// Reporting currency
     pub currency: String,
+    /// Fiscal period label, e.g. `2026.Q2`. Follows the issuer's own fiscal
+    /// calendar, so it does not always match the calendar year of `fp_end`.
+    #[serde(default)]
+    pub report_txt: String,
+    /// First day of the reported period, `YYYY.MM.DD`
+    #[serde(default)]
+    pub fp_start: String,
+    /// Last day of the reported period, `YYYY.MM.DD`
+    #[serde(default)]
+    pub fp_end: String,
+    /// Year-on-year change of `total`, as the server renders it. Empty when
+    /// the server does not supply one.
+    #[serde(default)]
+    pub yoy: String,
     /// Business segment breakdown
     #[serde(default, deserialize_with = "crate::serde_utils::null_as_default")]
     pub business: Vec<BusinessSegmentItem>,
+    /// Regional breakdown, in the same shape as `business`. Empty for issuers
+    /// that do not report one.
+    #[serde(default, deserialize_with = "crate::serde_utils::null_as_default")]
+    pub regionals: Vec<BusinessSegmentItem>,
 }
 
-/// One business segment item (latest snapshot)
+/// One business or regional segment item (latest snapshot)
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BusinessSegmentItem {
     /// Segment name
     pub name: String,
     /// Percentage of total revenue
     pub percent: String,
+    /// Absolute value, in the response's `currency`. Empty when the server
+    /// does not supply one.
+    #[serde(default)]
+    pub value: String,
+    /// Stable identifier for the segment, usable to align the same segment
+    /// across periods. Empty when the server does not supply one.
+    #[serde(default)]
+    pub id: String,
+    /// Year-on-year change for this segment, as the server renders it. Empty
+    /// when the server does not supply one.
+    #[serde(default)]
+    pub yoy: String,
 }
 
 /// Response for [`crate::FundamentalContext::business_segments_history`]
