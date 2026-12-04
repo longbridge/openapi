@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [5.7.0] - 2026-12-04
 
 ### Added
 
@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **All SDKs:** an OAuth client built from a bare access token (no client ID) no longer sends an empty `X-Api-Key` header. The gateway treats any `X-Api-Key`, even an empty one, as API-key auth, so partner (jwt-bearer) tokens were rejected with `403308 partner token is not allowed on this entry`. API-key mode is unchanged.
 - **All SDKs:** `stock_transfers_in` / `stock_transfers_out` without a state filter now list every state. The server reads `state` as a plain int32, so leaving it out meant 0 — "submitted" — and completed, cancelled and failed applications were never returned. The SDK now sends `state=-1` (all states), as the Longbridge app's "All" filter does.
 
 ## [5.6.1] - 2026-11-28
