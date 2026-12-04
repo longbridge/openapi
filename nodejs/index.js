@@ -748,6 +748,7 @@ module.exports.DepositsResponse = nativeBinding.DepositsResponse
 module.exports.Depth = nativeBinding.Depth
 module.exports.EddaApplication = nativeBinding.EddaApplication
 module.exports.EstimateMaxPurchaseQuantityResponse = nativeBinding.EstimateMaxPurchaseQuantityResponse
+module.exports.EstimateMultiLegAvailableQuantityResponse = nativeBinding.EstimateMultiLegAvailableQuantityResponse
 module.exports.Execution = nativeBinding.Execution
 module.exports.FilingItem = nativeBinding.FilingItem
 module.exports.FrozenTransactionFee = nativeBinding.FrozenTransactionFee
