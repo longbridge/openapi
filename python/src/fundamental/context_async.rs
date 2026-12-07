@@ -7,7 +7,11 @@ use pyo3::{prelude::*, types::PyType};
 #[allow(unused_imports)]
 use pythonize;
 
-use crate::{config::Config, error::ErrorNewType, fundamental::types::*};
+use crate::{
+    config::Config,
+    error::ErrorNewType,
+    fundamental::{types::*, warn_industry_valuation_dist_deprecated},
+};
 
 /// Fundamental data context (async).
 #[pyclass]
@@ -147,7 +151,12 @@ impl AsyncFundamentalContext {
     }
 
     /// Get industry valuation distribution. Returns awaitable.
+    ///
+    /// Deprecated: the industry valuation distribution API is being taken
+    /// offline; this will be removed in the next major version.
+    #[allow(deprecated)]
     fn industry_valuation_dist(&self, py: Python<'_>, symbol: String) -> PyResult<Py<PyAny>> {
+        warn_industry_valuation_dist_deprecated(py)?;
         let ctx = self.ctx.clone();
         pyo3_async_runtimes::tokio::future_into_py(py, async move {
             Ok(IndustryValuationDist::from(

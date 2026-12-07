@@ -2164,6 +2164,9 @@ impl ToFFI for CIndustryValuationListOwned {
 // ── IndustryValuationDist ─────────────────────────────────────────
 
 /// Distribution statistics for one valuation metric within an industry.
+///
+/// @deprecated the industry valuation distribution API is being taken offline;
+/// this will be removed in the next major version.
 #[repr(C)]
 pub struct CValuationDist {
     /// Minimum value in the industry.
@@ -2192,6 +2195,7 @@ pub(crate) struct CValuationDistOwned {
     rank_total: CString,
 }
 
+#[allow(deprecated)]
 impl From<longbridge::fundamental::ValuationDist> for CValuationDistOwned {
     fn from(v: longbridge::fundamental::ValuationDist) -> Self {
         Self {
@@ -2222,6 +2226,9 @@ impl ToFFI for CValuationDistOwned {
 }
 
 /// Industry valuation distribution for PE, PB, PS ratios.
+///
+/// @deprecated the industry valuation distribution API is being taken offline;
+/// this will be removed in the next major version.
 #[repr(C)]
 pub struct CIndustryValuationDist {
     /// PE ratio distribution, or null if unavailable.
@@ -2238,6 +2245,7 @@ pub(crate) struct CIndustryValuationDistOwned {
     ps: COption<CValuationDistOwned>,
 }
 
+#[allow(deprecated)]
 impl From<longbridge::fundamental::IndustryValuationDist> for CIndustryValuationDistOwned {
     fn from(v: longbridge::fundamental::IndustryValuationDist) -> Self {
         Self {

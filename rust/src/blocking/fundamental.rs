@@ -112,6 +112,14 @@ impl FundamentalContextSync {
     }
 
     /// Get industry valuation distribution
+    ///
+    /// Deprecated: the industry valuation distribution API is being taken
+    /// offline; this will be removed in the next major version.
+    #[deprecated(
+        since = "5.7.0",
+        note = "the industry valuation distribution API is being taken offline; this will be removed in the next major version"
+    )]
+    #[allow(deprecated)]
     pub fn industry_valuation_dist(
         &self,
         symbol: impl Into<String> + Send + 'static,

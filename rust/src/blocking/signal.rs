@@ -29,12 +29,18 @@ impl SignalContextSync {
     }
 
     /// Query signals
+    ///
+    /// Not available for Longbridge Hong Kong accounts: fails without
+    /// sending a request (see [`SignalContext::signals`]).
     pub fn signals(&self, opts: SignalsOptions) -> Result<SignalsResponse> {
         self.rt
             .call(move |ctx| async move { ctx.signals(opts).await })
     }
 
     /// Get one signal by ID
+    ///
+    /// Not available for Longbridge Hong Kong accounts: fails without
+    /// sending a request (see [`SignalContext::signal`]).
     pub fn signal(&self, signal_id: impl Into<String> + Send + 'static) -> Result<Signal> {
         self.rt
             .call(move |ctx| async move { ctx.signal(signal_id).await })

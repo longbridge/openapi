@@ -498,6 +498,14 @@ pub struct IndustryValuationHistory {
 // ── industry_valuation_dist ───────────────────────────────────────
 
 /// Response for [`crate::FundamentalContext::industry_valuation_dist`]
+///
+/// Deprecated: the industry valuation distribution API is being taken offline;
+/// this will be removed in the next major version.
+#[deprecated(
+    since = "5.7.0",
+    note = "the industry valuation distribution API is being taken offline; this will be removed in the next major version"
+)]
+#[allow(deprecated)]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct IndustryValuationDist {
     /// PE ratio distribution within the industry
@@ -509,6 +517,14 @@ pub struct IndustryValuationDist {
 }
 
 /// Distribution statistics for one valuation metric within an industry
+///
+/// Deprecated: the industry valuation distribution API is being taken offline;
+/// this will be removed in the next major version.
+#[deprecated(
+    since = "5.7.0",
+    note = "the industry valuation distribution API is being taken offline; this will be removed in the next major version"
+)]
+#[allow(deprecated)]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ValuationDist {
     /// Minimum value in the industry

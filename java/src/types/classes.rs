@@ -2419,17 +2419,22 @@ impl_java_class!(
     [date, pe, pb, ps]
 );
 
-impl_java_class!(
-    "com/longbridge/fundamental/IndustryValuationDist",
-    longbridge::fundamental::IndustryValuationDist,
-    [pe, pb, ps]
-);
+// Deprecated since 5.7.0: the industry valuation distribution API is being
+// taken offline.
+#[allow(deprecated)]
+const _: () = {
+    impl_java_class!(
+        "com/longbridge/fundamental/IndustryValuationDist",
+        longbridge::fundamental::IndustryValuationDist,
+        [pe, pb, ps]
+    );
 
-impl_java_class!(
-    "com/longbridge/fundamental/ValuationDist",
-    longbridge::fundamental::ValuationDist,
-    [low, high, median, value, ranking, rank_index, rank_total]
-);
+    impl_java_class!(
+        "com/longbridge/fundamental/ValuationDist",
+        longbridge::fundamental::ValuationDist,
+        [low, high, median, value, ranking, rank_index, rank_total]
+    );
+};
 
 impl_java_class!(
     "com/longbridge/fundamental/CompanyOverview",

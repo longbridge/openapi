@@ -1673,7 +1673,11 @@ export declare class FundamentalContext {
   valuationHistory(symbol: string): Promise<ValuationHistoryResponse>
   /** Get industry peer valuation comparison */
   industryValuation(symbol: string): Promise<IndustryValuationList>
-  /** Get industry valuation distribution */
+  /**
+   * Get industry valuation distribution
+   *
+   * @deprecated the industry valuation distribution API is being taken offline; this will be removed in the next major version.
+   */
   industryValuationDist(symbol: string): Promise<IndustryValuationDist>
   /** Get company overview */
   company(symbol: string): Promise<CompanyOverview>
@@ -8517,7 +8521,11 @@ export interface IndexConstituents {
   stocks: Array<ConstituentStock>
 }
 
-/** Industry valuation distribution response */
+/**
+ * Industry valuation distribution response
+ *
+ * @deprecated the industry valuation distribution API is being taken offline; this will be removed in the next major version.
+ */
 export interface IndustryValuationDist {
   /** PE distribution */
   pe?: ValuationDist
@@ -11596,7 +11604,11 @@ export interface ValuationData {
   metrics: ValuationMetricsData
 }
 
-/** Distribution statistics for one valuation metric */
+/**
+ * Distribution statistics for one valuation metric
+ *
+ * @deprecated the industry valuation distribution API is being taken offline; this will be removed in the next major version.
+ */
 export interface ValuationDist {
   /** Minimum value */
   low?: string

@@ -140,6 +140,10 @@ impl FundamentalContext {
     }
 
     /// Get industry valuation distribution
+    ///
+    /// @deprecated the industry valuation distribution API is being taken
+    /// offline; this will be removed in the next major version.
+    #[allow(deprecated)]
     #[napi]
     pub async fn industry_valuation_dist(&self, symbol: String) -> Result<IndustryValuationDist> {
         Ok(self

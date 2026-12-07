@@ -484,8 +484,6 @@ pub extern "system" fn Java_com_longbridge_SdkNative_init<'a>(
         longbridge::fundamental::IndustryValuationList,
         longbridge::fundamental::IndustryValuationItem,
         longbridge::fundamental::IndustryValuationHistory,
-        longbridge::fundamental::IndustryValuationDist,
-        longbridge::fundamental::ValuationDist,
         longbridge::fundamental::CompanyOverview,
         longbridge::fundamental::ExecutiveList,
         longbridge::fundamental::ExecutiveGroup,
@@ -606,4 +604,15 @@ pub extern "system" fn Java_com_longbridge_SdkNative_init<'a>(
         longbridge::agent::ChatTitleUpdatedPayload,
         crate::types::OtherEvent
     );
+
+    // Deprecated since 5.7.0: the industry valuation distribution API is being
+    // taken offline.
+    #[allow(deprecated)]
+    {
+        init_class_by_classloader!(
+            env,
+            longbridge::fundamental::IndustryValuationDist,
+            longbridge::fundamental::ValuationDist
+        );
+    }
 }

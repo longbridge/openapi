@@ -14066,6 +14066,9 @@ typedef struct lb_industry_valuation_list_t {
 
 /**
  * Distribution statistics for one valuation metric within an industry.
+ *
+ * @deprecated the industry valuation distribution API is being taken offline;
+ * this will be removed in the next major version.
  */
 typedef struct lb_valuation_dist_t {
   /**
@@ -14100,6 +14103,9 @@ typedef struct lb_valuation_dist_t {
 
 /**
  * Industry valuation distribution for PE, PB, PS ratios.
+ *
+ * @deprecated the industry valuation distribution API is being taken offline;
+ * this will be removed in the next major version.
  */
 typedef struct lb_industry_valuation_dist_t {
   /**
@@ -18079,6 +18085,9 @@ void lb_fundamental_context_industry_valuation(const struct lb_fundamental_conte
 
 /**
  * Get industry valuation distribution. Returns `CIndustryValuationDist`.
+ *
+ * @deprecated the industry valuation distribution API is being taken offline;
+ * this will be removed in the next major version.
  */
 void lb_fundamental_context_industry_valuation_dist(const struct lb_fundamental_context_t *ctx,
                                                     const char *symbol,

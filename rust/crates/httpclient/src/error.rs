@@ -113,6 +113,50 @@ pub enum HttpClientError {
     /// Server-sent events stream error
     #[error("sse stream error: {0}")]
     Sse(String),
+
+    /// The request path is not a path on the configured HTTP endpoint: it
+    /// does not start with `/`, or the URL it forms with the base URL does
+    /// not parse or addresses another scheme, host, port or user. Returned
+    /// before anything is sent, whatever the account.
+    #[error(
+        "invalid request path {path:?}: it must start with `/` and stay on the configured HTTP endpoint {base_url}"
+    )]
+    InvalidRequestPath {
+        /// The request path given by the caller.
+        path: String,
+        /// The base URL of the HTTP endpoint.
+        base_url: String,
+    },
+}
+
+/// The [`HttpClientError::OpenApi`] code of the error returned, before any
+/// request is sent, for a signal API (`/v1/signals`, `/v1/signals/{id}`)
+/// called with the token of a Longbridge Hong Kong account (see
+/// [`crate::account::is_hong_kong_account`]). Its message is
+/// [`SIGNALS_NOT_AVAILABLE_MESSAGE`].
+///
+/// OpenAPI business error codes are positive (e.g. `301600`, `401003`), so
+/// errors raised by the SDK itself use negative codes and cannot collide
+/// with a code the server returns.
+pub const SIGNALS_NOT_AVAILABLE_CODE: i32 = -403001;
+
+/// The message of the [`SIGNALS_NOT_AVAILABLE_CODE`] error. It tells the
+/// caller (including an LLM agent) that retrying cannot help.
+pub const SIGNALS_NOT_AVAILABLE_MESSAGE: &str =
+    "signals are not available for this account. There is no alternative; do not retry.";
+
+impl HttpClientError {
+    /// The error returned for a signal API called with the token of a
+    /// Longbridge Hong Kong account: [`HttpClientError::OpenApi`] with code
+    /// [`SIGNALS_NOT_AVAILABLE_CODE`], message
+    /// [`SIGNALS_NOT_AVAILABLE_MESSAGE`] and no trace id.
+    pub fn signals_not_available() -> Self {
+        Self::OpenApi {
+            code: SIGNALS_NOT_AVAILABLE_CODE,
+            message: SIGNALS_NOT_AVAILABLE_MESSAGE.to_string(),
+            trace_id: String::new(),
+        }
+    }
 }
 
 /// Suffix appended to [`HttpClientError::DcRegionRestricted`] messages that
