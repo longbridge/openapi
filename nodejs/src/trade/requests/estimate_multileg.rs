@@ -21,7 +21,7 @@ pub struct EstimateMultiLegOrderLeg {
 pub struct EstimateMultiLegAvailableQuantityOptions<'env> {
     /// Order side of the combination
     pub side: OrderSide,
-    /// Order type
+    /// Order type: `LO` or `MO` only; other order types are rejected
     pub order_type: OrderType,
     /// Submitted quantity (number of combinations)
     pub submitted_quantity: ClassInstance<'env, Decimal>,
@@ -29,7 +29,7 @@ pub struct EstimateMultiLegAvailableQuantityOptions<'env> {
     pub strategy: MultiLegStrategy,
     /// Legs of the combination
     pub legs: Vec<EstimateMultiLegOrderLeg>,
-    /// Submitted price (required for limit order types such as `LO`; the
+    /// Submitted price (required for `LO`; the
     /// estimate is currently computed from market prices, so it does not change
     /// the result)
     pub submitted_price: Option<ClassInstance<'env, Decimal>>,

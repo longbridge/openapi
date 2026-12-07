@@ -19,7 +19,7 @@ public class EstimateMultiLegAvailableQuantityOptions {
      * Constructs options for a multi-leg estimate.
      *
      * @param side              order side of the combination
-     * @param orderType         order type
+     * @param orderType         order type: {@code LO} or {@code MO} only; other order types are rejected
      * @param submittedQuantity submitted quantity (number of combinations)
      * @param strategy          multi-leg strategy
      * @param legs              legs of the combination
@@ -38,7 +38,7 @@ public class EstimateMultiLegAvailableQuantityOptions {
     }
 
     /**
-     * Sets the submitted price (required for limit order types such as
+     * Sets the submitted price (required for
      * {@code LO}; the estimate is currently computed from market prices, so it does
      * not change the result).
      *

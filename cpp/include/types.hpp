@@ -1810,7 +1810,7 @@ struct Order
   OrderSide side;
   /// Security code
   std::string symbol;
-  /// Order type
+  /// Order type: `LO` or `MO` only; other order types are rejected
   OrderType order_type;
   /// Last done
   std::optional<Decimal> last_done;
@@ -2553,7 +2553,7 @@ struct EstimateMultiLegAvailableQuantityOptions
   MultiLegStrategy strategy;
   /// Legs of the combination
   std::vector<EstimateMultiLegOrderLeg> legs;
-  /// Submitted price (required for limit order types such as `LO`; the estimate
+  /// Submitted price (required for `LO`; the estimate
   /// is currently computed from market prices, so it does not change the
   /// result)
   std::optional<Decimal> submitted_price;

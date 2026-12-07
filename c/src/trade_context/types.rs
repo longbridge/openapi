@@ -516,7 +516,7 @@ pub struct CPushOrderChanged {
     pub submitted_quantity: *const CDecimal,
     /// Order symbol
     pub symbol: *const c_char,
-    /// Order type
+    /// Order type: `LO` or `MO` only; other order types are rejected
     pub order_type: COrderType,
     /// Submitted price
     pub submitted_price: *const CDecimal,
@@ -2861,7 +2861,7 @@ pub struct CEstimateMultiLegAvailableQuantityOptions {
     pub legs: *const CEstimateMultiLegOrderLeg,
     /// Number of legs
     pub num_legs: usize,
-    /// Submitted price (required for limit order types such as `LO`; the
+    /// Submitted price (required for `LO`; the
     /// estimate is currently computed from market prices, so it does not change
     /// the result) (can be null)
     pub submitted_price: *const CDecimal,

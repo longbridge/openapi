@@ -45,6 +45,9 @@ impl EstimateMultiLegOrderLeg {
 /// duplicate legs (same symbol and side) are rejected. Leg order does not
 /// matter: each leg's role is derived from `strategy` together with `side`.
 ///
+/// `order_type` must be [`OrderType::LO`] or [`OrderType::MO`]; the server
+/// rejects any other order type (602001 "value must be in list").
+///
 /// [`TradeContext::estimate_multileg_available_quantity`]: crate::trade::TradeContext::estimate_multileg_available_quantity
 #[derive(Debug, Serialize, Clone)]
 pub struct EstimateMultiLegAvailableQuantityOptions {
@@ -79,7 +82,7 @@ impl EstimateMultiLegAvailableQuantityOptions {
 
     /// Set the submitted price.
     ///
-    /// Required for limit order types such as `LO`. The estimate is currently
+    /// Required for `LO`. The estimate is currently
     /// computed from market prices, so this value does not change the result.
     #[inline]
     #[must_use]

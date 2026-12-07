@@ -7677,7 +7677,7 @@ export interface EstimateMaxPurchaseQuantityOptions {
 export interface EstimateMultiLegAvailableQuantityOptions {
   /** Order side of the combination */
   side: OrderSide
-  /** Order type */
+  /** Order type: `LO` or `MO` only; other order types are rejected */
   orderType: OrderType
   /** Submitted quantity (number of combinations) */
   submittedQuantity: Decimal
@@ -7686,7 +7686,7 @@ export interface EstimateMultiLegAvailableQuantityOptions {
   /** Legs of the combination */
   legs: Array<EstimateMultiLegOrderLeg>
   /**
-   * Submitted price (required for limit order types such as `LO`; the
+   * Submitted price (required for `LO`; the
    * estimate is currently computed from market prices, so it does not change
    * the result)
    */

@@ -5098,7 +5098,7 @@ typedef struct lb_push_order_changed_t {
    */
   const char *symbol;
   /**
-   * Order type
+   * Order type: `LO` or `MO` only; other order types are rejected
    */
   enum lb_order_type_t order_type;
   /**
@@ -5878,7 +5878,7 @@ typedef struct lb_estimate_multileg_available_quantity_options_t {
    */
   uintptr_t num_legs;
   /**
-   * Submitted price (required for limit order types such as `LO`; the
+   * Submitted price (required for `LO`; the
    * estimate is currently computed from market prices, so it does not change
    * the result) (can be null)
    */

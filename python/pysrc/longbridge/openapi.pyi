@@ -8310,11 +8310,11 @@ class TradeContext:
 
         Args:
             side: Order side of the combination
-            order_type: Order type
+            order_type: Order type, ``LO`` or ``MO`` only (other order types are rejected)
             submitted_quantity: Submitted quantity (number of combinations)
             strategy: Multi-leg strategy
             legs: Combination leg symbols (``ticker.region`` format)
-            submitted_price: Estimated order price, required for limit order types such as ``LO``; the estimate is currently computed from market prices, so it does not change the result
+            submitted_price: Estimated order price, required for ``LO``; the estimate is currently computed from market prices, so it does not change the result
 
         Returns:
             Response
@@ -12377,11 +12377,11 @@ class AsyncTradeContext:
 
         Args:
             side: Order side of the combination
-            order_type: Order type
+            order_type: Order type, ``LO`` or ``MO`` only (other order types are rejected)
             submitted_quantity: Submitted quantity (number of combinations)
             strategy: Multi-leg strategy
             legs: Combination leg symbols (``ticker.region`` format)
-            submitted_price: Estimated order price, required for limit order types such as ``LO``; the estimate is currently computed from market prices, so it does not change the result
+            submitted_price: Estimated order price, required for ``LO``; the estimate is currently computed from market prices, so it does not change the result
         """
         ...
 
