@@ -12,6 +12,8 @@ public enum OutsideRTH {
     AnyTime,
     /** Overnight session */
     Overnight,
-    /** Overnight option */
+    /** Option pre-market */
     OptionPreMarket,
+    /** Option pre-market and overnight */
+    PreMarketAndOvernight,
 }

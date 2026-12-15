@@ -6216,7 +6216,12 @@ class OutsideRTH:
 
     class OptionPreMarket(OutsideRTH):
         """
-        Overnight option
+        Option pre-market
+        """
+
+    class PreMarketAndOvernight(OutsideRTH):
+        """
+        Option pre-market and overnight
         """
 
 class AttachedOrderType:

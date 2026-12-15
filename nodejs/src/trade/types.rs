@@ -184,8 +184,10 @@ pub enum OutsideRTH {
     AnyTime,
     /// Overnight
     Overnight,
-    /// Overnight option
+    /// Option pre-market
     OptionPreMarket,
+    /// Option pre-market and overnight
+    PreMarketAndOvernight,
 }
 
 /// Response for get all executions request
