@@ -430,7 +430,14 @@ impl_java_enum!(
 impl_java_enum!(
     "com/longbridge/trade/OutsideRTH",
     longbridge::trade::OutsideRTH,
-    [Unknown, RTHOnly, AnyTime, Overnight, OptionPreMarket, PreMarketAndOvernight]
+    [
+        Unknown,
+        RTHOnly,
+        AnyTime,
+        Overnight,
+        OptionPreMarket,
+        PreMarketAndOvernight
+    ]
 );
 
 impl_java_enum!(

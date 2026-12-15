@@ -8,7 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **All SDKs:** `OutsideRTH` gains `PreMarketAndOvernight` (`PRE_MARKET_AND_OVERNIGHT`), option pre-market plus overnight, accepted by `submit_order` and returned by the order queries. C: `OutsideRTHPreMarketAndOvernight`, appended after `OutsideRTHOptionPreMarket` so existing values keep their numbers. C++ / Java / Node.js / Python: `OutsideRTH.PreMarketAndOvernight`.
+- **All SDKs:** `OutsideRTH` gains `PreMarketAndOvernight` (`PRE_MARKET_AND_OVERNIGHT`), option pre-market plus overnight: accepted by `submit_order` (`outside_rth`, and `activate_rth` of an attached order) and returned by the order queries (today orders, history orders, order detail). C: `OutsideRTHPreMarketAndOvernight`, appended after `OutsideRTHOptionPreMarket` so existing values keep their numbers. C++: `OutsideRTH::PreMarketAndOvernight`. Java / Node.js / Python: `OutsideRTH.PreMarketAndOvernight`. SDKs older than this release decode the value as `OutsideRTH::Unknown`.
+
+### Changed
+
+- **All SDKs:** the doc of `OutsideRTH::OptionPreMarket` now reads "Option pre-market" instead of "Overnight option", matching the API docs; the value is unchanged.
 
 ## [5.7.0] - 2026-12-04
 

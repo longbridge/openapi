@@ -2989,4 +2989,33 @@ mod tests {
         assert_eq!(ra.score, 0);
         assert!(ra.approvals.is_empty() && ra.deadlines.is_empty());
     }
+
+    #[test]
+    fn outside_rth_round_trips_every_wire_value() {
+        #[derive(Debug, Serialize, Deserialize)]
+        struct Holder {
+            #[serde(with = "crate::serde_utils::outside_rth")]
+            outside_rth: Option<OutsideRTH>,
+        }
+
+        for (wire, want) in [
+            ("RTH_ONLY", OutsideRTH::RTHOnly),
+            ("ANY_TIME", OutsideRTH::AnyTime),
+            ("OVERNIGHT", OutsideRTH::Overnight),
+            ("OPTION_PRE_MARKET", OutsideRTH::OptionPreMarket),
+            (
+                "PRE_MARKET_AND_OVERNIGHT",
+                OutsideRTH::PreMarketAndOvernight,
+            ),
+        ] {
+            let holder: Holder =
+                serde_json::from_value(serde_json::json!({ "outside_rth": wire })).unwrap();
+            assert_eq!(holder.outside_rth, Some(want), "decode {wire}");
+            assert_eq!(
+                serde_json::to_value(&holder).unwrap()["outside_rth"],
+                wire,
+                "encode {wire}"
+            );
+        }
+    }
 }
