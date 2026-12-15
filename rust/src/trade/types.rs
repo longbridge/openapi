@@ -239,9 +239,12 @@ pub enum OutsideRTH {
     /// Overnight
     #[strum(serialize = "OVERNIGHT")]
     Overnight,
-    /// Overnight option
+    /// Option pre-market
     #[strum(serialize = "OPTION_PRE_MARKET")]
     OptionPreMarket,
+    /// Option pre-market and overnight
+    #[strum(serialize = "PRE_MARKET_AND_OVERNIGHT")]
+    PreMarketAndOvernight,
 }
 
 /// Attached order type

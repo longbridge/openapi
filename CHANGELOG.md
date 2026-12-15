@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **All SDKs:** `OutsideRTH` gains `PreMarketAndOvernight` (`PRE_MARKET_AND_OVERNIGHT`), option pre-market plus overnight, accepted by `submit_order` and returned by the order queries. C: `OutsideRTHPreMarketAndOvernight`, appended after `OutsideRTHOptionPreMarket` so existing values keep their numbers. C++ / Java / Node.js / Python: `OutsideRTH.PreMarketAndOvernight`.
+
 ## [5.7.0] - 2026-12-04
 
 ### Added

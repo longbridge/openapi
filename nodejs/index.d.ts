@@ -9195,8 +9195,10 @@ export declare const enum OutsideRTH {
   AnyTime = 2,
   /** Overnight */
   Overnight = 3,
-  /** Overnight option */
-  OptionPreMarket = 4
+  /** Option pre-market */
+  OptionPreMarket = 4,
+  /** Option pre-market and overnight */
+  PreMarketAndOvernight = 5
 }
 
 /** Candlestick period */

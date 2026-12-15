@@ -1385,6 +1385,8 @@ convert(lb_outside_rth_t status)
       return OutsideRTH::Overnight;
     case OutsideRTHOptionPreMarket:
       return OutsideRTH::OptionPreMarket;
+    case OutsideRTHPreMarketAndOvernight:
+      return OutsideRTH::PreMarketAndOvernight;
     default:
       throw std::invalid_argument("unreachable");
   }
@@ -1404,6 +1406,8 @@ convert(OutsideRTH status)
       return OutsideRTHOvernight;
     case OutsideRTH::OptionPreMarket:
       return OutsideRTHOptionPreMarket;
+    case OutsideRTH::PreMarketAndOvernight:
+      return OutsideRTHPreMarketAndOvernight;
     default:
       throw std::invalid_argument("unreachable");
   }
