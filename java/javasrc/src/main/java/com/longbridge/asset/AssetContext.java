@@ -227,4 +227,62 @@ public class AssetContext implements AutoCloseable {
             SdkNative.assetContextWithdrawals(raw(), opts, callback);
         });
     }
+
+    /**
+     * Get the details of one deposit record. Unlike the list, the details
+     * carry the reviewer's note as the app shows it to the customer
+     * ({@link DepositDetail#getRemark()}; notes meant for staff are dropped),
+     * the receiving and paying banks and the fee.
+     * <p>
+     * An empty {@code id} fails before any request: the future completes
+     * exceptionally with an {@link OpenApiException} whose
+     * {@link OpenApiException#getCode()} is {@code -400001}. An {@code id} the
+     * account has no record of usually fails with the server's own code
+     * {@code 203501} (whose message reads like a server error), which a real
+     * server error can also return, so it is not proof that the record does
+     * not exist; an empty record from the server fails with code
+     * {@code -404001}.
+     * <p>
+     * AP accounts only: US data-center accounts get a region error.
+     *
+     * @param id Deposit record ID ({@link Deposit#getId()}, from
+     *           {@link #getDeposits(GetDepositsOptions)})
+     * @return A Future representing the result of the operation
+     * @throws OpenApiException If an error occurs
+     */
+    public synchronized CompletableFuture<DepositDetail> getDepositDetail(String id) throws OpenApiException {
+        return AsyncCallback.executeTask((callback) -> {
+            SdkNative.assetContextDepositDetail(raw(), id, callback);
+        });
+    }
+
+    /**
+     * Get the details of one withdrawal record. Unlike the list, the details
+     * carry the notes shown to the customer
+     * ({@link WithdrawalDetail#getAdminRemark()},
+     * {@link WithdrawalDetail#getStatementRemark()}), the receiving bank and
+     * the progress steps.
+     * <p>
+     * An empty {@code id} fails before any request: the future completes
+     * exceptionally with an {@link OpenApiException} whose
+     * {@link OpenApiException#getCode()} is {@code -400001}. An {@code id} the
+     * account has no record of usually fails with the server's own code
+     * {@code 2031000} (whose message reads "system busy"), which a real server
+     * error can also return, so it is not proof that the record does not
+     * exist; an empty record from the server fails with code
+     * {@code -404001}.
+     * <p>
+     * AP accounts only: US data-center accounts get a region error.
+     *
+     * @param id Withdrawal record ID ({@link Withdrawal#getId()}, from
+     *           {@link #getWithdrawals(GetWithdrawalsOptions)})
+     * @return A Future representing the result of the operation
+     * @throws OpenApiException If an error occurs
+     */
+    public synchronized CompletableFuture<WithdrawalDetail> getWithdrawalDetail(String id)
+            throws OpenApiException {
+        return AsyncCallback.executeTask((callback) -> {
+            SdkNative.assetContextWithdrawalDetail(raw(), id, callback);
+        });
+    }
 }

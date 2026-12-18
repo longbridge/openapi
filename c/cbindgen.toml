@@ -286,6 +286,10 @@ cpp_compat = true
 "CWithdrawal" = "lb_withdrawal_t"
 "CDepositsResponse" = "lb_deposits_response_t"
 "CWithdrawalsResponse" = "lb_withdrawals_response_t"
+"CDepositDetail" = "lb_deposit_detail_t"
+"CWithdrawalProgressSubStep" = "lb_withdrawal_progress_sub_step_t"
+"CWithdrawalProgressStep" = "lb_withdrawal_progress_step_t"
+"CWithdrawalDetail" = "lb_withdrawal_detail_t"
 "CGetStockTransfersInOptions" = "lb_get_stock_transfers_in_options_t"
 "CGetStockTransfersOutOptions" = "lb_get_stock_transfers_out_options_t"
 "CGetRewardRecordsOptions" = "lb_get_reward_records_options_t"
@@ -600,6 +604,10 @@ include = [
     "CWithdrawal",
     "CDepositsResponse",
     "CWithdrawalsResponse",
+    "CDepositDetail",
+    "CWithdrawalProgressSubStep",
+    "CWithdrawalProgressStep",
+    "CWithdrawalDetail",
     # GridContext: grid trading (reachable only via void* async data pointer)
     "CSubmitGridOrderResponse",
     "CGridOrder", "CGridOrderSubOrder", "CGridOrderHistory", "CGridOrderDetail",
