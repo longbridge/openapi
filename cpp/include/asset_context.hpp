@@ -1268,6 +1268,228 @@ struct WithdrawalsResponse
   bool has_more;
 };
 
+/// A deposit record's details (receipt images are not modelled, only their
+/// number)
+///
+/// `remark` is the reviewer's note (for example why a deposit was rejected);
+/// the Longbridge app shows it to the customer only when
+/// `client_to_see_remark` is set.
+struct DepositDetail
+{
+  /// Record ID
+  std::string id;
+  /// Order ID
+  std::string order_id;
+  /// Bill ID
+  std::string bill_id;
+  /// Created time as a unix timestamp (null when not set)
+  std::optional<int64_t> created_at;
+  /// Updated time as a unix timestamp (null when not set)
+  std::optional<int64_t> updated_at;
+  /// Time the deposit was credited to the account as a unix timestamp (null
+  /// when not set)
+  std::optional<int64_t> account_at;
+  /// Currency
+  std::string currency;
+  /// Notified (applied) amount (null when not set)
+  std::optional<Decimal> amount;
+  /// Received amount (`0` = not received yet; null when not set)
+  std::optional<Decimal> receivable_amount;
+  /// Fee (null when not set)
+  std::optional<Decimal> fee;
+  /// State text, as returned by the server
+  std::string state;
+  /// State code
+  DepositState state_code;
+  /// The server's numeric code of `state_code`, also when it is a code
+  /// this SDK does not know (`state_code` is then `Unknown`); null when the
+  /// value is missing or is not a code
+  std::optional<int32_t> state_code_raw;
+  /// Sub-state code, as returned by the server
+  int32_t sub_state_code;
+  /// Reviewer's note on the deposit (for example the reason it was
+  /// rejected); see `client_to_see_remark`
+  std::string remark;
+  /// Whether `remark` may be shown to the customer
+  bool client_to_see_remark;
+  /// Deposit method ID
+  std::string bank_operation_type_id;
+  /// Deposit method name
+  std::string bank_operation_type_name;
+  /// Reference number
+  std::string reference_no;
+  /// Serial number of the payment channel
+  std::string channel_serial_no;
+  /// Whether the deposit can still be cancelled
+  bool can_cancel;
+  /// Whether a reminder can be sent for the deposit
+  bool can_reminder;
+  /// Account channel
+  std::string account_channel;
+  /// Securities account number
+  std::string account_no;
+  /// Name of the receiving (Longbridge) bank
+  std::string lb_bank_name;
+  /// Account number at the receiving (Longbridge) bank
+  std::string lb_bank_account;
+  /// Code of the receiving (Longbridge) bank
+  std::string lb_bank_code;
+  /// Address of the receiving (Longbridge) bank
+  std::string lb_bank_addr;
+  /// Account holder name at the receiving (Longbridge) bank
+  std::string lb_bank_user_name;
+  /// FPS account
+  std::string fps_account;
+  /// ID of the receiving bank
+  std::string to_bank_id;
+  /// Name of the receiving bank
+  std::string to_bank_name;
+  /// Name of the paying bank
+  std::string user_bank_name;
+  /// Account number at the paying bank, as returned by the server
+  std::string user_bank_account;
+  /// SWIFT code of the paying bank
+  std::string user_bank_swift_code;
+  /// ID of the paying bank card
+  std::string user_card_id;
+  /// Name of the paying bank (Ant Bank deposits)
+  std::string ant_user_bank_name;
+  /// Fields the customer is asked to correct, as returned by the server
+  std::vector<std::string> modify_fields;
+  /// Message template for the correction request
+  std::string modify_template;
+  /// Kind of correction requested, as returned by the server
+  int32_t need_modify_field_type;
+  /// Number of receipts uploaded with the deposit
+  int64_t voucher_count;
+};
+
+/// A structured postal address of a withdrawal's payee
+struct WithdrawalPayeeAddress
+{
+  /// Full address
+  std::string address;
+  /// Building
+  std::string building;
+  /// Street
+  std::string street;
+  /// City
+  std::string city;
+  /// State or province
+  std::string state;
+  /// Country
+  std::string country;
+  /// Postcode
+  std::string postcode;
+};
+
+/// One sub-step of a withdrawal progress step
+struct WithdrawalProgressSubStep
+{
+  /// Node key, as returned by the server
+  std::string node;
+  /// Title
+  std::string title;
+  /// Time the sub-step happened as a unix timestamp (null when not set)
+  std::optional<int64_t> time;
+};
+
+/// One step of a withdrawal's progress (applied, reviewed, remitted, ...)
+struct WithdrawalProgressStep
+{
+  /// Node key, as returned by the server
+  std::string node;
+  /// Phase, as returned by the server
+  std::string phase;
+  /// Title
+  std::string title;
+  /// Description
+  std::string desc;
+  /// State code of the step, as returned by the server
+  int32_t state;
+  /// Time the step happened as a unix timestamp (null when not set)
+  std::optional<int64_t> time;
+  /// Estimated time of the step, when it has not happened yet, as a unix
+  /// timestamp (null when not set)
+  std::optional<int64_t> estimate_time;
+  /// Description of the estimate
+  std::string estimate_desc;
+  /// Sub-steps
+  std::vector<WithdrawalProgressSubStep> sub_items;
+};
+
+/// A withdrawal record's details
+///
+/// The history of payee-card changes is not modelled. `admin_remark` and
+/// `statement_remark` are the notes the Longbridge app shows the customer on
+/// the withdrawal's detail page.
+struct WithdrawalDetail
+{
+  /// Record ID
+  std::string id;
+  /// Order ID
+  std::string order_id;
+  /// External order number
+  std::string external_order_no;
+  /// Created time as a unix timestamp (null when not set)
+  std::optional<int64_t> created_at;
+  /// Updated time as a unix timestamp (null when not set)
+  std::optional<int64_t> updated_at;
+  /// Currency
+  std::string currency;
+  /// Applied amount (null when not set)
+  std::optional<Decimal> amount;
+  /// Fee (null when not set)
+  std::optional<Decimal> fee;
+  /// Money-market fund fee (null when not set)
+  std::optional<Decimal> mmf_fee;
+  /// Settlement, as returned by the server
+  std::string settlement;
+  /// State code
+  WithdrawalState state_code;
+  /// The server's numeric code of `state_code`, also when it is a code
+  /// this SDK does not know (`state_code` is then `Unknown`); null when the
+  /// value is missing or is not a code
+  std::optional<int32_t> state_code_raw;
+  /// State display text, as returned by the server
+  std::string state_description;
+  /// Note on the withdrawal from Longbridge, shown to the customer in the
+  /// app
+  std::string admin_remark;
+  /// Note on the withdrawal's statement, shown to the customer in the app
+  std::string statement_remark;
+  /// Application type, as returned by the server
+  int32_t apply_type;
+  /// Payment method, as returned by the server
+  std::string payment_method;
+  /// Account channel
+  std::string account_channel;
+  /// Securities account number
+  std::string securities_account;
+  /// ID of the receiving bank card
+  std::string card_id;
+  /// Name of the receiving bank
+  std::string bank;
+  /// English name of the receiving bank
+  std::string bank_en;
+  /// Receiving bank account number, as returned by the server
+  std::string account;
+  /// Account holder name at the receiving bank
+  std::string bank_account_name;
+  /// Payee name
+  std::string name;
+  /// SWIFT code of the receiving bank
+  std::string swift_code;
+  /// Structured address of the payee (empty when the server returns none)
+  std::optional<WithdrawalPayeeAddress> payee_address;
+  /// Whether the payee address can still be edited
+  bool can_edit_address;
+  /// Whether the receiving card can still be changed
+  bool can_edit_card;
+  /// Progress steps, in order
+  std::vector<WithdrawalProgressStep> progress;
+};
+
 
 /// Options for the stock transfer-in list
 struct GetStockTransfersInOptions
@@ -1445,6 +1667,21 @@ public:
   void withdrawals(
     const std::optional<GetWithdrawalsOptions>& opts,
     AsyncCallback<AssetContext, WithdrawalsResponse> callback) const;
+
+  /// Get the details of one deposit record (AP accounts only). `id` is a
+  /// deposit record's `id` (from `deposits`); unlike the list, the details
+  /// carry the reviewer's note (`remark`), the banks and the fee.
+  void deposit_detail(
+    const std::string& id,
+    AsyncCallback<AssetContext, DepositDetail> callback) const;
+
+  /// Get the details of one withdrawal record (AP accounts only). `id` is a
+  /// withdrawal record's `id` (from `withdrawals`); unlike the list, the
+  /// details carry the notes shown to the customer (`admin_remark`,
+  /// `statement_remark`), the payee and the progress steps.
+  void withdrawal_detail(
+    const std::string& id,
+    AsyncCallback<AssetContext, WithdrawalDetail> callback) const;
 };
 
 } // namespace asset

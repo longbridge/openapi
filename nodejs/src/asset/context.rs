@@ -10,9 +10,10 @@ use crate::{
             GetStockTransfersOutOptions, GetWithdrawalsOptions, StatementType,
         },
         types::{
-            BankCard, CouponOrder, CouponOrderType, CouponsResponse, DepositsResponse,
-            EddaApplication, GetStatementDownloadUrlResponse, GetStatementListResponse,
-            RewardRecordsResponse, StockTransferInResponse, StockTransferOut, WithdrawalsResponse,
+            BankCard, CouponOrder, CouponOrderType, CouponsResponse, DepositDetail,
+            DepositsResponse, EddaApplication, GetStatementDownloadUrlResponse,
+            GetStatementListResponse, RewardRecordsResponse, StockTransferInResponse,
+            StockTransferOut, WithdrawalDetail, WithdrawalsResponse,
         },
     },
     config::Config,
@@ -329,6 +330,60 @@ impl AssetContext {
     ) -> Result<WithdrawalsResponse> {
         self.ctx
             .withdrawals(opts.map(Into::into))
+            .await
+            .map_err(ErrorNewType)?
+            .try_into()
+    }
+
+    /// Get the details of one deposit record
+    ///
+    /// `id` is a deposit record's `id` (from `deposits`). Unlike the list,
+    /// the details carry the reviewer's note (`remark`), the receiving and
+    /// paying banks and the fee.
+    ///
+    /// AP accounts only: US data-center accounts get a region error.
+    ///
+    /// #### Example
+    ///
+    /// ```javascript
+    /// const { OAuth, Config, AssetContext } = require('longbridge')
+    ///
+    /// const oauth = await OAuth.build('your-client-id', (_, url) => console.log('Visit:', url));
+    /// const ctx = AssetContext.new(Config.fromOAuth(oauth));
+    /// const detail = await ctx.depositDetail('2275166');
+    /// console.log(detail.remark, detail.clientToSeeRemark);
+    /// ```
+    #[napi]
+    pub async fn deposit_detail(&self, id: String) -> Result<DepositDetail> {
+        self.ctx
+            .deposit_detail(id)
+            .await
+            .map_err(ErrorNewType)?
+            .try_into()
+    }
+
+    /// Get the details of one withdrawal record
+    ///
+    /// `id` is a withdrawal record's `id` (from `withdrawals`). Unlike the
+    /// list, the details carry the notes shown to the customer
+    /// (`adminRemark`, `statementRemark`), the payee and the progress steps.
+    ///
+    /// AP accounts only: US data-center accounts get a region error.
+    ///
+    /// #### Example
+    ///
+    /// ```javascript
+    /// const { OAuth, Config, AssetContext } = require('longbridge')
+    ///
+    /// const oauth = await OAuth.build('your-client-id', (_, url) => console.log('Visit:', url));
+    /// const ctx = AssetContext.new(Config.fromOAuth(oauth));
+    /// const detail = await ctx.withdrawalDetail('88');
+    /// console.log(detail.adminRemark, detail.progress);
+    /// ```
+    #[napi]
+    pub async fn withdrawal_detail(&self, id: String) -> Result<WithdrawalDetail> {
+        self.ctx
+            .withdrawal_detail(id)
             .await
             .map_err(ErrorNewType)?
             .try_into()

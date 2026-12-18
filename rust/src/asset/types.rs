@@ -2019,6 +2019,360 @@ pub struct WithdrawalsResponse {
     pub has_more: bool,
 }
 
+/// A deposit record's details
+///
+/// Returned by
+/// [`AssetContext::deposit_detail`](crate::asset::AssetContext::deposit_detail).
+/// Like [`Deposit`], the receipt images uploaded with the deposit are not
+/// modelled; only their number is ([`Self::voucher_count`]).
+///
+/// [`Self::remark`] is the reviewer's note (for example why a deposit was
+/// rejected). The Longbridge app shows it to the customer only when
+/// [`Self::client_to_see_remark`] is set.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default, remote = "Self")]
+pub struct DepositDetail {
+    /// Record ID
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub id: String,
+    /// Order ID
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub order_id: String,
+    /// Bill ID
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub bill_id: String,
+    /// Created time
+    #[serde(with = "serde_utils::account_time_opt")]
+    pub created_at: Option<OffsetDateTime>,
+    /// Updated time
+    #[serde(with = "serde_utils::account_time_opt")]
+    pub updated_at: Option<OffsetDateTime>,
+    /// Time the deposit was credited to the account
+    #[serde(with = "serde_utils::account_time_opt")]
+    pub account_at: Option<OffsetDateTime>,
+    /// Currency
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub currency: String,
+    /// Notified (applied) amount
+    #[serde(with = "serde_utils::decimal_opt_lenient")]
+    pub amount: Option<Decimal>,
+    /// Received amount (`0` = not received yet)
+    #[serde(with = "serde_utils::decimal_opt_lenient")]
+    pub receivable_amount: Option<Decimal>,
+    /// Fee
+    #[serde(with = "serde_utils::decimal_opt_lenient")]
+    pub fee: Option<Decimal>,
+    /// State text, as returned by the server
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub state: String,
+    /// State code
+    pub state_code: DepositState,
+    /// The server's numeric code of `state_code`, also when it is a code this
+    /// SDK does not know (`state_code` is then `Unknown`); `None` when the
+    /// value is missing or is not a code
+    pub state_code_raw: Option<i32>,
+    /// Sub-state code, as returned by the server
+    #[serde(deserialize_with = "serde_utils::account_int32")]
+    pub sub_state_code: i32,
+    /// Reviewer's note on the deposit (for example the reason it was
+    /// rejected); see [`Self::client_to_see_remark`]
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub remark: String,
+    /// Whether [`Self::remark`] may be shown to the customer
+    #[serde(deserialize_with = "serde_utils::bool_lenient")]
+    pub client_to_see_remark: bool,
+    /// Deposit method ID
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub bank_operation_type_id: String,
+    /// Deposit method name
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub bank_operation_type_name: String,
+    /// Reference number
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub reference_no: String,
+    /// Serial number of the payment channel
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub channel_serial_no: String,
+    /// Whether the deposit can still be cancelled
+    #[serde(deserialize_with = "serde_utils::bool_lenient")]
+    pub can_cancel: bool,
+    /// Whether a reminder can be sent for the deposit
+    #[serde(deserialize_with = "serde_utils::bool_lenient")]
+    pub can_reminder: bool,
+    /// Account channel
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub account_channel: String,
+    /// Securities account number
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub account_no: String,
+    /// Name of the receiving (Longbridge) bank
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub lb_bank_name: String,
+    /// Account number at the receiving (Longbridge) bank
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub lb_bank_account: String,
+    /// Code of the receiving (Longbridge) bank
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub lb_bank_code: String,
+    /// Address of the receiving (Longbridge) bank
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub lb_bank_addr: String,
+    /// Account holder name at the receiving (Longbridge) bank
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub lb_bank_user_name: String,
+    /// FPS account
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub fps_account: String,
+    /// ID of the receiving bank
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub to_bank_id: String,
+    /// Name of the receiving bank
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub to_bank_name: String,
+    /// Name of the paying bank
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub user_bank_name: String,
+    /// Account number at the paying bank, as returned by the server
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub user_bank_account: String,
+    /// SWIFT code of the paying bank
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub user_bank_swift_code: String,
+    /// ID of the paying bank card
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub user_card_id: String,
+    /// Name of the paying bank (Ant Bank deposits)
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub ant_user_bank_name: String,
+    /// Fields the customer is asked to correct, as returned by the server
+    #[serde(deserialize_with = "serde_utils::null_as_default")]
+    pub modify_fields: Vec<String>,
+    /// Message template for the correction request
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub modify_template: String,
+    /// Kind of correction requested, as returned by the server
+    #[serde(deserialize_with = "serde_utils::account_int32")]
+    pub need_modify_field_type: i32,
+    /// Number of receipts uploaded with the deposit (the length of the
+    /// server's `vochers`)
+    #[serde(
+        rename(deserialize = "vochers"),
+        alias = "vouchers",
+        alias = "voucher_count",
+        deserialize_with = "item_count"
+    )]
+    pub voucher_count: i64,
+}
+
+/// A structured postal address of a withdrawal's payee
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct WithdrawalPayeeAddress {
+    /// Full address
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub address: String,
+    /// Building
+    #[serde(
+        rename(deserialize = "payee_building"),
+        alias = "building",
+        deserialize_with = "serde_utils::string_lenient"
+    )]
+    pub building: String,
+    /// Street
+    #[serde(
+        rename(deserialize = "payee_street"),
+        alias = "street",
+        deserialize_with = "serde_utils::string_lenient"
+    )]
+    pub street: String,
+    /// City
+    #[serde(
+        rename(deserialize = "payee_city"),
+        alias = "city",
+        deserialize_with = "serde_utils::string_lenient"
+    )]
+    pub city: String,
+    /// State or province
+    #[serde(
+        rename(deserialize = "payee_state"),
+        alias = "state",
+        deserialize_with = "serde_utils::string_lenient"
+    )]
+    pub state: String,
+    /// Country
+    #[serde(
+        rename(deserialize = "payee_country"),
+        alias = "country",
+        deserialize_with = "serde_utils::string_lenient"
+    )]
+    pub country: String,
+    /// Postcode
+    #[serde(
+        rename(deserialize = "payee_postcode"),
+        alias = "postcode",
+        deserialize_with = "serde_utils::string_lenient"
+    )]
+    pub postcode: String,
+}
+
+/// One sub-step of a withdrawal progress step
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct WithdrawalProgressSubStep {
+    /// Node key, as returned by the server
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub node: String,
+    /// Title
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub title: String,
+    /// Time the sub-step happened
+    #[serde(with = "serde_utils::account_time_opt")]
+    pub time: Option<OffsetDateTime>,
+}
+
+/// One step of a withdrawal's progress (applied, reviewed, remitted, …)
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct WithdrawalProgressStep {
+    /// Node key, as returned by the server
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub node: String,
+    /// Phase, as returned by the server
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub phase: String,
+    /// Title
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub title: String,
+    /// Description
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub desc: String,
+    /// State code of the step, as returned by the server
+    #[serde(deserialize_with = "serde_utils::account_int32")]
+    pub state: i32,
+    /// Time the step happened
+    #[serde(with = "serde_utils::account_time_opt")]
+    pub time: Option<OffsetDateTime>,
+    /// Estimated time of the step, when it has not happened yet
+    #[serde(with = "serde_utils::account_time_opt")]
+    pub estimate_time: Option<OffsetDateTime>,
+    /// Description of the estimate
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub estimate_desc: String,
+    /// Sub-steps
+    #[serde(deserialize_with = "serde_utils::null_as_default")]
+    pub sub_items: Vec<WithdrawalProgressSubStep>,
+}
+
+/// A withdrawal record's details
+///
+/// Returned by
+/// [`AssetContext::withdrawal_detail`](crate::asset::AssetContext::withdrawal_detail).
+/// The history of payee-card changes (the server's `records` and
+/// `to_be_changed_card`) is not modelled.
+///
+/// [`Self::admin_remark`] and [`Self::statement_remark`] are the notes the
+/// Longbridge app shows the customer on the withdrawal's detail page.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default, remote = "Self")]
+pub struct WithdrawalDetail {
+    /// Record ID
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub id: String,
+    /// Order ID
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub order_id: String,
+    /// External order number
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub external_order_no: String,
+    /// Created time
+    #[serde(with = "serde_utils::account_time_opt")]
+    pub created_at: Option<OffsetDateTime>,
+    /// Updated time
+    #[serde(with = "serde_utils::account_time_opt")]
+    pub updated_at: Option<OffsetDateTime>,
+    /// Currency
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub currency: String,
+    /// Applied amount
+    #[serde(with = "serde_utils::decimal_opt_lenient")]
+    pub amount: Option<Decimal>,
+    /// Fee
+    #[serde(with = "serde_utils::decimal_opt_lenient")]
+    pub fee: Option<Decimal>,
+    /// Money-market fund fee
+    #[serde(with = "serde_utils::decimal_opt_lenient")]
+    pub mmf_fee: Option<Decimal>,
+    /// Settlement, as returned by the server
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub settlement: String,
+    /// State code (the server's `state`)
+    #[serde(rename(deserialize = "state"), alias = "state_code")]
+    pub state_code: WithdrawalState,
+    /// The server's numeric code of `state_code`, also when it is a code this
+    /// SDK does not know (`state_code` is then `Unknown`); `None` when the
+    /// value is missing or is not a code
+    pub state_code_raw: Option<i32>,
+    /// State display text, as returned by the server
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub state_description: String,
+    /// Note on the withdrawal from Longbridge, shown to the customer in the
+    /// app
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub admin_remark: String,
+    /// Note on the withdrawal's statement, shown to the customer in the app
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub statement_remark: String,
+    /// Application type, as returned by the server
+    #[serde(deserialize_with = "serde_utils::account_int32")]
+    pub apply_type: i32,
+    /// Payment method, as returned by the server
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub payment_method: String,
+    /// Account channel
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub account_channel: String,
+    /// Securities account number
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub securities_account: String,
+    /// ID of the receiving bank card
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub card_id: String,
+    /// Name of the receiving bank
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub bank: String,
+    /// English name of the receiving bank
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub bank_en: String,
+    /// Receiving bank account number, as returned by the server
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub account: String,
+    /// Account holder name at the receiving bank
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub bank_account_name: String,
+    /// Payee name
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub name: String,
+    /// SWIFT code of the receiving bank
+    #[serde(deserialize_with = "serde_utils::string_lenient")]
+    pub swift_code: String,
+    /// Structured address of the payee; `None` when the server returns none
+    #[serde(deserialize_with = "serde_utils::null_as_default")]
+    pub payee_address: Option<WithdrawalPayeeAddress>,
+    /// Whether the payee address can still be edited
+    #[serde(deserialize_with = "serde_utils::bool_lenient")]
+    pub can_edit_address: bool,
+    /// Whether the receiving card can still be changed
+    #[serde(deserialize_with = "serde_utils::bool_lenient")]
+    pub can_edit_card: bool,
+    /// Progress steps, in order (the server's `items`)
+    #[serde(
+        rename(deserialize = "items"),
+        alias = "progress",
+        deserialize_with = "serde_utils::null_as_default"
+    )]
+    pub progress: Vec<WithdrawalProgressStep>,
+}
+
 /// The server's numeric code behind a typed value: the wire value when it is
 /// a number or an integer string, else the typed value's code when it is a
 /// known one (the server sent its name), else `None`.
@@ -2143,6 +2497,12 @@ impl_raw_codes!(
         state_code => state_code_raw ["state_code"],
     }
     Withdrawal {
+        state_code => state_code_raw ["state", "state_code"],
+    }
+    DepositDetail {
+        state_code => state_code_raw ["state_code"],
+    }
+    WithdrawalDetail {
         state_code => state_code_raw ["state", "state_code"],
     }
 );
@@ -2587,6 +2947,79 @@ mod tests {
         );
         assert_eq!(withdrawal.bank_account, "012345678901", "not masked");
         assert_eq!(withdrawal.fee, Some(dec("0")), "zero fee kept");
+    }
+
+    /// The detail payloads follow the `DepositDetailV2` / `WithdrawDetailV7`
+    /// protos: int64 ids as strings, int32 times as seconds, the deposit's
+    /// receipts under the misspelt `vochers`.
+    #[test]
+    fn deposit_and_withdrawal_detail_decode() {
+        let deposit: DepositDetail = serde_json::from_str(
+            r#"{"id":"2275166","order_id":"D1","bill_id":"0","created_at":1785916526,
+                "updated_at":1785916600,"account_at":"1785917000","currency":"HKD",
+                "amount":"1,000.00","receivable_amount":"1000","fee":"0","state":"已驳回",
+                "state_code":5,"sub_state_code":0,"remark":"名字不符","client_to_see_remark":true,
+                "lb_bank_name":"HSBC","lb_bank_account":"123456789","user_card_id":"42",
+                "modify_fields":["name"],"need_modify_field_type":1,
+                "vochers":[{"key":"k","img_url":"https://x/receipt.png"},{"key":"k2","img_url":""}]}"#,
+        )
+        .expect("deposit detail decode");
+        assert_eq!(deposit.id, "2275166", "id");
+        assert_eq!(deposit.state_code, DepositState::Rejected, "state 5");
+        assert_eq!(deposit.state_code_raw, Some(5), "raw state");
+        assert_eq!(deposit.remark, "名字不符", "remark");
+        assert!(deposit.client_to_see_remark, "remark visible");
+        assert_eq!(deposit.amount, Some(dec("1000.00")), "thousands separator");
+        assert!(deposit.account_at.is_some(), "string seconds decoded");
+        assert_eq!(deposit.voucher_count, 2, "receipts counted from vochers");
+        assert_eq!(deposit.modify_fields, vec!["name".to_string()], "fields");
+        let json = serde_json::to_string(&deposit).expect("serialize");
+        assert!(
+            !json.contains("receipt.png"),
+            "receipt URLs must not be modelled"
+        );
+        let back: DepositDetail = serde_json::from_str(&json).expect("round trip");
+        assert_eq!(back.voucher_count, 2, "voucher_count survives a round trip");
+        assert_eq!(back.state_code, DepositState::Rejected, "state survives");
+
+        let withdrawal: WithdrawalDetail = serde_json::from_str(
+            r#"{"id":"88","order_id":"W1","state":4,"state_description":"已汇出",
+                "amount":"100","fee":"0","admin_remark":"已汇出","statement_remark":"",
+                "bank":"中银香港","account":"012345678901","swift_code":"BKCHHKHH",
+                "payee_address":{"address":"1 Queen's Rd","payee_city":"Hong Kong",
+                    "payee_country":"HK","payee_postcode":""},
+                "items":[{"node":"apply","title":"提交申请","state":1,"time":"1785916526",
+                    "sub_items":[{"node":"n","title":"t","time":1785916526}]},
+                    {"node":"remit","title":"汇出","state":0,"estimate_time":1786000000,
+                    "estimate_desc":"预计 1 个工作日"}],
+                "records":[{"reversion":1}],"to_be_changed_card":{"account":"x"}}"#,
+        )
+        .expect("withdrawal detail decode");
+        assert_eq!(withdrawal.state_code, WithdrawalState::Remitted, "state 4");
+        assert_eq!(withdrawal.admin_remark, "已汇出", "admin remark");
+        let address = withdrawal.payee_address.as_ref().expect("address");
+        assert_eq!(address.city, "Hong Kong", "payee_city");
+        assert_eq!(address.country, "HK", "payee_country");
+        assert_eq!(withdrawal.progress.len(), 2, "progress from items");
+        assert!(withdrawal.progress[0].time.is_some(), "step time");
+        assert_eq!(withdrawal.progress[0].sub_items.len(), 1, "sub-steps");
+        assert!(withdrawal.progress[1].estimate_time.is_some(), "estimate");
+        let json = serde_json::to_value(&withdrawal).expect("serialize");
+        assert!(json.get("records").is_none(), "card changes not modelled");
+        assert_eq!(json["state_code"], 4, "serialized as state_code");
+        let back: WithdrawalDetail = serde_json::from_value(json).expect("round trip");
+        assert_eq!(back.progress.len(), 2, "progress survives a round trip");
+        assert_eq!(
+            back.payee_address.expect("address").city,
+            "Hong Kong",
+            "address survives a round trip"
+        );
+
+        let bare: WithdrawalDetail =
+            serde_json::from_str(r#"{"id":"1","payee_address":null,"items":null}"#)
+                .expect("nulls decode");
+        assert!(bare.payee_address.is_none(), "null address");
+        assert!(bare.progress.is_empty(), "null items");
     }
 
     #[test]

@@ -5,10 +5,11 @@ use pyo3::prelude::*;
 
 use crate::{
     asset::types::{
-        BankCard, CouponOrder, CouponOrderType, CouponsResponse, DepositState, DepositsResponse,
-        EddaApplication, GetStatementListResponse, GetStatementResponse, RewardRecordsResponse,
-        RewardType, StatementType, StockTransferInResponse, StockTransferInState, StockTransferOut,
-        StockTransferOutState, WithdrawalsResponse,
+        BankCard, CouponOrder, CouponOrderType, CouponsResponse, DepositDetail, DepositState,
+        DepositsResponse, EddaApplication, GetStatementListResponse, GetStatementResponse,
+        RewardRecordsResponse, RewardType, StatementType, StockTransferInResponse,
+        StockTransferInState, StockTransferOut, StockTransferOutState, WithdrawalDetail,
+        WithdrawalsResponse,
     },
     config::Config,
     error::ErrorNewType,
@@ -322,5 +323,23 @@ impl AssetContext {
     ) -> PyResult<WithdrawalsResponse> {
         let opts = withdrawals_options(page, size, start, end);
         self.ctx.withdrawals(opts).map_err(ErrorNewType)?.try_into()
+    }
+
+    /// Get the details of one deposit record. `id` is a deposit record's
+    /// `id` (from `deposits`). AP accounts only.
+    fn deposit_detail(&self, id: String) -> PyResult<DepositDetail> {
+        self.ctx
+            .deposit_detail(id)
+            .map_err(ErrorNewType)?
+            .try_into()
+    }
+
+    /// Get the details of one withdrawal record. `id` is a withdrawal
+    /// record's `id` (from `withdrawals`). AP accounts only.
+    fn withdrawal_detail(&self, id: String) -> PyResult<WithdrawalDetail> {
+        self.ctx
+            .withdrawal_detail(id)
+            .map_err(ErrorNewType)?
+            .try_into()
     }
 }

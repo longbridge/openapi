@@ -5069,6 +5069,122 @@ impl_java_class!(
 );
 
 impl_java_class!(
+    "com/longbridge/asset/DepositDetail",
+    longbridge::asset::DepositDetail,
+    [
+        id,
+        order_id,
+        bill_id,
+        created_at,
+        updated_at,
+        account_at,
+        currency,
+        amount,
+        receivable_amount,
+        fee,
+        state,
+        state_code,
+        state_code_raw,
+        sub_state_code,
+        remark,
+        client_to_see_remark,
+        bank_operation_type_id,
+        bank_operation_type_name,
+        reference_no,
+        channel_serial_no,
+        can_cancel,
+        can_reminder,
+        account_channel,
+        account_no,
+        lb_bank_name,
+        lb_bank_account,
+        lb_bank_code,
+        lb_bank_addr,
+        lb_bank_user_name,
+        fps_account,
+        to_bank_id,
+        to_bank_name,
+        user_bank_name,
+        user_bank_account,
+        user_bank_swift_code,
+        user_card_id,
+        ant_user_bank_name,
+        #[java(objarray)]
+        modify_fields,
+        modify_template,
+        need_modify_field_type,
+        voucher_count
+    ]
+);
+
+impl_java_class!(
+    "com/longbridge/asset/WithdrawalPayeeAddress",
+    longbridge::asset::WithdrawalPayeeAddress,
+    [address, building, street, city, state, country, postcode]
+);
+
+impl_java_class!(
+    "com/longbridge/asset/WithdrawalProgressSubStep",
+    longbridge::asset::WithdrawalProgressSubStep,
+    [node, title, time]
+);
+
+impl_java_class!(
+    "com/longbridge/asset/WithdrawalProgressStep",
+    longbridge::asset::WithdrawalProgressStep,
+    [
+        node,
+        phase,
+        title,
+        desc,
+        state,
+        time,
+        estimate_time,
+        estimate_desc,
+        #[java(objarray)]
+        sub_items
+    ]
+);
+
+impl_java_class!(
+    "com/longbridge/asset/WithdrawalDetail",
+    longbridge::asset::WithdrawalDetail,
+    [
+        id,
+        order_id,
+        external_order_no,
+        created_at,
+        updated_at,
+        currency,
+        amount,
+        fee,
+        mmf_fee,
+        settlement,
+        state_code,
+        state_code_raw,
+        state_description,
+        admin_remark,
+        statement_remark,
+        apply_type,
+        payment_method,
+        account_channel,
+        securities_account,
+        card_id,
+        bank,
+        bank_en,
+        account,
+        bank_account_name,
+        name,
+        swift_code,
+        payee_address,
+        can_edit_address,
+        can_edit_card,
+        #[java(objarray)]
+        progress
+    ]
+);
+
+impl_java_class!(
     "com/longbridge/asset/DepositsResponse",
     longbridge::asset::DepositsResponse,
     [

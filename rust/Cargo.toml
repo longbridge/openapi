@@ -22,6 +22,7 @@ longbridge-oauth.workspace = true
 
 tokio = { workspace = true, features = ["time", "rt", "rt-multi-thread", "macros", "sync", "net"] }
 tokio-tungstenite.workspace = true
+percent-encoding.workspace = true
 rust_decimal = { workspace = true, features = ["serde-with-str", "maths"] }
 num_enum.workspace = true
 prost.workspace = true

@@ -8,12 +8,12 @@ use crate::{
     Config, Error, Result,
     asset::{
         BankCard, BankCardsResponse, CouponOrder, CouponOrderType, CouponOrdersResponse,
-        CouponsResponse, DepositsResponse, EddaApplication, EddaApplicationsResponse,
-        GetCouponsOptions, GetDepositsOptions, GetRewardRecordsOptions, GetStatementListOptions,
-        GetStatementListResponse, GetStatementOptions, GetStatementResponse,
-        GetStockTransfersInOptions, GetStockTransfersOutOptions, GetWithdrawalsOptions,
-        RewardRecordsResponse, StockTransferInResponse, StockTransferOut, StockTransferOutResponse,
-        WithdrawalsResponse, core,
+        CouponsResponse, DepositDetail, DepositsResponse, EddaApplication,
+        EddaApplicationsResponse, GetCouponsOptions, GetDepositsOptions, GetRewardRecordsOptions,
+        GetStatementListOptions, GetStatementListResponse, GetStatementOptions,
+        GetStatementResponse, GetStockTransfersInOptions, GetStockTransfersOutOptions,
+        GetWithdrawalsOptions, RewardRecordsResponse, StockTransferInResponse, StockTransferOut,
+        StockTransferOutResponse, WithdrawalDetail, WithdrawalsResponse, core,
         requests::{GetCouponOrdersQuery, GetEddaApplicationsQuery},
     },
 };
@@ -34,6 +34,11 @@ impl Drop for InnerAssetContext {
 /// Asset context
 #[derive(Clone)]
 pub struct AssetContext(Arc<InnerAssetContext>);
+
+/// The query of a route that takes no parameters of its own (only the
+/// `account_channel` that [`AssetContext::get_account`] adds).
+#[derive(Serialize)]
+struct NoQuery {}
 
 impl AssetContext {
     /// Create a `AssetContext`
@@ -85,7 +90,7 @@ impl AssetContext {
     /// account channel read from the access token is sent as
     /// `account_channel`, as the app does (left out when the token does not
     /// decode).
-    async fn get_account<R, Q>(&self, path: &'static str, query: Q) -> Result<R>
+    async fn get_account<R, Q>(&self, path: &str, query: Q) -> Result<R>
     where
         R: DeserializeOwned + Send + Sync + 'static,
         Q: Serialize + Send + Sync,
@@ -95,12 +100,7 @@ impl AssetContext {
 
     /// [`Self::get_account`] with `account_channel` sent only when
     /// `send_channel` is set.
-    async fn get_account_route<R, Q>(
-        &self,
-        path: &'static str,
-        query: Q,
-        send_channel: bool,
-    ) -> Result<R>
+    async fn get_account_route<R, Q>(&self, path: &str, query: Q, send_channel: bool) -> Result<R>
     where
         R: DeserializeOwned + Send + Sync + 'static,
         Q: Serialize + Send + Sync,
@@ -386,6 +386,37 @@ impl AssetContext {
             .await?;
         resp.has_more = usize::try_from(page_size).is_ok_and(|size| resp.list.len() >= size);
         Ok(resp)
+    }
+
+    /// Get the details of one deposit record
+    ///
+    /// `id` is a deposit record's [`Deposit::id`] (from
+    /// [`Self::deposits`]). Unlike the list, the details carry the reviewer's
+    /// note ([`DepositDetail::remark`]), the receiving and paying banks and
+    /// the fee.
+    ///
+    /// AP accounts only: US data-center accounts get a region error.
+    ///
+    /// Path: `GET /v1/account/deposits/{id}`
+    pub async fn deposit_detail(&self, id: impl AsRef<str>) -> Result<DepositDetail> {
+        self.get_account(&core::deposit_detail_path(id.as_ref()), NoQuery {})
+            .await
+    }
+
+    /// Get the details of one withdrawal record
+    ///
+    /// `id` is a withdrawal record's [`Withdrawal::id`] (from
+    /// [`Self::withdrawals`]). Unlike the list, the details carry the notes
+    /// shown to the customer ([`WithdrawalDetail::admin_remark`],
+    /// [`WithdrawalDetail::statement_remark`]), the payee and the progress
+    /// steps.
+    ///
+    /// AP accounts only: US data-center accounts get a region error.
+    ///
+    /// Path: `GET /v1/account/withdrawals/{id}`
+    pub async fn withdrawal_detail(&self, id: impl AsRef<str>) -> Result<WithdrawalDetail> {
+        self.get_account(&core::withdrawal_detail_path(id.as_ref()), NoQuery {})
+            .await
     }
 }
 
@@ -755,6 +786,90 @@ mod tests {
             "default size sent: {}",
             lines[1]
         );
+    }
+
+    /// The detail routes put the record ID in the path as one segment, keep
+    /// the account channel and the AP-only restriction of the list routes.
+    #[tokio::test(flavor = "multi_thread")]
+    async fn detail_routes_put_the_id_in_one_path_segment() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+            .await
+            .expect("bind a local port");
+        let addr = listener.local_addr().expect("local address");
+        let server = tokio::spawn(async move {
+            let mut lines = Vec::new();
+            for body in [
+                r#"{"code":0,"message":"","data":{"id":"2275166","remark":"r","client_to_see_remark":true}}"#,
+                r#"{"code":0,"message":"","data":{"id":"88","admin_remark":"a"}}"#,
+                r#"{"code":0,"message":"","data":{}}"#,
+            ] {
+                let (mut socket, _) = listener.accept().await.expect("accept");
+                let mut buf = vec![0u8; 8192];
+                let n = socket.read(&mut buf).await.expect("read request");
+                let reply = format!(
+                    "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
+                    body.len()
+                );
+                socket.write_all(reply.as_bytes()).await.expect("reply");
+                let request = String::from_utf8_lossy(&buf[..n]).to_string();
+                lines.push(request.lines().next().unwrap_or_default().to_string());
+            }
+            lines
+        });
+        let config = Arc::new(
+            Config::from_apikey("app_key", "app_secret", "opaque")
+                .http_url(format!("http://{addr}")),
+        );
+        let ctx = AssetContext::new(config);
+        let deposit = ctx.deposit_detail("2275166").await.expect("deposit detail");
+        assert_eq!(deposit.remark, "r", "remark");
+        let withdrawal = ctx
+            .withdrawal_detail("88")
+            .await
+            .expect("withdrawal detail");
+        assert_eq!(withdrawal.admin_remark, "a", "admin remark");
+        ctx.deposit_detail("../withdrawals")
+            .await
+            .expect("odd id still one segment");
+        let lines = server.await.expect("server task");
+        assert!(
+            lines[0].starts_with("GET /v1/account/deposits/2275166"),
+            "{}",
+            lines[0]
+        );
+        assert!(
+            lines[1].starts_with("GET /v1/account/withdrawals/88"),
+            "{}",
+            lines[1]
+        );
+        assert!(
+            lines[2].starts_with("GET /v1/account/deposits/%2E%2E%2Fwithdrawals"),
+            "id percent-encoded: {}",
+            lines[2]
+        );
+    }
+
+    /// The detail routes are AP only, as the lists are.
+    #[tokio::test(flavor = "multi_thread")]
+    async fn detail_routes_reject_us_token() {
+        let config = Arc::new(Config::from_apikey("us_app_key", "app_secret", "us_token"));
+        let ctx = AssetContext::new(config);
+        for result in [
+            ctx.deposit_detail("1").await.map(|_| ()),
+            ctx.withdrawal_detail("1").await.map(|_| ()),
+        ] {
+            assert!(
+                matches!(
+                    result,
+                    Err(Error::HttpClient(
+                        HttpClientError::DcRegionRestricted { .. }
+                    ))
+                ),
+                "expected DcRegionRestricted, got {result:?}"
+            );
+        }
     }
 
     /// The account routes are served by the AP data center only.

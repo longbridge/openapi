@@ -359,6 +359,48 @@ export declare class AssetContext {
    * ```
    */
   withdrawals(opts?: GetWithdrawalsOptions | undefined | null): Promise<WithdrawalsResponse>
+  /**
+   * Get the details of one deposit record
+   *
+   * `id` is a deposit record's `id` (from `deposits`). Unlike the list,
+   * the details carry the reviewer's note (`remark`), the receiving and
+   * paying banks and the fee.
+   *
+   * AP accounts only: US data-center accounts get a region error.
+   *
+   * #### Example
+   *
+   * ```javascript
+   * const { OAuth, Config, AssetContext } = require('longbridge')
+   *
+   * const oauth = await OAuth.build('your-client-id', (_, url) => console.log('Visit:', url));
+   * const ctx = AssetContext.new(Config.fromOAuth(oauth));
+   * const detail = await ctx.depositDetail('2275166');
+   * console.log(detail.remark, detail.clientToSeeRemark);
+   * ```
+   */
+  depositDetail(id: string): Promise<DepositDetail>
+  /**
+   * Get the details of one withdrawal record
+   *
+   * `id` is a withdrawal record's `id` (from `withdrawals`). Unlike the
+   * list, the details carry the notes shown to the customer
+   * (`adminRemark`, `statementRemark`), the payee and the progress steps.
+   *
+   * AP accounts only: US data-center accounts get a region error.
+   *
+   * #### Example
+   *
+   * ```javascript
+   * const { OAuth, Config, AssetContext } = require('longbridge')
+   *
+   * const oauth = await OAuth.build('your-client-id', (_, url) => console.log('Visit:', url));
+   * const ctx = AssetContext.new(Config.fromOAuth(oauth));
+   * const detail = await ctx.withdrawalDetail('88');
+   * console.log(detail.adminRemark, detail.progress);
+   * ```
+   */
+  withdrawalDetail(id: string): Promise<WithdrawalDetail>
 }
 
 /** Attached order detail */
@@ -1488,6 +1530,111 @@ export declare class Deposit {
   get canCancel(): boolean
   /** SWIFT code of the paying bank */
   get userBankSwiftCode(): string
+  /** Number of receipts uploaded with the deposit */
+  get voucherCount(): number
+}
+
+/**
+ * A deposit record's details
+ *
+ * Returned by `AssetContext.depositDetail`. Like `Deposit`, the receipt
+ * images uploaded with the deposit are not modelled; only their number is
+ * (`voucherCount`).
+ *
+ * `remark` is the reviewer's note (for example why a deposit was rejected).
+ * The Longbridge app shows it to the customer only when
+ * `clientToSeeRemark` is set.
+ */
+export declare class DepositDetail {
+  toString(): string
+  toJSON(): any
+  /** Record ID */
+  get id(): string
+  /** Order ID */
+  get orderId(): string
+  /** Bill ID */
+  get billId(): string
+  /** Created time */
+  get createdAt(): Date | null
+  /** Updated time */
+  get updatedAt(): Date | null
+  /** Time the deposit was credited to the account */
+  get accountAt(): Date | null
+  /** Currency */
+  get currency(): string
+  /** Notified (applied) amount */
+  get amount(): Decimal | null
+  /** Received amount (`0` = not received yet) */
+  get receivableAmount(): Decimal | null
+  /** Fee */
+  get fee(): Decimal | null
+  /** State text, as returned by the server */
+  get state(): string
+  /** State code */
+  get stateCode(): DepositState
+  /**
+   * The server's numeric code of `state_code`, also when it is a code
+   * this SDK does not know (`state_code` is then `Unknown`); null when the
+   * value is missing or is not a code
+   */
+  get stateCodeRaw(): number | null
+  /** Sub-state code, as returned by the server */
+  get subStateCode(): number
+  /**
+   * Reviewer's note on the deposit (for example the reason it was
+   * rejected); see `clientToSeeRemark`
+   */
+  get remark(): string
+  /** Whether `remark` may be shown to the customer */
+  get clientToSeeRemark(): boolean
+  /** Deposit method ID */
+  get bankOperationTypeId(): string
+  /** Deposit method name */
+  get bankOperationTypeName(): string
+  /** Reference number */
+  get referenceNo(): string
+  /** Serial number of the payment channel */
+  get channelSerialNo(): string
+  /** Whether the deposit can still be cancelled */
+  get canCancel(): boolean
+  /** Whether a reminder can be sent for the deposit */
+  get canReminder(): boolean
+  /** Account channel */
+  get accountChannel(): string
+  /** Securities account number */
+  get accountNo(): string
+  /** Name of the receiving (Longbridge) bank */
+  get lbBankName(): string
+  /** Account number at the receiving (Longbridge) bank */
+  get lbBankAccount(): string
+  /** Code of the receiving (Longbridge) bank */
+  get lbBankCode(): string
+  /** Address of the receiving (Longbridge) bank */
+  get lbBankAddr(): string
+  /** Account holder name at the receiving (Longbridge) bank */
+  get lbBankUserName(): string
+  /** FPS account */
+  get fpsAccount(): string
+  /** ID of the receiving bank */
+  get toBankId(): string
+  /** Name of the receiving bank */
+  get toBankName(): string
+  /** Name of the paying bank */
+  get userBankName(): string
+  /** Account number at the paying bank, as returned by the server */
+  get userBankAccount(): string
+  /** SWIFT code of the paying bank */
+  get userBankSwiftCode(): string
+  /** ID of the paying bank card */
+  get userCardId(): string
+  /** Name of the paying bank (Ant Bank deposits) */
+  get antUserBankName(): string
+  /** Fields the customer is asked to correct, as returned by the server */
+  get modifyFields(): Array<string>
+  /** Message template for the correction request */
+  get modifyTemplate(): string
+  /** Kind of correction requested, as returned by the server */
+  get needModifyFieldType(): number
   /** Number of receipts uploaded with the deposit */
   get voucherCount(): number
 }
@@ -6096,6 +6243,144 @@ export declare class Withdrawal {
   get userBankSwiftCode(): string
   /** Account channel */
   get accountChannel(): string
+}
+
+/**
+ * A withdrawal record's details
+ *
+ * Returned by `AssetContext.withdrawalDetail`. The history of payee-card
+ * changes (the server's `records` and `to_be_changed_card`) is not
+ * modelled.
+ *
+ * `adminRemark` and `statementRemark` are the notes the Longbridge app
+ * shows the customer on the withdrawal's detail page.
+ */
+export declare class WithdrawalDetail {
+  toString(): string
+  toJSON(): any
+  /** Record ID */
+  get id(): string
+  /** Order ID */
+  get orderId(): string
+  /** External order number */
+  get externalOrderNo(): string
+  /** Created time */
+  get createdAt(): Date | null
+  /** Updated time */
+  get updatedAt(): Date | null
+  /** Currency */
+  get currency(): string
+  /** Applied amount */
+  get amount(): Decimal | null
+  /** Fee */
+  get fee(): Decimal | null
+  /** Money-market fund fee */
+  get mmfFee(): Decimal | null
+  /** Settlement, as returned by the server */
+  get settlement(): string
+  /** State code */
+  get stateCode(): WithdrawalState
+  /**
+   * The server's numeric code of `state_code`, also when it is a code
+   * this SDK does not know (`state_code` is then `Unknown`); null when the
+   * value is missing or is not a code
+   */
+  get stateCodeRaw(): number | null
+  /** State display text, as returned by the server */
+  get stateDescription(): string
+  /**
+   * Note on the withdrawal from Longbridge, shown to the customer in the
+   * app
+   */
+  get adminRemark(): string
+  /** Note on the withdrawal's statement, shown to the customer in the app */
+  get statementRemark(): string
+  /** Application type, as returned by the server */
+  get applyType(): number
+  /** Payment method, as returned by the server */
+  get paymentMethod(): string
+  /** Account channel */
+  get accountChannel(): string
+  /** Securities account number */
+  get securitiesAccount(): string
+  /** ID of the receiving bank card */
+  get cardId(): string
+  /** Name of the receiving bank */
+  get bank(): string
+  /** English name of the receiving bank */
+  get bankEn(): string
+  /** Receiving bank account number, as returned by the server */
+  get account(): string
+  /** Account holder name at the receiving bank */
+  get bankAccountName(): string
+  /** Payee name */
+  get name(): string
+  /** SWIFT code of the receiving bank */
+  get swiftCode(): string
+  /** Structured address of the payee; null when the server returns none */
+  get payeeAddress(): WithdrawalPayeeAddress | null
+  /** Whether the payee address can still be edited */
+  get canEditAddress(): boolean
+  /** Whether the receiving card can still be changed */
+  get canEditCard(): boolean
+  /** Progress steps, in order */
+  get progress(): Array<WithdrawalProgressStep>
+}
+
+/** A structured postal address of a withdrawal's payee */
+export declare class WithdrawalPayeeAddress {
+  toString(): string
+  toJSON(): any
+  /** Full address */
+  get address(): string
+  /** Building */
+  get building(): string
+  /** Street */
+  get street(): string
+  /** City */
+  get city(): string
+  /** State or province */
+  get state(): string
+  /** Country */
+  get country(): string
+  /** Postcode */
+  get postcode(): string
+}
+
+/** One step of a withdrawal's progress (applied, reviewed, remitted, …) */
+export declare class WithdrawalProgressStep {
+  toString(): string
+  toJSON(): any
+  /** Node key, as returned by the server */
+  get node(): string
+  /** Phase, as returned by the server */
+  get phase(): string
+  /** Title */
+  get title(): string
+  /** Description */
+  get desc(): string
+  /** State code of the step, as returned by the server */
+  get state(): number
+  /** Time the step happened */
+  get time(): Date | null
+  /** Estimated time of the step, when it has not happened yet */
+  get estimateTime(): Date | null
+  /** Description of the estimate */
+  get estimateDesc(): string
+  /** Sub-steps */
+  get subItems(): Array<WithdrawalProgressSubStep>
+}
+
+/** One sub-step of a withdrawal progress step */
+export declare class WithdrawalProgressSubStep {
+  toString(): string
+  toJSON(): any
+  /** Node key, as returned by the server */
+  get node(): string
+  /** Title */
+  get title(): string
+  /** Time the sub-step happened */
+  get time(): Date | null
 }
 
 /** Response for the withdrawal list */

@@ -11,11 +11,12 @@ use crate::{
     asset_context::{
         enum_types::CCouponOrderType,
         types::{
-            CBankCardOwned, CCouponOrderOwned, CCouponsResponseOwned, CDepositsResponseOwned,
-            CEddaApplicationOwned, CGetCouponsOptions, CGetDepositsOptions,
+            CBankCardOwned, CCouponOrderOwned, CCouponsResponseOwned, CDepositDetailOwned,
+            CDepositsResponseOwned, CEddaApplicationOwned, CGetCouponsOptions, CGetDepositsOptions,
             CGetRewardRecordsOptions, CGetStockTransfersInOptions, CGetStockTransfersOutOptions,
             CGetWithdrawalsOptions, CRewardRecordsResponseOwned, CStatementItemOwned,
-            CStockTransferInResponseOwned, CStockTransferOutOwned, CWithdrawalsResponseOwned,
+            CStockTransferInResponseOwned, CStockTransferOutOwned, CWithdrawalDetailOwned,
+            CWithdrawalsResponseOwned,
         },
     },
     async_call::{CAsyncCallback, execute_async},
@@ -427,6 +428,58 @@ pub unsafe extern "C" fn lb_asset_context_withdrawals(
     }
     execute_async(callback, ctx, userdata, async move {
         let resp: CCow<CWithdrawalsResponseOwned> = CCow::new(ctx_inner.withdrawals(opts2).await?);
+        Ok(resp)
+    });
+}
+
+/// Get the details of one deposit record
+///
+/// `id` is a deposit record's `id` (from `lb_asset_context_deposits`). Unlike
+/// the list, the details carry the reviewer's note (`remark`), the receiving
+/// and paying banks and the fee.
+///
+/// AP accounts only: US data-center accounts get a region error.
+///
+/// The callback data is a `lb_deposit_detail_t`.
+///
+/// @param[in] id Deposit record ID
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn lb_asset_context_deposit_detail(
+    ctx: *const CAssetContext,
+    id: *const c_char,
+    callback: CAsyncCallback,
+    userdata: *mut c_void,
+) {
+    let ctx_inner = (*ctx).ctx.clone();
+    let id = cstr_to_rust(id);
+    execute_async(callback, ctx, userdata, async move {
+        let resp: CCow<CDepositDetailOwned> = CCow::new(ctx_inner.deposit_detail(id).await?);
+        Ok(resp)
+    });
+}
+
+/// Get the details of one withdrawal record
+///
+/// `id` is a withdrawal record's `id` (from `lb_asset_context_withdrawals`).
+/// Unlike the list, the details carry the notes shown to the customer
+/// (`admin_remark`, `statement_remark`), the payee and the progress steps.
+///
+/// AP accounts only: US data-center accounts get a region error.
+///
+/// The callback data is a `lb_withdrawal_detail_t`.
+///
+/// @param[in] id Withdrawal record ID
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn lb_asset_context_withdrawal_detail(
+    ctx: *const CAssetContext,
+    id: *const c_char,
+    callback: CAsyncCallback,
+    userdata: *mut c_void,
+) {
+    let ctx_inner = (*ctx).ctx.clone();
+    let id = cstr_to_rust(id);
+    execute_async(callback, ctx, userdata, async move {
+        let resp: CCow<CWithdrawalDetailOwned> = CCow::new(ctx_inner.withdrawal_detail(id).await?);
         Ok(resp)
     });
 }

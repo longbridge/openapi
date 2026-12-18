@@ -227,4 +227,43 @@ public class AssetContext implements AutoCloseable {
             SdkNative.assetContextWithdrawals(raw(), opts, callback);
         });
     }
+
+    /**
+     * Get the details of one deposit record. Unlike the list, the details
+     * carry the reviewer's note ({@link DepositDetail#getRemark()}), the
+     * receiving and paying banks and the fee.
+     * <p>
+     * AP accounts only: US data-center accounts get a region error.
+     *
+     * @param id Deposit record ID ({@link Deposit#getId()}, from
+     *           {@link #getDeposits(GetDepositsOptions)})
+     * @return A Future representing the result of the operation
+     * @throws OpenApiException If an error occurs
+     */
+    public synchronized CompletableFuture<DepositDetail> getDepositDetail(String id) throws OpenApiException {
+        return AsyncCallback.executeTask((callback) -> {
+            SdkNative.assetContextDepositDetail(raw(), id, callback);
+        });
+    }
+
+    /**
+     * Get the details of one withdrawal record. Unlike the list, the details
+     * carry the notes shown to the customer
+     * ({@link WithdrawalDetail#getAdminRemark()},
+     * {@link WithdrawalDetail#getStatementRemark()}), the payee and the
+     * progress steps.
+     * <p>
+     * AP accounts only: US data-center accounts get a region error.
+     *
+     * @param id Withdrawal record ID ({@link Withdrawal#getId()}, from
+     *           {@link #getWithdrawals(GetWithdrawalsOptions)})
+     * @return A Future representing the result of the operation
+     * @throws OpenApiException If an error occurs
+     */
+    public synchronized CompletableFuture<WithdrawalDetail> getWithdrawalDetail(String id)
+            throws OpenApiException {
+        return AsyncCallback.executeTask((callback) -> {
+            SdkNative.assetContextWithdrawalDetail(raw(), id, callback);
+        });
+    }
 }

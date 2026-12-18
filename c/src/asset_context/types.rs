@@ -7,11 +7,12 @@ use longbridge::asset::{
     CouponCryptoFallback, CouponFinanceInterest, CouponFundDeduct, CouponIpo, CouponIpoCommission,
     CouponIpoInterest, CouponOrder, CouponPlatformFeeDeduct, CouponQuote, CouponStatus,
     CouponStock, CouponStockCounter, CouponStockFallback, CouponStockFragment, CouponTargetType,
-    CouponsResponse, Deposit, DepositState, DepositsResponse, EddaApplication, QuoteInvestorType,
-    RewardDeliverStatus, RewardDetailKind, RewardRecord, RewardRecordsResponse, RewardStatus,
-    RewardType, StatementItem, StockTransferIn, StockTransferInResponse, StockTransferInState,
-    StockTransferOut, StockTransferOutState, TransferStock, TransferStockState, Withdrawal,
-    WithdrawalState, WithdrawalsResponse,
+    CouponsResponse, Deposit, DepositDetail, DepositState, DepositsResponse, EddaApplication,
+    QuoteInvestorType, RewardDeliverStatus, RewardDetailKind, RewardRecord, RewardRecordsResponse,
+    RewardStatus, RewardType, StatementItem, StockTransferIn, StockTransferInResponse,
+    StockTransferInState, StockTransferOut, StockTransferOutState, TransferStock,
+    TransferStockState, Withdrawal, WithdrawalDetail, WithdrawalPayeeAddress,
+    WithdrawalProgressStep, WithdrawalProgressSubStep, WithdrawalState, WithdrawalsResponse,
 };
 use time::OffsetDateTime;
 
@@ -3000,6 +3001,671 @@ impl ToFFI for CWithdrawalsResponseOwned {
             num_list: self.list.len(),
             total: self.total,
             has_more: self.has_more,
+        }
+    }
+}
+
+/// A deposit record's details (receipt images are not modelled, only their
+/// number)
+///
+/// `remark` is the reviewer's note (for example why a deposit was rejected);
+/// the Longbridge app shows it to the customer only when
+/// `client_to_see_remark` is set.
+#[repr(C)]
+pub struct CDepositDetail {
+    /// Record ID
+    pub id: *const c_char,
+    /// Order ID
+    pub order_id: *const c_char,
+    /// Bill ID
+    pub bill_id: *const c_char,
+    /// Created time as a unix timestamp (null when not set)
+    pub created_at: *const i64,
+    /// Updated time as a unix timestamp (null when not set)
+    pub updated_at: *const i64,
+    /// Time the deposit was credited to the account as a unix timestamp (null
+    /// when not set)
+    pub account_at: *const i64,
+    /// Currency
+    pub currency: *const c_char,
+    /// Notified (applied) amount (null when not set)
+    pub amount: *const CDecimal,
+    /// Received amount (`0` = not received yet; null when not set)
+    pub receivable_amount: *const CDecimal,
+    /// Fee (null when not set)
+    pub fee: *const CDecimal,
+    /// State text, as returned by the server
+    pub state: *const c_char,
+    /// State code
+    pub state_code: CDepositState,
+    /// The server's numeric code of `state_code`, also when it is a code
+    /// this SDK does not know (`state_code` is then `Unknown`); null when the
+    /// value is missing or is not a code
+    pub state_code_raw: *const i32,
+    /// Sub-state code, as returned by the server
+    pub sub_state_code: i32,
+    /// Reviewer's note on the deposit (for example the reason it was
+    /// rejected); see `client_to_see_remark`
+    pub remark: *const c_char,
+    /// Whether `remark` may be shown to the customer
+    pub client_to_see_remark: bool,
+    /// Deposit method ID
+    pub bank_operation_type_id: *const c_char,
+    /// Deposit method name
+    pub bank_operation_type_name: *const c_char,
+    /// Reference number
+    pub reference_no: *const c_char,
+    /// Serial number of the payment channel
+    pub channel_serial_no: *const c_char,
+    /// Whether the deposit can still be cancelled
+    pub can_cancel: bool,
+    /// Whether a reminder can be sent for the deposit
+    pub can_reminder: bool,
+    /// Account channel
+    pub account_channel: *const c_char,
+    /// Securities account number
+    pub account_no: *const c_char,
+    /// Name of the receiving (Longbridge) bank
+    pub lb_bank_name: *const c_char,
+    /// Account number at the receiving (Longbridge) bank
+    pub lb_bank_account: *const c_char,
+    /// Code of the receiving (Longbridge) bank
+    pub lb_bank_code: *const c_char,
+    /// Address of the receiving (Longbridge) bank
+    pub lb_bank_addr: *const c_char,
+    /// Account holder name at the receiving (Longbridge) bank
+    pub lb_bank_user_name: *const c_char,
+    /// FPS account
+    pub fps_account: *const c_char,
+    /// ID of the receiving bank
+    pub to_bank_id: *const c_char,
+    /// Name of the receiving bank
+    pub to_bank_name: *const c_char,
+    /// Name of the paying bank
+    pub user_bank_name: *const c_char,
+    /// Account number at the paying bank, as returned by the server
+    pub user_bank_account: *const c_char,
+    /// SWIFT code of the paying bank
+    pub user_bank_swift_code: *const c_char,
+    /// ID of the paying bank card
+    pub user_card_id: *const c_char,
+    /// Name of the paying bank (Ant Bank deposits)
+    pub ant_user_bank_name: *const c_char,
+    /// Fields the customer is asked to correct, as returned by the server
+    pub modify_fields: *const *const c_char,
+    /// Number of `modify_fields`
+    pub num_modify_fields: usize,
+    /// Message template for the correction request
+    pub modify_template: *const c_char,
+    /// Kind of correction requested, as returned by the server
+    pub need_modify_field_type: i32,
+    /// Number of receipts uploaded with the deposit
+    pub voucher_count: i64,
+}
+
+#[derive(Debug)]
+pub(crate) struct CDepositDetailOwned {
+    id: CString,
+    order_id: CString,
+    bill_id: CString,
+    created_at: Option<i64>,
+    updated_at: Option<i64>,
+    account_at: Option<i64>,
+    currency: CString,
+    amount: Option<CDecimal>,
+    receivable_amount: Option<CDecimal>,
+    fee: Option<CDecimal>,
+    state: CString,
+    state_code: DepositState,
+    state_code_raw: Option<i32>,
+    sub_state_code: i32,
+    remark: CString,
+    client_to_see_remark: bool,
+    bank_operation_type_id: CString,
+    bank_operation_type_name: CString,
+    reference_no: CString,
+    channel_serial_no: CString,
+    can_cancel: bool,
+    can_reminder: bool,
+    account_channel: CString,
+    account_no: CString,
+    lb_bank_name: CString,
+    lb_bank_account: CString,
+    lb_bank_code: CString,
+    lb_bank_addr: CString,
+    lb_bank_user_name: CString,
+    fps_account: CString,
+    to_bank_id: CString,
+    to_bank_name: CString,
+    user_bank_name: CString,
+    user_bank_account: CString,
+    user_bank_swift_code: CString,
+    user_card_id: CString,
+    ant_user_bank_name: CString,
+    modify_fields: CVec<CString>,
+    modify_template: CString,
+    need_modify_field_type: i32,
+    voucher_count: i64,
+}
+
+impl From<DepositDetail> for CDepositDetailOwned {
+    fn from(v: DepositDetail) -> Self {
+        Self {
+            id: v.id.into(),
+            order_id: v.order_id.into(),
+            bill_id: v.bill_id.into(),
+            created_at: v.created_at.map(OffsetDateTime::unix_timestamp),
+            updated_at: v.updated_at.map(OffsetDateTime::unix_timestamp),
+            account_at: v.account_at.map(OffsetDateTime::unix_timestamp),
+            currency: v.currency.into(),
+            amount: v.amount.map(Into::into),
+            receivable_amount: v.receivable_amount.map(Into::into),
+            fee: v.fee.map(Into::into),
+            state: v.state.into(),
+            state_code: v.state_code,
+            state_code_raw: v.state_code_raw,
+            sub_state_code: v.sub_state_code,
+            remark: v.remark.into(),
+            client_to_see_remark: v.client_to_see_remark,
+            bank_operation_type_id: v.bank_operation_type_id.into(),
+            bank_operation_type_name: v.bank_operation_type_name.into(),
+            reference_no: v.reference_no.into(),
+            channel_serial_no: v.channel_serial_no.into(),
+            can_cancel: v.can_cancel,
+            can_reminder: v.can_reminder,
+            account_channel: v.account_channel.into(),
+            account_no: v.account_no.into(),
+            lb_bank_name: v.lb_bank_name.into(),
+            lb_bank_account: v.lb_bank_account.into(),
+            lb_bank_code: v.lb_bank_code.into(),
+            lb_bank_addr: v.lb_bank_addr.into(),
+            lb_bank_user_name: v.lb_bank_user_name.into(),
+            fps_account: v.fps_account.into(),
+            to_bank_id: v.to_bank_id.into(),
+            to_bank_name: v.to_bank_name.into(),
+            user_bank_name: v.user_bank_name.into(),
+            user_bank_account: v.user_bank_account.into(),
+            user_bank_swift_code: v.user_bank_swift_code.into(),
+            user_card_id: v.user_card_id.into(),
+            ant_user_bank_name: v.ant_user_bank_name.into(),
+            modify_fields: v.modify_fields.into(),
+            modify_template: v.modify_template.into(),
+            need_modify_field_type: v.need_modify_field_type,
+            voucher_count: v.voucher_count,
+        }
+    }
+}
+
+impl ToFFI for CDepositDetailOwned {
+    type FFIType = CDepositDetail;
+
+    fn to_ffi_type(&self) -> Self::FFIType {
+        CDepositDetail {
+            id: self.id.to_ffi_type(),
+            order_id: self.order_id.to_ffi_type(),
+            bill_id: self.bill_id.to_ffi_type(),
+            created_at: self
+                .created_at
+                .as_ref()
+                .map(|v| v as *const i64)
+                .unwrap_or(std::ptr::null()),
+            updated_at: self
+                .updated_at
+                .as_ref()
+                .map(|v| v as *const i64)
+                .unwrap_or(std::ptr::null()),
+            account_at: self
+                .account_at
+                .as_ref()
+                .map(|v| v as *const i64)
+                .unwrap_or(std::ptr::null()),
+            currency: self.currency.to_ffi_type(),
+            amount: self
+                .amount
+                .as_ref()
+                .map(ToFFI::to_ffi_type)
+                .unwrap_or(std::ptr::null()),
+            receivable_amount: self
+                .receivable_amount
+                .as_ref()
+                .map(ToFFI::to_ffi_type)
+                .unwrap_or(std::ptr::null()),
+            fee: self
+                .fee
+                .as_ref()
+                .map(ToFFI::to_ffi_type)
+                .unwrap_or(std::ptr::null()),
+            state: self.state.to_ffi_type(),
+            state_code: self.state_code.into(),
+            state_code_raw: self
+                .state_code_raw
+                .as_ref()
+                .map(|v| v as *const i32)
+                .unwrap_or(std::ptr::null()),
+            sub_state_code: self.sub_state_code,
+            remark: self.remark.to_ffi_type(),
+            client_to_see_remark: self.client_to_see_remark,
+            bank_operation_type_id: self.bank_operation_type_id.to_ffi_type(),
+            bank_operation_type_name: self.bank_operation_type_name.to_ffi_type(),
+            reference_no: self.reference_no.to_ffi_type(),
+            channel_serial_no: self.channel_serial_no.to_ffi_type(),
+            can_cancel: self.can_cancel,
+            can_reminder: self.can_reminder,
+            account_channel: self.account_channel.to_ffi_type(),
+            account_no: self.account_no.to_ffi_type(),
+            lb_bank_name: self.lb_bank_name.to_ffi_type(),
+            lb_bank_account: self.lb_bank_account.to_ffi_type(),
+            lb_bank_code: self.lb_bank_code.to_ffi_type(),
+            lb_bank_addr: self.lb_bank_addr.to_ffi_type(),
+            lb_bank_user_name: self.lb_bank_user_name.to_ffi_type(),
+            fps_account: self.fps_account.to_ffi_type(),
+            to_bank_id: self.to_bank_id.to_ffi_type(),
+            to_bank_name: self.to_bank_name.to_ffi_type(),
+            user_bank_name: self.user_bank_name.to_ffi_type(),
+            user_bank_account: self.user_bank_account.to_ffi_type(),
+            user_bank_swift_code: self.user_bank_swift_code.to_ffi_type(),
+            user_card_id: self.user_card_id.to_ffi_type(),
+            ant_user_bank_name: self.ant_user_bank_name.to_ffi_type(),
+            modify_fields: self.modify_fields.to_ffi_type(),
+            num_modify_fields: self.modify_fields.len(),
+            modify_template: self.modify_template.to_ffi_type(),
+            need_modify_field_type: self.need_modify_field_type,
+            voucher_count: self.voucher_count,
+        }
+    }
+}
+
+/// A structured postal address of a withdrawal's payee
+#[repr(C)]
+pub struct CWithdrawalPayeeAddress {
+    /// Full address
+    pub address: *const c_char,
+    /// Building
+    pub building: *const c_char,
+    /// Street
+    pub street: *const c_char,
+    /// City
+    pub city: *const c_char,
+    /// State or province
+    pub state: *const c_char,
+    /// Country
+    pub country: *const c_char,
+    /// Postcode
+    pub postcode: *const c_char,
+}
+
+#[derive(Debug)]
+pub(crate) struct CWithdrawalPayeeAddressOwned {
+    address: CString,
+    building: CString,
+    street: CString,
+    city: CString,
+    state: CString,
+    country: CString,
+    postcode: CString,
+}
+
+impl From<WithdrawalPayeeAddress> for CWithdrawalPayeeAddressOwned {
+    fn from(v: WithdrawalPayeeAddress) -> Self {
+        Self {
+            address: v.address.into(),
+            building: v.building.into(),
+            street: v.street.into(),
+            city: v.city.into(),
+            state: v.state.into(),
+            country: v.country.into(),
+            postcode: v.postcode.into(),
+        }
+    }
+}
+
+impl ToFFI for CWithdrawalPayeeAddressOwned {
+    type FFIType = CWithdrawalPayeeAddress;
+
+    fn to_ffi_type(&self) -> Self::FFIType {
+        CWithdrawalPayeeAddress {
+            address: self.address.to_ffi_type(),
+            building: self.building.to_ffi_type(),
+            street: self.street.to_ffi_type(),
+            city: self.city.to_ffi_type(),
+            state: self.state.to_ffi_type(),
+            country: self.country.to_ffi_type(),
+            postcode: self.postcode.to_ffi_type(),
+        }
+    }
+}
+
+/// One sub-step of a withdrawal progress step
+#[repr(C)]
+pub struct CWithdrawalProgressSubStep {
+    /// Node key, as returned by the server
+    pub node: *const c_char,
+    /// Title
+    pub title: *const c_char,
+    /// Time the sub-step happened as a unix timestamp (null when not set)
+    pub time: *const i64,
+}
+
+#[derive(Debug)]
+pub(crate) struct CWithdrawalProgressSubStepOwned {
+    node: CString,
+    title: CString,
+    time: Option<i64>,
+}
+
+impl From<WithdrawalProgressSubStep> for CWithdrawalProgressSubStepOwned {
+    fn from(v: WithdrawalProgressSubStep) -> Self {
+        Self {
+            node: v.node.into(),
+            title: v.title.into(),
+            time: v.time.map(OffsetDateTime::unix_timestamp),
+        }
+    }
+}
+
+impl ToFFI for CWithdrawalProgressSubStepOwned {
+    type FFIType = CWithdrawalProgressSubStep;
+
+    fn to_ffi_type(&self) -> Self::FFIType {
+        CWithdrawalProgressSubStep {
+            node: self.node.to_ffi_type(),
+            title: self.title.to_ffi_type(),
+            time: self
+                .time
+                .as_ref()
+                .map(|v| v as *const i64)
+                .unwrap_or(std::ptr::null()),
+        }
+    }
+}
+
+/// One step of a withdrawal's progress (applied, reviewed, remitted, …)
+#[repr(C)]
+pub struct CWithdrawalProgressStep {
+    /// Node key, as returned by the server
+    pub node: *const c_char,
+    /// Phase, as returned by the server
+    pub phase: *const c_char,
+    /// Title
+    pub title: *const c_char,
+    /// Description
+    pub desc: *const c_char,
+    /// State code of the step, as returned by the server
+    pub state: i32,
+    /// Time the step happened as a unix timestamp (null when not set)
+    pub time: *const i64,
+    /// Estimated time of the step, when it has not happened yet, as a unix
+    /// timestamp (null when not set)
+    pub estimate_time: *const i64,
+    /// Description of the estimate
+    pub estimate_desc: *const c_char,
+    /// Sub-steps
+    pub sub_items: *const CWithdrawalProgressSubStep,
+    /// Number of `sub_items`
+    pub num_sub_items: usize,
+}
+
+#[derive(Debug)]
+pub(crate) struct CWithdrawalProgressStepOwned {
+    node: CString,
+    phase: CString,
+    title: CString,
+    desc: CString,
+    state: i32,
+    time: Option<i64>,
+    estimate_time: Option<i64>,
+    estimate_desc: CString,
+    sub_items: CVec<CWithdrawalProgressSubStepOwned>,
+}
+
+impl From<WithdrawalProgressStep> for CWithdrawalProgressStepOwned {
+    fn from(v: WithdrawalProgressStep) -> Self {
+        Self {
+            node: v.node.into(),
+            phase: v.phase.into(),
+            title: v.title.into(),
+            desc: v.desc.into(),
+            state: v.state,
+            time: v.time.map(OffsetDateTime::unix_timestamp),
+            estimate_time: v.estimate_time.map(OffsetDateTime::unix_timestamp),
+            estimate_desc: v.estimate_desc.into(),
+            sub_items: v.sub_items.into(),
+        }
+    }
+}
+
+impl ToFFI for CWithdrawalProgressStepOwned {
+    type FFIType = CWithdrawalProgressStep;
+
+    fn to_ffi_type(&self) -> Self::FFIType {
+        CWithdrawalProgressStep {
+            node: self.node.to_ffi_type(),
+            phase: self.phase.to_ffi_type(),
+            title: self.title.to_ffi_type(),
+            desc: self.desc.to_ffi_type(),
+            state: self.state,
+            time: self
+                .time
+                .as_ref()
+                .map(|v| v as *const i64)
+                .unwrap_or(std::ptr::null()),
+            estimate_time: self
+                .estimate_time
+                .as_ref()
+                .map(|v| v as *const i64)
+                .unwrap_or(std::ptr::null()),
+            estimate_desc: self.estimate_desc.to_ffi_type(),
+            sub_items: self.sub_items.to_ffi_type(),
+            num_sub_items: self.sub_items.len(),
+        }
+    }
+}
+
+/// A withdrawal record's details
+///
+/// The history of payee-card changes is not modelled. `admin_remark` and
+/// `statement_remark` are the notes the Longbridge app shows the customer on
+/// the withdrawal's detail page.
+#[repr(C)]
+pub struct CWithdrawalDetail {
+    /// Record ID
+    pub id: *const c_char,
+    /// Order ID
+    pub order_id: *const c_char,
+    /// External order number
+    pub external_order_no: *const c_char,
+    /// Created time as a unix timestamp (null when not set)
+    pub created_at: *const i64,
+    /// Updated time as a unix timestamp (null when not set)
+    pub updated_at: *const i64,
+    /// Currency
+    pub currency: *const c_char,
+    /// Applied amount (null when not set)
+    pub amount: *const CDecimal,
+    /// Fee (null when not set)
+    pub fee: *const CDecimal,
+    /// Money-market fund fee (null when not set)
+    pub mmf_fee: *const CDecimal,
+    /// Settlement, as returned by the server
+    pub settlement: *const c_char,
+    /// State code
+    pub state_code: CWithdrawalState,
+    /// The server's numeric code of `state_code`, also when it is a code
+    /// this SDK does not know (`state_code` is then `Unknown`); null when the
+    /// value is missing or is not a code
+    pub state_code_raw: *const i32,
+    /// State display text, as returned by the server
+    pub state_description: *const c_char,
+    /// Note on the withdrawal from Longbridge, shown to the customer in the
+    /// app
+    pub admin_remark: *const c_char,
+    /// Note on the withdrawal's statement, shown to the customer in the app
+    pub statement_remark: *const c_char,
+    /// Application type, as returned by the server
+    pub apply_type: i32,
+    /// Payment method, as returned by the server
+    pub payment_method: *const c_char,
+    /// Account channel
+    pub account_channel: *const c_char,
+    /// Securities account number
+    pub securities_account: *const c_char,
+    /// ID of the receiving bank card
+    pub card_id: *const c_char,
+    /// Name of the receiving bank
+    pub bank: *const c_char,
+    /// English name of the receiving bank
+    pub bank_en: *const c_char,
+    /// Receiving bank account number, as returned by the server
+    pub account: *const c_char,
+    /// Account holder name at the receiving bank
+    pub bank_account_name: *const c_char,
+    /// Payee name
+    pub name: *const c_char,
+    /// SWIFT code of the receiving bank
+    pub swift_code: *const c_char,
+    /// Structured address of the payee (null when the server returns none)
+    pub payee_address: *const CWithdrawalPayeeAddress,
+    /// Whether the payee address can still be edited
+    pub can_edit_address: bool,
+    /// Whether the receiving card can still be changed
+    pub can_edit_card: bool,
+    /// Progress steps, in order
+    pub progress: *const CWithdrawalProgressStep,
+    /// Number of `progress`
+    pub num_progress: usize,
+}
+
+#[derive(Debug)]
+pub(crate) struct CWithdrawalDetailOwned {
+    id: CString,
+    order_id: CString,
+    external_order_no: CString,
+    created_at: Option<i64>,
+    updated_at: Option<i64>,
+    currency: CString,
+    amount: Option<CDecimal>,
+    fee: Option<CDecimal>,
+    mmf_fee: Option<CDecimal>,
+    settlement: CString,
+    state_code: WithdrawalState,
+    state_code_raw: Option<i32>,
+    state_description: CString,
+    admin_remark: CString,
+    statement_remark: CString,
+    apply_type: i32,
+    payment_method: CString,
+    account_channel: CString,
+    securities_account: CString,
+    card_id: CString,
+    bank: CString,
+    bank_en: CString,
+    account: CString,
+    bank_account_name: CString,
+    name: CString,
+    swift_code: CString,
+    payee_address: COption<CWithdrawalPayeeAddressOwned>,
+    can_edit_address: bool,
+    can_edit_card: bool,
+    progress: CVec<CWithdrawalProgressStepOwned>,
+}
+
+impl From<WithdrawalDetail> for CWithdrawalDetailOwned {
+    fn from(v: WithdrawalDetail) -> Self {
+        Self {
+            id: v.id.into(),
+            order_id: v.order_id.into(),
+            external_order_no: v.external_order_no.into(),
+            created_at: v.created_at.map(OffsetDateTime::unix_timestamp),
+            updated_at: v.updated_at.map(OffsetDateTime::unix_timestamp),
+            currency: v.currency.into(),
+            amount: v.amount.map(Into::into),
+            fee: v.fee.map(Into::into),
+            mmf_fee: v.mmf_fee.map(Into::into),
+            settlement: v.settlement.into(),
+            state_code: v.state_code,
+            state_code_raw: v.state_code_raw,
+            state_description: v.state_description.into(),
+            admin_remark: v.admin_remark.into(),
+            statement_remark: v.statement_remark.into(),
+            apply_type: v.apply_type,
+            payment_method: v.payment_method.into(),
+            account_channel: v.account_channel.into(),
+            securities_account: v.securities_account.into(),
+            card_id: v.card_id.into(),
+            bank: v.bank.into(),
+            bank_en: v.bank_en.into(),
+            account: v.account.into(),
+            bank_account_name: v.bank_account_name.into(),
+            name: v.name.into(),
+            swift_code: v.swift_code.into(),
+            payee_address: v.payee_address.into(),
+            can_edit_address: v.can_edit_address,
+            can_edit_card: v.can_edit_card,
+            progress: v.progress.into(),
+        }
+    }
+}
+
+impl ToFFI for CWithdrawalDetailOwned {
+    type FFIType = CWithdrawalDetail;
+
+    fn to_ffi_type(&self) -> Self::FFIType {
+        CWithdrawalDetail {
+            id: self.id.to_ffi_type(),
+            order_id: self.order_id.to_ffi_type(),
+            external_order_no: self.external_order_no.to_ffi_type(),
+            created_at: self
+                .created_at
+                .as_ref()
+                .map(|v| v as *const i64)
+                .unwrap_or(std::ptr::null()),
+            updated_at: self
+                .updated_at
+                .as_ref()
+                .map(|v| v as *const i64)
+                .unwrap_or(std::ptr::null()),
+            currency: self.currency.to_ffi_type(),
+            amount: self
+                .amount
+                .as_ref()
+                .map(ToFFI::to_ffi_type)
+                .unwrap_or(std::ptr::null()),
+            fee: self
+                .fee
+                .as_ref()
+                .map(ToFFI::to_ffi_type)
+                .unwrap_or(std::ptr::null()),
+            mmf_fee: self
+                .mmf_fee
+                .as_ref()
+                .map(ToFFI::to_ffi_type)
+                .unwrap_or(std::ptr::null()),
+            settlement: self.settlement.to_ffi_type(),
+            state_code: self.state_code.into(),
+            state_code_raw: self
+                .state_code_raw
+                .as_ref()
+                .map(|v| v as *const i32)
+                .unwrap_or(std::ptr::null()),
+            state_description: self.state_description.to_ffi_type(),
+            admin_remark: self.admin_remark.to_ffi_type(),
+            statement_remark: self.statement_remark.to_ffi_type(),
+            apply_type: self.apply_type,
+            payment_method: self.payment_method.to_ffi_type(),
+            account_channel: self.account_channel.to_ffi_type(),
+            securities_account: self.securities_account.to_ffi_type(),
+            card_id: self.card_id.to_ffi_type(),
+            bank: self.bank.to_ffi_type(),
+            bank_en: self.bank_en.to_ffi_type(),
+            account: self.account.to_ffi_type(),
+            bank_account_name: self.bank_account_name.to_ffi_type(),
+            name: self.name.to_ffi_type(),
+            swift_code: self.swift_code.to_ffi_type(),
+            payee_address: self.payee_address.to_ffi_type(),
+            can_edit_address: self.can_edit_address,
+            can_edit_card: self.can_edit_card,
+            progress: self.progress.to_ffi_type(),
+            num_progress: self.progress.len(),
         }
     }
 }

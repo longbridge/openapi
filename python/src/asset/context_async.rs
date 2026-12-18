@@ -10,10 +10,11 @@ use crate::{
             withdrawals_options,
         },
         types::{
-            BankCard, CouponOrder, CouponOrderType, CouponsResponse, DepositState,
+            BankCard, CouponOrder, CouponOrderType, CouponsResponse, DepositDetail, DepositState,
             DepositsResponse, EddaApplication, GetStatementListResponse, GetStatementResponse,
             RewardRecordsResponse, RewardType, StatementType, StockTransferInResponse,
-            StockTransferInState, StockTransferOut, StockTransferOutState, WithdrawalsResponse,
+            StockTransferInState, StockTransferOut, StockTransferOutState, WithdrawalDetail,
+            WithdrawalsResponse,
         },
     },
     config::Config,
@@ -264,6 +265,37 @@ impl AsyncAssetContext {
         pyo3_async_runtimes::tokio::future_into_py(py, async move {
             let v: WithdrawalsResponse = ctx
                 .withdrawals(opts)
+                .await
+                .map_err(ErrorNewType)?
+                .try_into()?;
+            Ok(v)
+        })
+        .map(|b| b.unbind())
+    }
+
+    /// Get the details of one deposit record. `id` is a deposit record's
+    /// `id` (from `deposits`). AP accounts only. Returns awaitable.
+    fn deposit_detail(&self, py: Python<'_>, id: String) -> PyResult<Py<PyAny>> {
+        let ctx = self.ctx.clone();
+        pyo3_async_runtimes::tokio::future_into_py(py, async move {
+            let v: DepositDetail = ctx
+                .deposit_detail(id)
+                .await
+                .map_err(ErrorNewType)?
+                .try_into()?;
+            Ok(v)
+        })
+        .map(|b| b.unbind())
+    }
+
+    /// Get the details of one withdrawal record. `id` is a withdrawal
+    /// record's `id` (from `withdrawals`). AP accounts only. Returns
+    /// awaitable.
+    fn withdrawal_detail(&self, py: Python<'_>, id: String) -> PyResult<Py<PyAny>> {
+        let ctx = self.ctx.clone();
+        pyo3_async_runtimes::tokio::future_into_py(py, async move {
+            let v: WithdrawalDetail = ctx
+                .withdrawal_detail(id)
                 .await
                 .map_err(ErrorNewType)?
                 .try_into()?;

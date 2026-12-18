@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **All SDKs:** deposit and withdrawal details. `AssetContext::deposit_detail(id)` (`GET /v1/account/deposits/{id}`) and `AssetContext::withdrawal_detail(id)` (`GET /v1/account/withdrawals/{id}`), plus their blocking equivalents, AP accounts only (US data-center accounts get the region error the lists give). New types `DepositDetail`, `WithdrawalDetail`, `WithdrawalPayeeAddress`, `WithdrawalProgressStep` and `WithdrawalProgressSubStep`. Unlike the lists, the details carry the notes: a deposit's `remark` (the reviewer's note, which the Longbridge app shows the customer only when `client_to_see_remark` is set) and a withdrawal's `admin_remark` / `statement_remark` (both shown in the app), plus the receiving and paying banks, the fee, the payee address and the withdrawal's progress steps (the server's `items`, as `progress`). As with the lists, receipt images are not modelled (only `voucher_count`, read from the server's misspelt `vochers`), nor is the history of payee-card changes. The ID is percent-encoded as one path segment (every byte but ASCII letters, digits, `-` and `_`), so an ID such as `../x` cannot reach another route. Python, Node.js, Java, C and C++ expose the same methods and types.
+
 ## [5.7.0] - 2026-12-04
 
 ### Added

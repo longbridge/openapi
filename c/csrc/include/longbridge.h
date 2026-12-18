@@ -9235,6 +9235,425 @@ typedef struct lb_withdrawals_response_t {
 } lb_withdrawals_response_t;
 
 /**
+ * A deposit record's details (receipt images are not modelled, only their
+ * number)
+ *
+ * `remark` is the reviewer's note (for example why a deposit was rejected);
+ * the Longbridge app shows it to the customer only when
+ * `client_to_see_remark` is set.
+ */
+typedef struct lb_deposit_detail_t {
+  /**
+   * Record ID
+   */
+  const char *id;
+  /**
+   * Order ID
+   */
+  const char *order_id;
+  /**
+   * Bill ID
+   */
+  const char *bill_id;
+  /**
+   * Created time as a unix timestamp (null when not set)
+   */
+  const int64_t *created_at;
+  /**
+   * Updated time as a unix timestamp (null when not set)
+   */
+  const int64_t *updated_at;
+  /**
+   * Time the deposit was credited to the account as a unix timestamp (null
+   * when not set)
+   */
+  const int64_t *account_at;
+  /**
+   * Currency
+   */
+  const char *currency;
+  /**
+   * Notified (applied) amount (null when not set)
+   */
+  const struct lb_decimal_t *amount;
+  /**
+   * Received amount (`0` = not received yet; null when not set)
+   */
+  const struct lb_decimal_t *receivable_amount;
+  /**
+   * Fee (null when not set)
+   */
+  const struct lb_decimal_t *fee;
+  /**
+   * State text, as returned by the server
+   */
+  const char *state;
+  /**
+   * State code
+   */
+  enum lb_deposit_state_t state_code;
+  /**
+   * The server's numeric code of `state_code`, also when it is a code
+   * this SDK does not know (`state_code` is then `Unknown`); null when the
+   * value is missing or is not a code
+   */
+  const int32_t *state_code_raw;
+  /**
+   * Sub-state code, as returned by the server
+   */
+  int32_t sub_state_code;
+  /**
+   * Reviewer's note on the deposit (for example the reason it was
+   * rejected); see `client_to_see_remark`
+   */
+  const char *remark;
+  /**
+   * Whether `remark` may be shown to the customer
+   */
+  bool client_to_see_remark;
+  /**
+   * Deposit method ID
+   */
+  const char *bank_operation_type_id;
+  /**
+   * Deposit method name
+   */
+  const char *bank_operation_type_name;
+  /**
+   * Reference number
+   */
+  const char *reference_no;
+  /**
+   * Serial number of the payment channel
+   */
+  const char *channel_serial_no;
+  /**
+   * Whether the deposit can still be cancelled
+   */
+  bool can_cancel;
+  /**
+   * Whether a reminder can be sent for the deposit
+   */
+  bool can_reminder;
+  /**
+   * Account channel
+   */
+  const char *account_channel;
+  /**
+   * Securities account number
+   */
+  const char *account_no;
+  /**
+   * Name of the receiving (Longbridge) bank
+   */
+  const char *lb_bank_name;
+  /**
+   * Account number at the receiving (Longbridge) bank
+   */
+  const char *lb_bank_account;
+  /**
+   * Code of the receiving (Longbridge) bank
+   */
+  const char *lb_bank_code;
+  /**
+   * Address of the receiving (Longbridge) bank
+   */
+  const char *lb_bank_addr;
+  /**
+   * Account holder name at the receiving (Longbridge) bank
+   */
+  const char *lb_bank_user_name;
+  /**
+   * FPS account
+   */
+  const char *fps_account;
+  /**
+   * ID of the receiving bank
+   */
+  const char *to_bank_id;
+  /**
+   * Name of the receiving bank
+   */
+  const char *to_bank_name;
+  /**
+   * Name of the paying bank
+   */
+  const char *user_bank_name;
+  /**
+   * Account number at the paying bank, as returned by the server
+   */
+  const char *user_bank_account;
+  /**
+   * SWIFT code of the paying bank
+   */
+  const char *user_bank_swift_code;
+  /**
+   * ID of the paying bank card
+   */
+  const char *user_card_id;
+  /**
+   * Name of the paying bank (Ant Bank deposits)
+   */
+  const char *ant_user_bank_name;
+  /**
+   * Fields the customer is asked to correct, as returned by the server
+   */
+  const char *const *modify_fields;
+  /**
+   * Number of `modify_fields`
+   */
+  uintptr_t num_modify_fields;
+  /**
+   * Message template for the correction request
+   */
+  const char *modify_template;
+  /**
+   * Kind of correction requested, as returned by the server
+   */
+  int32_t need_modify_field_type;
+  /**
+   * Number of receipts uploaded with the deposit
+   */
+  int64_t voucher_count;
+} lb_deposit_detail_t;
+
+/**
+ * A structured postal address of a withdrawal's payee
+ */
+typedef struct lb_withdrawal_payee_address_t {
+  /**
+   * Full address
+   */
+  const char *address;
+  /**
+   * Building
+   */
+  const char *building;
+  /**
+   * Street
+   */
+  const char *street;
+  /**
+   * City
+   */
+  const char *city;
+  /**
+   * State or province
+   */
+  const char *state;
+  /**
+   * Country
+   */
+  const char *country;
+  /**
+   * Postcode
+   */
+  const char *postcode;
+} lb_withdrawal_payee_address_t;
+
+/**
+ * One sub-step of a withdrawal progress step
+ */
+typedef struct lb_withdrawal_progress_sub_step_t {
+  /**
+   * Node key, as returned by the server
+   */
+  const char *node;
+  /**
+   * Title
+   */
+  const char *title;
+  /**
+   * Time the sub-step happened as a unix timestamp (null when not set)
+   */
+  const int64_t *time;
+} lb_withdrawal_progress_sub_step_t;
+
+/**
+ * One step of a withdrawal's progress (applied, reviewed, remitted, …)
+ */
+typedef struct lb_withdrawal_progress_step_t {
+  /**
+   * Node key, as returned by the server
+   */
+  const char *node;
+  /**
+   * Phase, as returned by the server
+   */
+  const char *phase;
+  /**
+   * Title
+   */
+  const char *title;
+  /**
+   * Description
+   */
+  const char *desc;
+  /**
+   * State code of the step, as returned by the server
+   */
+  int32_t state;
+  /**
+   * Time the step happened as a unix timestamp (null when not set)
+   */
+  const int64_t *time;
+  /**
+   * Estimated time of the step, when it has not happened yet, as a unix
+   * timestamp (null when not set)
+   */
+  const int64_t *estimate_time;
+  /**
+   * Description of the estimate
+   */
+  const char *estimate_desc;
+  /**
+   * Sub-steps
+   */
+  const struct lb_withdrawal_progress_sub_step_t *sub_items;
+  /**
+   * Number of `sub_items`
+   */
+  uintptr_t num_sub_items;
+} lb_withdrawal_progress_step_t;
+
+/**
+ * A withdrawal record's details
+ *
+ * The history of payee-card changes is not modelled. `admin_remark` and
+ * `statement_remark` are the notes the Longbridge app shows the customer on
+ * the withdrawal's detail page.
+ */
+typedef struct lb_withdrawal_detail_t {
+  /**
+   * Record ID
+   */
+  const char *id;
+  /**
+   * Order ID
+   */
+  const char *order_id;
+  /**
+   * External order number
+   */
+  const char *external_order_no;
+  /**
+   * Created time as a unix timestamp (null when not set)
+   */
+  const int64_t *created_at;
+  /**
+   * Updated time as a unix timestamp (null when not set)
+   */
+  const int64_t *updated_at;
+  /**
+   * Currency
+   */
+  const char *currency;
+  /**
+   * Applied amount (null when not set)
+   */
+  const struct lb_decimal_t *amount;
+  /**
+   * Fee (null when not set)
+   */
+  const struct lb_decimal_t *fee;
+  /**
+   * Money-market fund fee (null when not set)
+   */
+  const struct lb_decimal_t *mmf_fee;
+  /**
+   * Settlement, as returned by the server
+   */
+  const char *settlement;
+  /**
+   * State code
+   */
+  enum lb_withdrawal_state_t state_code;
+  /**
+   * The server's numeric code of `state_code`, also when it is a code
+   * this SDK does not know (`state_code` is then `Unknown`); null when the
+   * value is missing or is not a code
+   */
+  const int32_t *state_code_raw;
+  /**
+   * State display text, as returned by the server
+   */
+  const char *state_description;
+  /**
+   * Note on the withdrawal from Longbridge, shown to the customer in the
+   * app
+   */
+  const char *admin_remark;
+  /**
+   * Note on the withdrawal's statement, shown to the customer in the app
+   */
+  const char *statement_remark;
+  /**
+   * Application type, as returned by the server
+   */
+  int32_t apply_type;
+  /**
+   * Payment method, as returned by the server
+   */
+  const char *payment_method;
+  /**
+   * Account channel
+   */
+  const char *account_channel;
+  /**
+   * Securities account number
+   */
+  const char *securities_account;
+  /**
+   * ID of the receiving bank card
+   */
+  const char *card_id;
+  /**
+   * Name of the receiving bank
+   */
+  const char *bank;
+  /**
+   * English name of the receiving bank
+   */
+  const char *bank_en;
+  /**
+   * Receiving bank account number, as returned by the server
+   */
+  const char *account;
+  /**
+   * Account holder name at the receiving bank
+   */
+  const char *bank_account_name;
+  /**
+   * Payee name
+   */
+  const char *name;
+  /**
+   * SWIFT code of the receiving bank
+   */
+  const char *swift_code;
+  /**
+   * Structured address of the payee (null when the server returns none)
+   */
+  const struct lb_withdrawal_payee_address_t *payee_address;
+  /**
+   * Whether the payee address can still be edited
+   */
+  bool can_edit_address;
+  /**
+   * Whether the receiving card can still be changed
+   */
+  bool can_edit_card;
+  /**
+   * Progress steps, in order
+   */
+  const struct lb_withdrawal_progress_step_t *progress;
+  /**
+   * Number of `progress`
+   */
+  uintptr_t num_progress;
+} lb_withdrawal_detail_t;
+
+/**
  * Response for submit grid trading order request
  */
 typedef struct lb_submit_grid_order_response_t {
@@ -17136,6 +17555,42 @@ void lb_asset_context_withdrawals(const struct lb_asset_context_t *ctx,
                                   const struct lb_get_withdrawals_options_t *opts,
                                   lb_async_callback_t callback,
                                   void *userdata);
+
+/**
+ * Get the details of one deposit record
+ *
+ * `id` is a deposit record's `id` (from `lb_asset_context_deposits`). Unlike
+ * the list, the details carry the reviewer's note (`remark`), the receiving
+ * and paying banks and the fee.
+ *
+ * AP accounts only: US data-center accounts get a region error.
+ *
+ * The callback data is a `lb_deposit_detail_t`.
+ *
+ * @param[in] id Deposit record ID
+ */
+void lb_asset_context_deposit_detail(const struct lb_asset_context_t *ctx,
+                                     const char *id,
+                                     lb_async_callback_t callback,
+                                     void *userdata);
+
+/**
+ * Get the details of one withdrawal record
+ *
+ * `id` is a withdrawal record's `id` (from `lb_asset_context_withdrawals`).
+ * Unlike the list, the details carry the notes shown to the customer
+ * (`admin_remark`, `statement_remark`), the payee and the progress steps.
+ *
+ * AP accounts only: US data-center accounts get a region error.
+ *
+ * The callback data is a `lb_withdrawal_detail_t`.
+ *
+ * @param[in] id Withdrawal record ID
+ */
+void lb_asset_context_withdrawal_detail(const struct lb_asset_context_t *ctx,
+                                        const char *id,
+                                        lb_async_callback_t callback,
+                                        void *userdata);
 
 const struct lb_calendar_context_t *lb_calendar_context_new(const struct lb_config_t *config);
 
