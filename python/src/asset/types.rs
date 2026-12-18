@@ -1504,10 +1504,10 @@ pub(crate) struct WithdrawalsResponse {
 /// with the deposit are not modelled; only their number is
 /// (`voucher_count`).
 ///
-/// `internal_remark` is the reviewer's internal note (for example why a
-/// deposit was rejected). The Longbridge app shows it to the customer only
-/// when `client_to_see_remark` is set and the deposit was not credited;
-/// `customer_visible_remark` applies that rule.
+/// `remark` is the reviewer's note (for example why a deposit was rejected)
+/// only as the Longbridge app shows it to the customer: the server also
+/// returns notes meant for staff, and those are dropped while decoding, so
+/// the record never carries them.
 #[pyclass(skip_from_py_object)]
 #[derive(Debug, PyObject, Clone)]
 #[py(remote = "longbridge::asset::DepositDetail")]
@@ -1549,13 +1549,14 @@ pub(crate) struct DepositDetail {
     state_code_raw: Option<i32>,
     /// Sub-state code, as returned by the server
     sub_state_code: i32,
-    /// Reviewer's internal note on the deposit (for example the reason it
-    /// was rejected), as returned by the server (its `remark`), **whether or
-    /// not the customer may see it**: do not show it to a customer directly;
-    /// use `customer_visible_remark`
-    internal_remark: String,
-    /// Whether `internal_remark` may be shown to the customer (the app also
-    /// hides it once the deposit is credited; see `customer_visible_remark`)
+    /// The reviewer's note on the deposit (e.g. why it was rejected),
+    /// trimmed, as the Longbridge app shows it to the customer: present only
+    /// when the server marks it customer-visible, the deposit's state is
+    /// known and is not credited, and the note is not blank; none otherwise
+    #[py(opt)]
+    remark: Option<String>,
+    /// Whether the server marks the reviewer's note customer-visible (the app
+    /// also hides it once the deposit is credited; see `remark`)
     client_to_see_remark: bool,
     /// Deposit method ID
     bank_operation_type_id: String,
@@ -1605,16 +1606,6 @@ pub(crate) struct DepositDetail {
     need_modify_field_type: i32,
     /// Number of receipts uploaded with the deposit
     voucher_count: i64,
-    /// The reviewer's note as the Longbridge app shows it to the customer:
-    /// `internal_remark`, trimmed, when `client_to_see_remark` is set, the
-    /// deposit was not credited and the note is not blank; none otherwise
-    #[py(computed = "customer_visible_remark")]
-    customer_visible_remark: Option<String>,
-}
-
-/// The SDK's `DepositDetail::customer_visible_remark`, as an owned string
-fn customer_visible_remark(detail: &longbridge::asset::DepositDetail) -> Option<String> {
-    detail.customer_visible_remark().map(ToString::to_string)
 }
 
 /// One sub-step of a withdrawal progress step

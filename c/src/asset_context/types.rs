@@ -3008,12 +3008,11 @@ impl ToFFI for CWithdrawalsResponseOwned {
 /// A deposit record's details (receipt images are not modelled, only their
 /// number)
 ///
-/// `internal_remark` is the reviewer's note (for example why a deposit was
-/// rejected); the Longbridge app shows it to the customer only when
-/// `client_to_see_remark` is set and the deposit was not credited;
-/// `customer_visible_remark` applies that rule. The server's
-/// correction-request template (which may carry the holder's name) is not
-/// modelled.
+/// `remark` is the reviewer's note (for example why a deposit was rejected)
+/// only as the Longbridge app shows it to the customer: the server also
+/// returns notes meant for staff, and those are dropped while decoding, so
+/// the record never carries them. The server's correction-request template
+/// (which may carry the holder's name) is not modelled.
 #[repr(C)]
 pub struct CDepositDetail {
     /// Record ID
@@ -3047,18 +3046,14 @@ pub struct CDepositDetail {
     pub state_code_raw: *const i32,
     /// Sub-state code, as returned by the server
     pub sub_state_code: i32,
-    /// Reviewer's internal note on the deposit (for example the reason it
-    /// was rejected), as returned by the server (its `remark`), **whether or
-    /// not the customer may see it**: do not show it to a customer directly;
-    /// use `customer_visible_remark`
-    pub internal_remark: *const c_char,
-    /// Whether `internal_remark` may be shown to the customer (the app also
-    /// hides it once the deposit is credited; see `customer_visible_remark`)
+    /// The reviewer's note on the deposit (e.g. why it was rejected),
+    /// trimmed, as the Longbridge app shows it to the customer: present only
+    /// when the server marks it customer-visible, the deposit's state is
+    /// known and is not credited, and the note is not blank; NULL otherwise
+    pub remark: *const c_char,
+    /// Whether the server marks the reviewer's note customer-visible (the app
+    /// also hides it once the deposit is credited; see `remark`)
     pub client_to_see_remark: bool,
-    /// The reviewer's note as the Longbridge app shows it to the customer:
-    /// `internal_remark`, trimmed, when `client_to_see_remark` is set, the
-    /// deposit was not credited and the note is not blank; null otherwise
-    pub customer_visible_remark: *const c_char,
     /// Deposit method ID
     pub bank_operation_type_id: *const c_char,
     /// Deposit method name
@@ -3127,9 +3122,8 @@ pub(crate) struct CDepositDetailOwned {
     state_code: DepositState,
     state_code_raw: Option<i32>,
     sub_state_code: i32,
-    internal_remark: CString,
+    remark: Option<CString>,
     client_to_see_remark: bool,
-    customer_visible_remark: Option<CString>,
     bank_operation_type_id: CString,
     bank_operation_type_name: CString,
     reference_no: CString,
@@ -3158,7 +3152,6 @@ pub(crate) struct CDepositDetailOwned {
 
 impl From<DepositDetail> for CDepositDetailOwned {
     fn from(v: DepositDetail) -> Self {
-        let customer_visible_remark = v.customer_visible_remark().map(|r| r.to_string().into());
         Self {
             id: v.id.into(),
             order_id: v.order_id.into(),
@@ -3174,9 +3167,8 @@ impl From<DepositDetail> for CDepositDetailOwned {
             state_code: v.state_code,
             state_code_raw: v.state_code_raw,
             sub_state_code: v.sub_state_code,
-            internal_remark: v.internal_remark.into(),
+            remark: v.remark.map(Into::into),
             client_to_see_remark: v.client_to_see_remark,
-            customer_visible_remark,
             bank_operation_type_id: v.bank_operation_type_id.into(),
             bank_operation_type_name: v.bank_operation_type_name.into(),
             reference_no: v.reference_no.into(),
@@ -3252,13 +3244,12 @@ impl ToFFI for CDepositDetailOwned {
                 .map(|v| v as *const i32)
                 .unwrap_or(std::ptr::null()),
             sub_state_code: self.sub_state_code,
-            internal_remark: self.internal_remark.to_ffi_type(),
-            client_to_see_remark: self.client_to_see_remark,
-            customer_visible_remark: self
-                .customer_visible_remark
+            remark: self
+                .remark
                 .as_ref()
                 .map(ToFFI::to_ffi_type)
                 .unwrap_or(std::ptr::null()),
+            client_to_see_remark: self.client_to_see_remark,
             bank_operation_type_id: self.bank_operation_type_id.to_ffi_type(),
             bank_operation_type_name: self.bank_operation_type_name.to_ffi_type(),
             reference_no: self.reference_no.to_ffi_type(),

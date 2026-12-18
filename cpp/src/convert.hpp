@@ -6350,9 +6350,8 @@ convert(const lb_deposit_detail_t* info)
   out.state_code = convert(info->state_code);
   out.state_code_raw = info->state_code_raw ? std::optional<int32_t>(*info->state_code_raw) : std::nullopt;
   out.sub_state_code = info->sub_state_code;
-  out.internal_remark = std::string(info->internal_remark ? info->internal_remark : "");
+  out.remark = info->remark ? std::optional<std::string>(info->remark) : std::nullopt;
   out.client_to_see_remark = info->client_to_see_remark;
-  out.customer_visible_remark = info->customer_visible_remark ? std::optional<std::string>(info->customer_visible_remark) : std::nullopt;
   out.bank_operation_type_id = std::string(info->bank_operation_type_id ? info->bank_operation_type_id : "");
   out.bank_operation_type_name = std::string(info->bank_operation_type_name ? info->bank_operation_type_name : "");
   out.reference_no = std::string(info->reference_no ? info->reference_no : "");

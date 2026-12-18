@@ -5086,10 +5086,8 @@ impl_java_class!(
         state_code,
         state_code_raw,
         sub_state_code,
-        internal_remark,
+        remark,
         client_to_see_remark,
-        #[java(computed = deposit_customer_visible_remark)]
-        customer_visible_remark,
         bank_operation_type_id,
         bank_operation_type_name,
         reference_no,
@@ -5117,12 +5115,6 @@ impl_java_class!(
         voucher_count
     ]
 );
-
-/// `DepositDetail.customerVisibleRemark`, from the core's rule; `null` in
-/// Java when the app shows no note.
-fn deposit_customer_visible_remark(detail: &longbridge::asset::DepositDetail) -> Option<String> {
-    detail.customer_visible_remark().map(ToOwned::to_owned)
-}
 
 impl_java_class!(
     "com/longbridge/asset/WithdrawalProgressSubStep",

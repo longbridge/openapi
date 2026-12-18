@@ -410,12 +410,17 @@ impl AssetContext {
     ///
     /// `id` is a deposit record's [`Deposit::id`] (from
     /// [`Self::deposits`]). Unlike the list, the details carry the reviewer's
-    /// note ([`DepositDetail::customer_visible_remark`] applies the app's
-    /// rule for showing it), the receiving and paying banks and the fee.
+    /// note as the app shows it to the customer ([`DepositDetail::remark`];
+    /// notes meant for staff are dropped), the receiving and paying banks and
+    /// the fee.
     ///
     /// An empty `id` fails before any request with code
     /// [`INVALID_ARGUMENT_CODE`](longbridge_httpcli::INVALID_ARGUMENT_CODE);
-    /// an `id` the account has no record of fails with
+    /// an `id` the account has no record of usually fails with the server's
+    /// own error code (203501, whose message reads like a server error),
+    /// which a real server error can also return, so do not treat it as
+    /// proof that the record does not exist. An empty record from the server
+    /// fails with
     /// [`RECORD_NOT_FOUND_CODE`](longbridge_httpcli::RECORD_NOT_FOUND_CODE).
     ///
     /// AP accounts only: US data-center accounts get a region error.
@@ -442,7 +447,10 @@ impl AssetContext {
     ///
     /// An empty `id` fails before any request with code
     /// [`INVALID_ARGUMENT_CODE`](longbridge_httpcli::INVALID_ARGUMENT_CODE);
-    /// an `id` the account has no record of fails with
+    /// an `id` the account has no record of usually fails with the server's
+    /// own error code (2031000, whose message reads "system busy"), which a
+    /// real server error can also return, so do not treat it as proof that
+    /// the record does not exist. An empty record from the server fails with
     /// [`RECORD_NOT_FOUND_CODE`](longbridge_httpcli::RECORD_NOT_FOUND_CODE).
     ///
     /// AP accounts only: US data-center accounts get a region error.
@@ -841,7 +849,7 @@ mod tests {
         let server = tokio::spawn(async move {
             let mut lines = Vec::new();
             for body in [
-                r#"{"code":0,"message":"","data":{"id":"2275166","remark":"r","client_to_see_remark":true}}"#,
+                r#"{"code":0,"message":"","data":{"id":"2275166","state_code":5,"remark":"r","client_to_see_remark":true}}"#,
                 r#"{"code":0,"message":"","data":{"id":"88","admin_remark":"a"}}"#,
                 r#"{"code":0,"message":"","data":{}}"#,
             ] {
@@ -864,7 +872,7 @@ mod tests {
         );
         let ctx = AssetContext::new(config);
         let deposit = ctx.deposit_detail("2275166").await.expect("deposit detail");
-        assert_eq!(deposit.internal_remark, "r", "remark");
+        assert_eq!(deposit.remark.as_deref(), Some("r"), "remark");
         let withdrawal = ctx
             .withdrawal_detail("88")
             .await

@@ -363,13 +363,16 @@ export declare class AssetContext {
    * Get the details of one deposit record
    *
    * `id` is a deposit record's `id` (from `deposits`). Unlike the list,
-   * the details carry the reviewer's note (`customerVisibleRemark`
-   * applies the app's rule for showing it), the receiving and paying
-   * banks and the fee.
+   * the details carry the reviewer's note as the app shows it to the
+   * customer (`remark`; notes meant for staff are dropped), the receiving
+   * and paying banks and the fee.
    *
    * An empty `id` fails before any request with an OpenAPI error of code
-   * -400001 (the message reads `openapi error: code=-400001: ...`); an
-   * `id` the account has no record of fails with code -404001.
+   * -400001 (the message reads `openapi error: code=-400001: ...`). An
+   * `id` the account has no record of usually fails with the server's own
+   * code 203501 (whose message reads like a server error), which a real
+   * server error can also return, so it is not proof that the record does
+   * not exist; an empty record from the server fails with code -404001.
    *
    * AP accounts only: US data-center accounts get a region error.
    *
@@ -381,7 +384,7 @@ export declare class AssetContext {
    * const oauth = await OAuth.build('your-client-id', (_, url) => console.log('Visit:', url));
    * const ctx = AssetContext.new(Config.fromOAuth(oauth));
    * const detail = await ctx.depositDetail('2275166');
-   * console.log(detail.customerVisibleRemark);
+   * console.log(detail.remark);
    * ```
    */
   depositDetail(id: string): Promise<DepositDetail>
@@ -394,8 +397,11 @@ export declare class AssetContext {
    * progress steps.
    *
    * An empty `id` fails before any request with an OpenAPI error of code
-   * -400001 (the message reads `openapi error: code=-400001: ...`); an
-   * `id` the account has no record of fails with code -404001.
+   * -400001 (the message reads `openapi error: code=-400001: ...`). An
+   * `id` the account has no record of usually fails with the server's own
+   * code 2031000 (whose message reads "system busy"), which a real server
+   * error can also return, so it is not proof that the record does not
+   * exist; an empty record from the server fails with code -404001.
    *
    * AP accounts only: US data-center accounts get a region error.
    *
@@ -1551,10 +1557,10 @@ export declare class Deposit {
  * images uploaded with the deposit are not modelled; only their number is
  * (`voucherCount`).
  *
- * `remark` is the reviewer's note (for example why a deposit was rejected).
- * The Longbridge app shows it to the customer only when
- * `clientToSeeRemark` is set and the deposit was not credited;
- * `customerVisibleRemark` applies that rule.
+ * `remark` is the reviewer's note (for example why a deposit was rejected)
+ * only as the Longbridge app shows it to the customer: the server also
+ * returns notes meant for staff, and those are dropped while decoding, so
+ * the record never carries them.
  */
 export declare class DepositDetail {
   toString(): string
@@ -1592,23 +1598,17 @@ export declare class DepositDetail {
   /** Sub-state code, as returned by the server */
   get subStateCode(): number
   /**
-   * Reviewer's internal note on the deposit (for example the reason it
-   * was rejected), as returned by the server (its `remark`), **whether or
-   * not the customer may see it**: do not show it to a customer directly;
-   * use `customerVisibleRemark`
+   * The reviewer's note on the deposit (e.g. why it was rejected),
+   * trimmed, as the Longbridge app shows it to the customer: present only
+   * when the server marks it customer-visible, the deposit's state is
+   * known and is not credited, and the note is not blank; null otherwise
    */
-  get internalRemark(): string
+  get remark(): string | null
   /**
-   * Whether `internalRemark` may be shown to the customer (the app also hides it
-   * once the deposit is credited; see `customerVisibleRemark`)
+   * Whether the server marks the reviewer's note customer-visible (the app
+   * also hides it once the deposit is credited; see `remark`)
    */
   get clientToSeeRemark(): boolean
-  /**
-   * The reviewer's note as the Longbridge app shows it to the customer:
-   * `internalRemark`, trimmed, when `clientToSeeRemark` is set, the deposit was
-   * not credited and the note is not blank; null otherwise
-   */
-  get customerVisibleRemark(): string | null
   /** Deposit method ID */
   get bankOperationTypeId(): string
   /** Deposit method name */

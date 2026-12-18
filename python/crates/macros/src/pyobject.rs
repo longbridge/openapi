@@ -19,11 +19,6 @@ struct ObjectField {
     sub_types: bool,
     #[darling(default)]
     derivative_types: bool,
-    /// Path of a `fn(&Remote) -> FieldType` that computes this field from the
-    /// remote value; the field is not read from a remote field of the same
-    /// name
-    #[darling(default)]
-    computed: Option<syn::Path>,
 }
 
 #[derive(FromDeriveInput)]
@@ -53,7 +48,6 @@ pub(crate) fn generate(args: DeriveInput) -> GeneratorResult<TokenStream> {
     let mut fields = Vec::new();
     let mut getters = Vec::new();
     let mut from_fields = Vec::new();
-    let mut computed_fields = Vec::new();
     let mut set_dictitem = Vec::new();
     let non_exhaustive = if non_exhaustive {
         Some(quote! { , .. })
@@ -69,6 +63,7 @@ pub(crate) fn generate(args: DeriveInput) -> GeneratorResult<TokenStream> {
         set_dictitem.push(quote! {
             d.set_item(#name, self.#field_ident.clone().into_pyobject(py)?)?;
         });
+        fields.push(field_ident.clone());
         getters.push(quote! {
             #[getter]
             #[inline]
@@ -76,15 +71,6 @@ pub(crate) fn generate(args: DeriveInput) -> GeneratorResult<TokenStream> {
                 self.#field_ident.clone()
             }
         });
-
-        if let Some(compute) = &field.computed {
-            computed_fields.push(quote! {
-                let #field_ident = #compute(&remote);
-            });
-            from_fields.push(quote! { #field_ident, });
-            continue;
-        }
-        fields.push(field_ident.clone());
 
         if field.sub_types {
             from_fields.push(quote! {
@@ -139,12 +125,9 @@ pub(crate) fn generate(args: DeriveInput) -> GeneratorResult<TokenStream> {
         impl ::std::convert::TryFrom<#remote> for #ident {
             type Error = ::pyo3::PyErr;
 
-            fn try_from(remote: #remote) -> ::std::result::Result<Self, Self::Error> {
+            fn try_from(#remote { #(#fields),* #non_exhaustive }: #remote) -> ::std::result::Result<Self, Self::Error> {
                 use ::std::convert::TryInto;
                 use ::std::iter::Iterator;
-
-                #(#computed_fields)*
-                let #remote { #(#fields),* #non_exhaustive } = remote;
 
                 Ok(Self {
                     #(#from_fields)*

@@ -15378,7 +15378,7 @@ class DepositDetail:
 
     Returned by ``deposit_detail``. Like ``Deposit``, the receipt images uploaded with the deposit are not modelled; only their number is (``voucher_count``).
 
-    ``internal_remark`` is the reviewer's internal note (for example why a deposit was rejected). The Longbridge app shows it to the customer only when ``client_to_see_remark`` is set and the deposit was not credited; ``customer_visible_remark`` applies that rule.
+    ``remark`` is the reviewer's note (for example why a deposit was rejected) only as the Longbridge app shows it to the customer: the server also returns notes meant for staff, and those are dropped while decoding, so the record never carries them.
     """
 
     id: str
@@ -15451,14 +15451,14 @@ class DepositDetail:
     Sub-state code, as returned by the server
     """
 
-    internal_remark: str
+    remark: Optional[str]
     """
-    Reviewer's internal note on the deposit (for example the reason it was rejected), as returned by the server (its ``remark``), **whether or not the customer may see it**: do not show it to a customer directly; use ``customer_visible_remark``
+    The reviewer's note on the deposit (e.g. why it was rejected), trimmed, as the Longbridge app shows it to the customer: present only when the server marks it customer-visible, the deposit's state is known and is not credited, and the note is not blank; ``None`` otherwise
     """
 
     client_to_see_remark: bool
     """
-    Whether ``internal_remark`` may be shown to the customer (the app also hides it once the deposit is credited; see ``customer_visible_remark``)
+    Whether the server marks the reviewer's note customer-visible (the app also hides it once the deposit is credited; see ``remark``)
     """
 
     bank_operation_type_id: str
@@ -15579,11 +15579,6 @@ class DepositDetail:
     voucher_count: int
     """
     Number of receipts uploaded with the deposit
-    """
-
-    customer_visible_remark: Optional[str]
-    """
-    The reviewer's note as the Longbridge app shows it to the customer: ``internal_remark``, trimmed, when ``client_to_see_remark`` is set, the deposit was not credited and the note is not blank; ``None`` otherwise
     """
 
 class WithdrawalProgressSubStep:
@@ -16207,12 +16202,16 @@ class AssetContext:
         Get the details of one deposit record
 
         ``id`` is a deposit record's ``id`` (from ``deposits``). Unlike the list, the details carry the reviewer's note
-        (``DepositDetail.customer_visible_remark`` applies the app's rule for
-        showing it), the receiving and paying banks and the fee.
+        as the app shows it to the customer (``DepositDetail.remark``; notes
+        meant for staff are dropped), the receiving and paying banks and the
+        fee.
 
         An empty ``id`` raises ``OpenApiException`` with code ``-400001`` before
-        any request; an ``id`` the account has no record of raises
-        ``OpenApiException`` with code ``-404001``.
+        any request. An ``id`` the account has no record of usually raises
+        ``OpenApiException`` with the server's own code ``203501`` (whose
+        message reads like a server error), which a real server error can also
+        return, so it is not proof that the record does not exist; an empty
+        record from the server raises it with code ``-404001``.
 
         AP accounts only: US data-center accounts get a region error.
 
@@ -16252,8 +16251,11 @@ class AssetContext:
         progress steps.
 
         An empty ``id`` raises ``OpenApiException`` with code ``-400001`` before
-        any request; an ``id`` the account has no record of raises
-        ``OpenApiException`` with code ``-404001``.
+        any request. An ``id`` the account has no record of usually raises
+        ``OpenApiException`` with the server's own code ``2031000`` (whose
+        message reads "system busy"), which a real server error can also
+        return, so it is not proof that the record does not exist; an empty
+        record from the server raises it with code ``-404001``.
 
         AP accounts only: US data-center accounts get a region error.
 
@@ -16751,12 +16753,16 @@ class AsyncAssetContext:
         Get the details of one deposit record
 
         ``id`` is a deposit record's ``id`` (from ``deposits``). Unlike the list, the details carry the reviewer's note
-        (``DepositDetail.customer_visible_remark`` applies the app's rule for
-        showing it), the receiving and paying banks and the fee.
+        as the app shows it to the customer (``DepositDetail.remark``; notes
+        meant for staff are dropped), the receiving and paying banks and the
+        fee.
 
         An empty ``id`` raises ``OpenApiException`` with code ``-400001`` before
-        any request; an ``id`` the account has no record of raises
-        ``OpenApiException`` with code ``-404001``.
+        any request. An ``id`` the account has no record of usually raises
+        ``OpenApiException`` with the server's own code ``203501`` (whose
+        message reads like a server error), which a real server error can also
+        return, so it is not proof that the record does not exist; an empty
+        record from the server raises it with code ``-404001``.
 
         AP accounts only: US data-center accounts get a region error. Returns an awaitable.
 
@@ -16799,8 +16805,11 @@ class AsyncAssetContext:
         progress steps.
 
         An empty ``id`` raises ``OpenApiException`` with code ``-400001`` before
-        any request; an ``id`` the account has no record of raises
-        ``OpenApiException`` with code ``-404001``.
+        any request. An ``id`` the account has no record of usually raises
+        ``OpenApiException`` with the server's own code ``2031000`` (whose
+        message reads "system busy"), which a real server error can also
+        return, so it is not proof that the record does not exist; an empty
+        record from the server raises it with code ``-404001``.
 
         AP accounts only: US data-center accounts get a region error. Returns an awaitable.
 

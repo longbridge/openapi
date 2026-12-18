@@ -2026,12 +2026,12 @@ pub struct WithdrawalsResponse {
 /// Like [`Deposit`], the receipt images uploaded with the deposit are not
 /// modelled; only their number is ([`Self::voucher_count`]).
 ///
-/// [`Self::internal_remark`] is the reviewer's note (for example why a
-/// deposit was rejected). The Longbridge app shows it to the customer only
-/// when [`Self::client_to_see_remark`] is set and the deposit was not
-/// credited; [`Self::customer_visible_remark`] applies that rule. The server's
-/// correction-request template (`modify_template`, which may carry the
-/// holder's name) is not modelled.
+/// [`Self::remark`] is the reviewer's note (for example why a deposit was
+/// rejected) only as the Longbridge app shows it to the customer: the server
+/// also returns notes meant for staff, and those are dropped while decoding,
+/// so the record never carries them. The server's correction-request
+/// template (`modify_template`, which may carry the holder's name) is not
+/// modelled.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default, remote = "Self")]
 pub struct DepositDetail {
@@ -2077,19 +2077,15 @@ pub struct DepositDetail {
     /// Sub-state code, as returned by the server
     #[serde(deserialize_with = "serde_utils::account_int32")]
     pub sub_state_code: i32,
-    /// Reviewer's internal note on the deposit (for example the reason it
-    /// was rejected), as returned by the server (its `remark`), **whether or
-    /// not the customer may see it**: do not show it to a customer directly;
-    /// use [`Self::customer_visible_remark`]
-    #[serde(
-        rename(deserialize = "remark"),
-        alias = "internal_remark",
-        deserialize_with = "serde_utils::string_lenient"
-    )]
-    pub internal_remark: String,
-    /// Whether [`Self::internal_remark`] may be shown to the customer (the app
-    /// also hides it once the deposit is credited; see
-    /// [`Self::customer_visible_remark`])
+    /// The reviewer's note on the deposit (for example the reason it was
+    /// rejected), trimmed, as the Longbridge app shows it to the customer:
+    /// present only when the server marks it customer-visible
+    /// ([`Self::client_to_see_remark`]), the deposit's state is known and is
+    /// not credited, and the note is not blank; `None` otherwise
+    #[serde(deserialize_with = "remark_opt")]
+    pub remark: Option<String>,
+    /// Whether the server marks the reviewer's note customer-visible (the app
+    /// also hides it once the deposit is credited; see [`Self::remark`])
     #[serde(deserialize_with = "serde_utils::bool_lenient")]
     pub client_to_see_remark: bool,
     /// Deposit method ID
@@ -2174,17 +2170,28 @@ pub struct DepositDetail {
 }
 
 impl DepositDetail {
-    /// The reviewer's note as the Longbridge app shows it to the customer:
-    /// [`Self::internal_remark`], trimmed, when [`Self::client_to_see_remark`]
-    /// is set, the deposit was not credited and the note is not blank; `None`
-    /// otherwise.
-    pub fn customer_visible_remark(&self) -> Option<&str> {
-        let remark = self.internal_remark.trim();
-        (self.client_to_see_remark
-            && self.state_code_raw != Some(i32::from(DepositState::Credited))
-            && !remark.is_empty())
-        .then_some(remark)
+    /// Drops [`Self::remark`] unless the app would show it to the customer:
+    /// marked customer-visible, and the state is known and is not credited (a
+    /// missing state could be a credited one, so it hides the note too).
+    fn keep_visible_remark(&mut self) {
+        let visible = self.client_to_see_remark
+            && self
+                .state_code_raw
+                .is_some_and(|code| code != i32::from(DepositState::Credited));
+        if !visible {
+            self.remark = None;
+        }
     }
+}
+
+/// A free-text note: trimmed, and `None` when blank or missing.
+fn remark_opt<'de, D>(deserializer: D) -> Result<Option<String>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    let note = serde_utils::string_lenient(deserializer)?;
+    let note = note.trim();
+    Ok((!note.is_empty()).then(|| note.to_string()))
 }
 
 /// One sub-step of a withdrawal progress step
@@ -2374,7 +2381,9 @@ where
 /// `#[serde(remote = "Self")]`, filling each `*_raw` companion field with the
 /// server's numeric code read from the record's own keys (the first key
 /// present wins). A record that already carries the `*_raw` key (one this SDK
-/// serialized) keeps that value, so a round trip loses nothing.
+/// serialized) keeps that value, so a round trip loses nothing. A type
+/// followed by `=> method` has that `&mut self` method run on the decoded
+/// record last.
 macro_rules! impl_raw_codes {
     (@one $out:ident $value:ident $field:ident $raw:ident [$($key:literal),+] scalar) => {
         if $value.get(stringify!($raw)).is_none() {
@@ -2392,7 +2401,7 @@ macro_rules! impl_raw_codes {
     (@kind $out:ident $value:ident $field:ident => $raw:ident [$($key:literal),+]) => {
         impl_raw_codes!(@one $out $value $field $raw [$($key),+] scalar);
     };
-    ($($ty:ident { $($spec:tt)* })*) => {
+    ($($ty:ident { $($spec:tt)* } $(=> $post:ident)?)*) => {
         $(
             impl Serialize for $ty {
                 fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
@@ -2406,6 +2415,7 @@ macro_rules! impl_raw_codes {
                     #[allow(unused_mut)]
                     let mut out = $ty::deserialize(&value).map_err(D::Error::custom)?;
                     impl_raw_codes!(@fields out value $($spec)*);
+                    $(out.$post();)?
                     Ok(out)
                 }
             }
@@ -2470,7 +2480,7 @@ impl_raw_codes!(
     }
     DepositDetail {
         state_code => state_code_raw ["state_code"],
-    }
+    } => keep_visible_remark
     WithdrawalDetail {
         state_code => state_code_raw ["state", "state_code"],
     }
@@ -2936,7 +2946,7 @@ mod tests {
         assert_eq!(deposit.id, "2275166", "id");
         assert_eq!(deposit.state_code, DepositState::Rejected, "state 5");
         assert_eq!(deposit.state_code_raw, Some(5), "raw state");
-        assert_eq!(deposit.internal_remark, "名字不符", "remark");
+        assert_eq!(deposit.remark.as_deref(), Some("名字不符"), "remark");
         assert!(deposit.client_to_see_remark, "remark visible");
         assert_eq!(deposit.amount, Some(dec("1000.00")), "thousands separator");
         assert!(deposit.account_at.is_some(), "string seconds decoded");
@@ -3012,9 +3022,10 @@ mod tests {
         assert!(detail.modify_fields.is_empty(), "null is empty");
     }
 
-    /// `customer_visible_remark` follows the app: shown only when upstream
-    /// marks it customer-visible, the deposit was not credited and the note
-    /// is not blank.
+    /// `remark` follows the app: kept only when upstream marks it
+    /// customer-visible, the state is known and is not credited, and the note
+    /// is not blank. A dropped note is gone from the record, so serializing it
+    /// cannot leak it either.
     #[test]
     fn deposit_remark_follows_the_app() {
         let detail = |json: &str| -> DepositDetail { serde_json::from_str(json).expect("decode") };
@@ -3022,7 +3033,8 @@ mod tests {
             detail(
                 r#"{"id":"1","state_code":5,"remark":" 名字不符 ","client_to_see_remark":true}"#
             )
-            .customer_visible_remark(),
+            .remark
+            .as_deref(),
             Some("名字不符"),
             "visible note on a rejected deposit, trimmed"
         );
@@ -3030,14 +3042,33 @@ mod tests {
             r#"{"id":"1","state_code":5,"remark":"internal","client_to_see_remark":false}"#,
             r#"{"id":"1","state_code":1,"remark":"old note","client_to_see_remark":true}"#,
             r#"{"id":"1","state_code":5,"remark":"  ","client_to_see_remark":true}"#,
+            r#"{"id":"1","remark":"no state","client_to_see_remark":true}"#,
         ] {
-            assert_eq!(detail(hidden).customer_visible_remark(), None, "{hidden}");
+            let decoded = detail(hidden);
+            assert_eq!(decoded.remark, None, "{hidden}");
+            let json = serde_json::to_string(&decoded).expect("serialize");
+            for note in ["internal", "old note", "no state"] {
+                assert!(
+                    !json.contains(note),
+                    "{note} leaked by serializing {hidden}"
+                );
+            }
         }
         assert_eq!(
             detail(r#"{"id":"1","state_code":42,"remark":"r","client_to_see_remark":true}"#)
-                .customer_visible_remark(),
+                .remark
+                .as_deref(),
             Some("r"),
             "an unknown state is not credited"
+        );
+        let shown = detail(r#"{"id":"1","state_code":5,"remark":"r","client_to_see_remark":true}"#);
+        let again: DepositDetail =
+            serde_json::from_str(&serde_json::to_string(&shown).expect("serialize"))
+                .expect("round trip");
+        assert_eq!(
+            again.remark.as_deref(),
+            Some("r"),
+            "round trip keeps the note"
         );
     }
 

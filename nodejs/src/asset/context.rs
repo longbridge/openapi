@@ -338,13 +338,16 @@ impl AssetContext {
     /// Get the details of one deposit record
     ///
     /// `id` is a deposit record's `id` (from `deposits`). Unlike the list,
-    /// the details carry the reviewer's note (`customerVisibleRemark`
-    /// applies the app's rule for showing it), the receiving and paying
-    /// banks and the fee.
+    /// the details carry the reviewer's note as the app shows it to the
+    /// customer (`remark`; notes meant for staff are dropped), the receiving
+    /// and paying banks and the fee.
     ///
     /// An empty `id` fails before any request with an OpenAPI error of code
-    /// -400001 (the message reads `openapi error: code=-400001: ...`); an
-    /// `id` the account has no record of fails with code -404001.
+    /// -400001 (the message reads `openapi error: code=-400001: ...`). An
+    /// `id` the account has no record of usually fails with the server's own
+    /// code 203501 (whose message reads like a server error), which a real
+    /// server error can also return, so it is not proof that the record does
+    /// not exist; an empty record from the server fails with code -404001.
     ///
     /// AP accounts only: US data-center accounts get a region error.
     ///
@@ -356,7 +359,7 @@ impl AssetContext {
     /// const oauth = await OAuth.build('your-client-id', (_, url) => console.log('Visit:', url));
     /// const ctx = AssetContext.new(Config.fromOAuth(oauth));
     /// const detail = await ctx.depositDetail('2275166');
-    /// console.log(detail.customerVisibleRemark);
+    /// console.log(detail.remark);
     /// ```
     #[napi]
     pub async fn deposit_detail(&self, id: String) -> Result<DepositDetail> {
@@ -375,8 +378,11 @@ impl AssetContext {
     /// progress steps.
     ///
     /// An empty `id` fails before any request with an OpenAPI error of code
-    /// -400001 (the message reads `openapi error: code=-400001: ...`); an
-    /// `id` the account has no record of fails with code -404001.
+    /// -400001 (the message reads `openapi error: code=-400001: ...`). An
+    /// `id` the account has no record of usually fails with the server's own
+    /// code 2031000 (whose message reads "system busy"), which a real server
+    /// error can also return, so it is not proof that the record does not
+    /// exist; an empty record from the server fails with code -404001.
     ///
     /// AP accounts only: US data-center accounts get a region error.
     ///

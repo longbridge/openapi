@@ -1513,10 +1513,10 @@ pub struct Withdrawal {
 /// images uploaded with the deposit are not modelled; only their number is
 /// (`voucherCount`).
 ///
-/// `remark` is the reviewer's note (for example why a deposit was rejected).
-/// The Longbridge app shows it to the customer only when
-/// `clientToSeeRemark` is set and the deposit was not credited;
-/// `customerVisibleRemark` applies that rule.
+/// `remark` is the reviewer's note (for example why a deposit was rejected)
+/// only as the Longbridge app shows it to the customer: the server also
+/// returns notes meant for staff, and those are dropped while decoding, so
+/// the record never carries them.
 #[napi_derive::napi]
 #[derive(Debug, JsObject, Clone)]
 #[js(remote = "longbridge::asset::DepositDetail")]
@@ -1558,19 +1558,15 @@ pub struct DepositDetail {
     state_code_raw: Option<i32>,
     /// Sub-state code, as returned by the server
     sub_state_code: i32,
-    /// Reviewer's internal note on the deposit (for example the reason it
-    /// was rejected), as returned by the server (its `remark`), **whether or
-    /// not the customer may see it**: do not show it to a customer directly;
-    /// use `customerVisibleRemark`
-    internal_remark: String,
-    /// Whether `internalRemark` may be shown to the customer (the app also
-    /// hides it once the deposit is credited; see `customerVisibleRemark`)
+    /// The reviewer's note on the deposit (e.g. why it was rejected),
+    /// trimmed, as the Longbridge app shows it to the customer: present only
+    /// when the server marks it customer-visible, the deposit's state is
+    /// known and is not credited, and the note is not blank; null otherwise
+    #[js(opt)]
+    remark: Option<String>,
+    /// Whether the server marks the reviewer's note customer-visible (the app
+    /// also hides it once the deposit is credited; see `remark`)
     client_to_see_remark: bool,
-    /// The reviewer's note as the Longbridge app shows it to the customer:
-    /// `internalRemark`, trimmed, when `clientToSeeRemark` is set, the deposit
-    /// was not credited and the note is not blank; null otherwise
-    #[js(computed = "deposit_customer_visible_remark")]
-    customer_visible_remark: Option<String>,
     /// Deposit method ID
     bank_operation_type_id: String,
     /// Deposit method name
@@ -1620,11 +1616,6 @@ pub struct DepositDetail {
     need_modify_field_type: i32,
     /// Number of receipts uploaded with the deposit
     voucher_count: i64,
-}
-
-/// `DepositDetail.customerVisibleRemark`, from the core's rule
-fn deposit_customer_visible_remark(detail: &longbridge::asset::DepositDetail) -> Option<String> {
-    detail.customer_visible_remark().map(ToOwned::to_owned)
 }
 
 /// One sub-step of a withdrawal progress step

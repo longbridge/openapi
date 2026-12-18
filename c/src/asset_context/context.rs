@@ -435,13 +435,16 @@ pub unsafe extern "C" fn lb_asset_context_withdrawals(
 /// Get the details of one deposit record
 ///
 /// `id` is a deposit record's `id` (from `lb_asset_context_deposits`). Unlike
-/// the list, the details carry the reviewer's note (`customer_visible_remark`
-/// applies the app's rule for showing `internal_remark`), the receiving and
-/// paying banks and the fee.
+/// the list, the details carry the reviewer's note as the app shows it to the
+/// customer (`remark`, NULL when there is none; notes meant for staff are
+/// dropped), the receiving and paying banks and the fee.
 ///
 /// An empty `id` fails before any request with an OpenAPI error whose
-/// `lb_error_code` is -400001; an `id` the account has no record of fails with
-/// code -404001.
+/// `lb_error_code` is -400001. An `id` the account has no record of usually
+/// fails with the server's own code 203501 (whose message reads like a server
+/// error), which a real server error can also return, so it is not proof that
+/// the record does not exist; an empty record from the server fails with code
+/// -404001.
 ///
 /// AP accounts only: US data-center accounts get a region error.
 ///
@@ -471,8 +474,11 @@ pub unsafe extern "C" fn lb_asset_context_deposit_detail(
 /// steps.
 ///
 /// An empty `id` fails before any request with an OpenAPI error whose
-/// `lb_error_code` is -400001; an `id` the account has no record of fails with
-/// code -404001.
+/// `lb_error_code` is -400001. An `id` the account has no record of usually
+/// fails with the server's own code 2031000 (whose message reads "system
+/// busy"), which a real server error can also return, so it is not proof that
+/// the record does not exist; an empty record from the server fails with code
+/// -404001.
 ///
 /// AP accounts only: US data-center accounts get a region error.
 ///

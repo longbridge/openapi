@@ -1271,12 +1271,11 @@ struct WithdrawalsResponse
 /// A deposit record's details (receipt images are not modelled, only their
 /// number)
 ///
-/// `internal_remark` is the reviewer's note (for example why a deposit was
-/// rejected); the Longbridge app shows it to the customer only when
-/// `client_to_see_remark` is set and the deposit was not credited;
-/// `customer_visible_remark` applies that rule. The server's
-/// correction-request template (which may carry the holder's name) is not
-/// modelled.
+/// `remark` is the reviewer's note (for example why a deposit was rejected)
+/// only as the Longbridge app shows it to the customer: the server also
+/// returns notes meant for staff, and those are dropped while decoding, so
+/// the record never carries them. The server's correction-request template
+/// (which may carry the holder's name) is not modelled.
 struct DepositDetail
 {
   /// Record ID
@@ -1310,18 +1309,14 @@ struct DepositDetail
   std::optional<int32_t> state_code_raw;
   /// Sub-state code, as returned by the server
   int32_t sub_state_code;
-  /// Reviewer's internal note on the deposit (for example the reason it
-  /// was rejected), as returned by the server (its `remark`), **whether or
-  /// not the customer may see it**: do not show it to a customer directly;
-  /// use `customer_visible_remark`
-  std::string internal_remark;
-  /// Whether `internal_remark` may be shown to the customer (the app also hides it
-  /// once the deposit is credited; see `customer_visible_remark`)
+  /// The reviewer's note on the deposit (e.g. why it was rejected),
+  /// trimmed, as the Longbridge app shows it to the customer: present only
+  /// when the server marks it customer-visible, the deposit's state is
+  /// known and is not credited, and the note is not blank; empty otherwise
+  std::optional<std::string> remark;
+  /// Whether the server marks the reviewer's note customer-visible (the app
+  /// also hides it once the deposit is credited; see `remark`)
   bool client_to_see_remark;
-  /// The reviewer's note as the Longbridge app shows it to the customer:
-  /// `internal_remark`, trimmed, when `client_to_see_remark` is set, the
-  /// deposit was not credited and the note is not blank; empty otherwise
-  std::optional<std::string> customer_visible_remark;
   /// Deposit method ID
   std::string bank_operation_type_id;
   /// Deposit method name
@@ -1655,10 +1650,14 @@ public:
 
   /// Get the details of one deposit record (AP accounts only). `id` is a
   /// deposit record's `id` (from `deposits`); unlike the list, the details
-  /// carry the reviewer's note (`customer_visible_remark` applies the app's
-  /// rule for showing `internal_remark`), the banks and the fee. An empty
-  /// `id` fails before any request with an OpenAPI error code -400001; an
-  /// `id` the account has no record of fails with code -404001.
+  /// carry the reviewer's note as the app shows it to the customer
+  /// (`remark`; notes meant for staff are dropped), the banks and the fee.
+  /// An empty `id` fails before any request with an OpenAPI error code
+  /// -400001. An `id` the account has no record of usually fails with the
+  /// server's own code 203501 (whose message reads like a server error),
+  /// which a real server error can also return, so it is not proof that the
+  /// record does not exist; an empty record from the server fails with code
+  /// -404001.
   void deposit_detail(
     const std::string& id,
     AsyncCallback<AssetContext, DepositDetail> callback) const;
@@ -1667,8 +1666,11 @@ public:
   /// withdrawal record's `id` (from `withdrawals`); unlike the list, the
   /// details carry the notes shown to the customer (`admin_remark`,
   /// `statement_remark`), the receiving bank and the progress steps. An
-  /// empty `id` fails before any request with an OpenAPI error code -400001;
-  /// an `id` the account has no record of fails with code -404001.
+  /// empty `id` fails before any request with an OpenAPI error code -400001.
+  /// An `id` the account has no record of usually fails with the server's
+  /// own code 2031000 (whose message reads "system busy"), which a real
+  /// server error can also return, so it is not proof that the record does
+  /// not exist; an empty record from the server fails with code -404001.
   void withdrawal_detail(
     const std::string& id,
     AsyncCallback<AssetContext, WithdrawalDetail> callback) const;
