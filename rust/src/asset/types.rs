@@ -2026,10 +2026,12 @@ pub struct WithdrawalsResponse {
 /// Like [`Deposit`], the receipt images uploaded with the deposit are not
 /// modelled; only their number is ([`Self::voucher_count`]).
 ///
-/// [`Self::remark`] is the reviewer's note (for example why a deposit was
-/// rejected). The Longbridge app shows it to the customer only when
-/// [`Self::client_to_see_remark`] is set and the deposit was not credited;
-/// [`Self::customer_visible_remark`] applies that rule.
+/// [`Self::internal_remark`] is the reviewer's note (for example why a
+/// deposit was rejected). The Longbridge app shows it to the customer only
+/// when [`Self::client_to_see_remark`] is set and the deposit was not
+/// credited; [`Self::customer_visible_remark`] applies that rule. The server's
+/// correction-request template (`modify_template`, which may carry the
+/// holder's name) is not modelled.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default, remote = "Self")]
 pub struct DepositDetail {
@@ -2075,13 +2077,18 @@ pub struct DepositDetail {
     /// Sub-state code, as returned by the server
     #[serde(deserialize_with = "serde_utils::account_int32")]
     pub sub_state_code: i32,
-    /// Reviewer's note on the deposit (for example the reason it was
-    /// rejected), as returned by the server, whether or not the customer may
-    /// see it; see [`Self::customer_visible_remark`]
-    #[serde(deserialize_with = "serde_utils::string_lenient")]
-    pub remark: String,
-    /// Whether [`Self::remark`] may be shown to the customer (the app also
-    /// hides it once the deposit is credited; see
+    /// Reviewer's internal note on the deposit (for example the reason it
+    /// was rejected), as returned by the server (its `remark`), **whether or
+    /// not the customer may see it**: do not show it to a customer directly;
+    /// use [`Self::customer_visible_remark`]
+    #[serde(
+        rename(deserialize = "remark"),
+        alias = "internal_remark",
+        deserialize_with = "serde_utils::string_lenient"
+    )]
+    pub internal_remark: String,
+    /// Whether [`Self::internal_remark`] may be shown to the customer (the app
+    /// also hides it once the deposit is credited; see
     /// [`Self::customer_visible_remark`])
     #[serde(deserialize_with = "serde_utils::bool_lenient")]
     pub client_to_see_remark: bool,
@@ -2152,9 +2159,6 @@ pub struct DepositDetail {
     /// (numbers are read as their text; null or a non-list is empty)
     #[serde(deserialize_with = "serde_utils::string_vec_lenient")]
     pub modify_fields: Vec<String>,
-    /// Message template for the correction request
-    #[serde(deserialize_with = "serde_utils::string_lenient")]
-    pub modify_template: String,
     /// Kind of correction requested, as returned by the server
     #[serde(deserialize_with = "serde_utils::account_int32")]
     pub need_modify_field_type: i32,
@@ -2171,11 +2175,11 @@ pub struct DepositDetail {
 
 impl DepositDetail {
     /// The reviewer's note as the Longbridge app shows it to the customer:
-    /// [`Self::remark`], trimmed, when [`Self::client_to_see_remark`] is set,
-    /// the deposit was not credited and the note is not blank; `None`
+    /// [`Self::internal_remark`], trimmed, when [`Self::client_to_see_remark`]
+    /// is set, the deposit was not credited and the note is not blank; `None`
     /// otherwise.
     pub fn customer_visible_remark(&self) -> Option<&str> {
-        let remark = self.remark.trim();
+        let remark = self.internal_remark.trim();
         (self.client_to_see_remark
             && self.state_code_raw != Some(i32::from(DepositState::Credited))
             && !remark.is_empty())
@@ -2932,7 +2936,7 @@ mod tests {
         assert_eq!(deposit.id, "2275166", "id");
         assert_eq!(deposit.state_code, DepositState::Rejected, "state 5");
         assert_eq!(deposit.state_code_raw, Some(5), "raw state");
-        assert_eq!(deposit.remark, "名字不符", "remark");
+        assert_eq!(deposit.internal_remark, "名字不符", "remark");
         assert!(deposit.client_to_see_remark, "remark visible");
         assert_eq!(deposit.amount, Some(dec("1000.00")), "thousands separator");
         assert!(deposit.account_at.is_some(), "string seconds decoded");

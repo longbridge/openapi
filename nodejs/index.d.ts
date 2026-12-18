@@ -1592,19 +1592,20 @@ export declare class DepositDetail {
   /** Sub-state code, as returned by the server */
   get subStateCode(): number
   /**
-   * Reviewer's note on the deposit (for example the reason it was
-   * rejected), as returned by the server, whether or not the customer may
-   * see it; see `customerVisibleRemark`
+   * Reviewer's internal note on the deposit (for example the reason it
+   * was rejected), as returned by the server (its `remark`), **whether or
+   * not the customer may see it**: do not show it to a customer directly;
+   * use `customerVisibleRemark`
    */
-  get remark(): string
+  get internalRemark(): string
   /**
-   * Whether `remark` may be shown to the customer (the app also hides it
+   * Whether `internalRemark` may be shown to the customer (the app also hides it
    * once the deposit is credited; see `customerVisibleRemark`)
    */
   get clientToSeeRemark(): boolean
   /**
    * The reviewer's note as the Longbridge app shows it to the customer:
-   * `remark`, trimmed, when `clientToSeeRemark` is set, the deposit was
+   * `internalRemark`, trimmed, when `clientToSeeRemark` is set, the deposit was
    * not credited and the note is not blank; null otherwise
    */
   get customerVisibleRemark(): string | null
@@ -1652,8 +1653,6 @@ export declare class DepositDetail {
   get antUserBankName(): string
   /** Fields the customer is asked to correct, as returned by the server */
   get modifyFields(): Array<string>
-  /** Message template for the correction request */
-  get modifyTemplate(): string
   /** Kind of correction requested, as returned by the server */
   get needModifyFieldType(): number
   /** Number of receipts uploaded with the deposit */

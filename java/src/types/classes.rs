@@ -5086,7 +5086,7 @@ impl_java_class!(
         state_code,
         state_code_raw,
         sub_state_code,
-        remark,
+        internal_remark,
         client_to_see_remark,
         #[java(computed = deposit_customer_visible_remark)]
         customer_visible_remark,
@@ -5113,7 +5113,6 @@ impl_java_class!(
         ant_user_bank_name,
         #[java(objarray)]
         modify_fields,
-        modify_template,
         need_modify_field_type,
         voucher_count
     ]

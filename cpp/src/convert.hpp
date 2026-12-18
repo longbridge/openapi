@@ -6350,7 +6350,7 @@ convert(const lb_deposit_detail_t* info)
   out.state_code = convert(info->state_code);
   out.state_code_raw = info->state_code_raw ? std::optional<int32_t>(*info->state_code_raw) : std::nullopt;
   out.sub_state_code = info->sub_state_code;
-  out.remark = std::string(info->remark ? info->remark : "");
+  out.internal_remark = std::string(info->internal_remark ? info->internal_remark : "");
   out.client_to_see_remark = info->client_to_see_remark;
   out.customer_visible_remark = info->customer_visible_remark ? std::optional<std::string>(info->customer_visible_remark) : std::nullopt;
   out.bank_operation_type_id = std::string(info->bank_operation_type_id ? info->bank_operation_type_id : "");
@@ -6375,7 +6375,6 @@ convert(const lb_deposit_detail_t* info)
   out.user_card_id = std::string(info->user_card_id ? info->user_card_id : "");
   out.ant_user_bank_name = std::string(info->ant_user_bank_name ? info->ant_user_bank_name : "");
   out.modify_fields = std::vector<std::string>(info->modify_fields, info->modify_fields + info->num_modify_fields);
-  out.modify_template = std::string(info->modify_template ? info->modify_template : "");
   out.need_modify_field_type = info->need_modify_field_type;
   out.voucher_count = info->voucher_count;
   return out;

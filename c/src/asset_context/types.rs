@@ -3008,10 +3008,12 @@ impl ToFFI for CWithdrawalsResponseOwned {
 /// A deposit record's details (receipt images are not modelled, only their
 /// number)
 ///
-/// `remark` is the reviewer's note (for example why a deposit was rejected);
-/// the Longbridge app shows it to the customer only when
+/// `internal_remark` is the reviewer's note (for example why a deposit was
+/// rejected); the Longbridge app shows it to the customer only when
 /// `client_to_see_remark` is set and the deposit was not credited;
-/// `customer_visible_remark` applies that rule.
+/// `customer_visible_remark` applies that rule. The server's
+/// correction-request template (which may carry the holder's name) is not
+/// modelled.
 #[repr(C)]
 pub struct CDepositDetail {
     /// Record ID
@@ -3045,16 +3047,17 @@ pub struct CDepositDetail {
     pub state_code_raw: *const i32,
     /// Sub-state code, as returned by the server
     pub sub_state_code: i32,
-    /// Reviewer's note on the deposit (for example the reason it was
-    /// rejected), as returned by the server, whether or not the customer may
-    /// see it; see `customer_visible_remark`
-    pub remark: *const c_char,
-    /// Whether `remark` may be shown to the customer (the app also hides it
-    /// once the deposit is credited; see `customer_visible_remark`)
+    /// Reviewer's internal note on the deposit (for example the reason it
+    /// was rejected), as returned by the server (its `remark`), **whether or
+    /// not the customer may see it**: do not show it to a customer directly;
+    /// use `customer_visible_remark`
+    pub internal_remark: *const c_char,
+    /// Whether `internal_remark` may be shown to the customer (the app also
+    /// hides it once the deposit is credited; see `customer_visible_remark`)
     pub client_to_see_remark: bool,
     /// The reviewer's note as the Longbridge app shows it to the customer:
-    /// `remark`, trimmed, when `client_to_see_remark` is set, the deposit was
-    /// not credited and the note is not blank; null otherwise
+    /// `internal_remark`, trimmed, when `client_to_see_remark` is set, the
+    /// deposit was not credited and the note is not blank; null otherwise
     pub customer_visible_remark: *const c_char,
     /// Deposit method ID
     pub bank_operation_type_id: *const c_char,
@@ -3102,8 +3105,6 @@ pub struct CDepositDetail {
     pub modify_fields: *const *const c_char,
     /// Number of `modify_fields`
     pub num_modify_fields: usize,
-    /// Message template for the correction request
-    pub modify_template: *const c_char,
     /// Kind of correction requested, as returned by the server
     pub need_modify_field_type: i32,
     /// Number of receipts uploaded with the deposit
@@ -3126,7 +3127,7 @@ pub(crate) struct CDepositDetailOwned {
     state_code: DepositState,
     state_code_raw: Option<i32>,
     sub_state_code: i32,
-    remark: CString,
+    internal_remark: CString,
     client_to_see_remark: bool,
     customer_visible_remark: Option<CString>,
     bank_operation_type_id: CString,
@@ -3151,7 +3152,6 @@ pub(crate) struct CDepositDetailOwned {
     user_card_id: CString,
     ant_user_bank_name: CString,
     modify_fields: CVec<CString>,
-    modify_template: CString,
     need_modify_field_type: i32,
     voucher_count: i64,
 }
@@ -3174,7 +3174,7 @@ impl From<DepositDetail> for CDepositDetailOwned {
             state_code: v.state_code,
             state_code_raw: v.state_code_raw,
             sub_state_code: v.sub_state_code,
-            remark: v.remark.into(),
+            internal_remark: v.internal_remark.into(),
             client_to_see_remark: v.client_to_see_remark,
             customer_visible_remark,
             bank_operation_type_id: v.bank_operation_type_id.into(),
@@ -3199,7 +3199,6 @@ impl From<DepositDetail> for CDepositDetailOwned {
             user_card_id: v.user_card_id.into(),
             ant_user_bank_name: v.ant_user_bank_name.into(),
             modify_fields: v.modify_fields.into(),
-            modify_template: v.modify_template.into(),
             need_modify_field_type: v.need_modify_field_type,
             voucher_count: v.voucher_count,
         }
@@ -3253,7 +3252,7 @@ impl ToFFI for CDepositDetailOwned {
                 .map(|v| v as *const i32)
                 .unwrap_or(std::ptr::null()),
             sub_state_code: self.sub_state_code,
-            remark: self.remark.to_ffi_type(),
+            internal_remark: self.internal_remark.to_ffi_type(),
             client_to_see_remark: self.client_to_see_remark,
             customer_visible_remark: self
                 .customer_visible_remark
@@ -3283,7 +3282,6 @@ impl ToFFI for CDepositDetailOwned {
             ant_user_bank_name: self.ant_user_bank_name.to_ffi_type(),
             modify_fields: self.modify_fields.to_ffi_type(),
             num_modify_fields: self.modify_fields.len(),
-            modify_template: self.modify_template.to_ffi_type(),
             need_modify_field_type: self.need_modify_field_type,
             voucher_count: self.voucher_count,
         }

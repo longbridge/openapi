@@ -47,6 +47,12 @@ fn record_id(id: &str) -> Result<&str> {
     Ok(id)
 }
 
+/// Whether a detail's `id` means "no record": empty, or the `0` a server
+/// emitting unset fields sends for an unset int64.
+fn is_unset_id(id: &str) -> bool {
+    matches!(id.trim(), "" | "0")
+}
+
 /// The query of a route that takes no parameters of its own (only the
 /// `account_channel` that [`AssetContext::get_account`] adds).
 #[derive(Serialize)]
@@ -420,7 +426,7 @@ impl AssetContext {
         let detail: DepositDetail = self
             .get_account(&core::deposit_detail_path(id), NoQuery {})
             .await?;
-        if detail.id.is_empty() {
+        if is_unset_id(&detail.id) {
             return Err(HttpClientError::record_not_found("deposit", id).into());
         }
         Ok(detail)
@@ -447,7 +453,7 @@ impl AssetContext {
         let detail: WithdrawalDetail = self
             .get_account(&core::withdrawal_detail_path(id), NoQuery {})
             .await?;
-        if detail.id.is_empty() {
+        if is_unset_id(&detail.id) {
             return Err(HttpClientError::record_not_found("withdrawal", id).into());
         }
         Ok(detail)
@@ -858,7 +864,7 @@ mod tests {
         );
         let ctx = AssetContext::new(config);
         let deposit = ctx.deposit_detail("2275166").await.expect("deposit detail");
-        assert_eq!(deposit.remark, "r", "remark");
+        assert_eq!(deposit.internal_remark, "r", "remark");
         let withdrawal = ctx
             .withdrawal_detail("88")
             .await
@@ -900,6 +906,16 @@ mod tests {
             "id percent-encoded: {}",
             lines[2]
         );
+    }
+
+    #[test]
+    fn an_unset_detail_id_is_no_record() {
+        for unset in ["", " ", "0"] {
+            assert!(is_unset_id(unset), "{unset:?}");
+        }
+        for set in ["1", "2275166", "00"] {
+            assert!(!is_unset_id(set), "{set:?}");
+        }
     }
 
     /// The detail routes are AP only, as the lists are.

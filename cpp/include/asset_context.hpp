@@ -1271,10 +1271,12 @@ struct WithdrawalsResponse
 /// A deposit record's details (receipt images are not modelled, only their
 /// number)
 ///
-/// `remark` is the reviewer's note (for example why a deposit was rejected);
-/// the Longbridge app shows it to the customer only when
+/// `internal_remark` is the reviewer's note (for example why a deposit was
+/// rejected); the Longbridge app shows it to the customer only when
 /// `client_to_see_remark` is set and the deposit was not credited;
-/// `customer_visible_remark` applies that rule.
+/// `customer_visible_remark` applies that rule. The server's
+/// correction-request template (which may carry the holder's name) is not
+/// modelled.
 struct DepositDetail
 {
   /// Record ID
@@ -1308,16 +1310,17 @@ struct DepositDetail
   std::optional<int32_t> state_code_raw;
   /// Sub-state code, as returned by the server
   int32_t sub_state_code;
-  /// Reviewer's note on the deposit (for example the reason it was
-  /// rejected), as returned by the server, whether or not the customer may
-  /// see it; see `customer_visible_remark`
-  std::string remark;
-  /// Whether `remark` may be shown to the customer (the app also hides it
+  /// Reviewer's internal note on the deposit (for example the reason it
+  /// was rejected), as returned by the server (its `remark`), **whether or
+  /// not the customer may see it**: do not show it to a customer directly;
+  /// use `customer_visible_remark`
+  std::string internal_remark;
+  /// Whether `internal_remark` may be shown to the customer (the app also hides it
   /// once the deposit is credited; see `customer_visible_remark`)
   bool client_to_see_remark;
   /// The reviewer's note as the Longbridge app shows it to the customer:
-  /// `remark`, trimmed, when `client_to_see_remark` is set, the deposit was
-  /// not credited and the note is not blank; empty otherwise
+  /// `internal_remark`, trimmed, when `client_to_see_remark` is set, the
+  /// deposit was not credited and the note is not blank; empty otherwise
   std::optional<std::string> customer_visible_remark;
   /// Deposit method ID
   std::string bank_operation_type_id;
@@ -1363,8 +1366,6 @@ struct DepositDetail
   std::string ant_user_bank_name;
   /// Fields the customer is asked to correct, as returned by the server
   std::vector<std::string> modify_fields;
-  /// Message template for the correction request
-  std::string modify_template;
   /// Kind of correction requested, as returned by the server
   int32_t need_modify_field_type;
   /// Number of receipts uploaded with the deposit
@@ -1655,9 +1656,9 @@ public:
   /// Get the details of one deposit record (AP accounts only). `id` is a
   /// deposit record's `id` (from `deposits`); unlike the list, the details
   /// carry the reviewer's note (`customer_visible_remark` applies the app's
-  /// rule for showing `remark`), the banks and the fee. An empty `id` fails
-  /// before any request with an OpenAPI error code -400001; an `id` the
-  /// account has no record of fails with code -404001.
+  /// rule for showing `internal_remark`), the banks and the fee. An empty
+  /// `id` fails before any request with an OpenAPI error code -400001; an
+  /// `id` the account has no record of fails with code -404001.
   void deposit_detail(
     const std::string& id,
     AsyncCallback<AssetContext, DepositDetail> callback) const;

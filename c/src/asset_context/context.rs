@@ -436,8 +436,8 @@ pub unsafe extern "C" fn lb_asset_context_withdrawals(
 ///
 /// `id` is a deposit record's `id` (from `lb_asset_context_deposits`). Unlike
 /// the list, the details carry the reviewer's note (`customer_visible_remark`
-/// applies the app's rule for showing `remark`), the receiving and paying
-/// banks and the fee.
+/// applies the app's rule for showing `internal_remark`), the receiving and
+/// paying banks and the fee.
 ///
 /// An empty `id` fails before any request with an OpenAPI error whose
 /// `lb_error_code` is -400001; an `id` the account has no record of fails with

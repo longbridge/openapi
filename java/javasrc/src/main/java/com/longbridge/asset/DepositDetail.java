@@ -10,10 +10,12 @@ import java.util.Arrays;
  * receipt images uploaded with the deposit are not modelled; only their
  * number is ({@link #getVoucherCount()}).
  * <p>
- * {@link #getRemark()} is the reviewer's note (for example why a deposit was
- * rejected). The Longbridge app shows it to the customer only when
+ * {@link #getInternalRemark()} is the reviewer's internal note (for example why
+ * a deposit was rejected). The Longbridge app shows it to the customer only when
  * {@link #isClientToSeeRemark()} is set and the deposit was not credited;
- * {@link #getCustomerVisibleRemark()} applies that rule.
+ * {@link #getCustomerVisibleRemark()} applies that rule. The server's
+ * correction-request template (which may carry the holder's name) is not
+ * modelled.
  */
 public class DepositDetail {
     private String id;
@@ -30,7 +32,7 @@ public class DepositDetail {
     private DepositState stateCode;
     private Integer stateCodeRaw;
     private int subStateCode;
-    private String remark;
+    private String internalRemark;
     private boolean clientToSeeRemark;
     private String customerVisibleRemark;
     private String bankOperationTypeId;
@@ -55,7 +57,6 @@ public class DepositDetail {
     private String userCardId;
     private String antUserBankName;
     private String[] modifyFields;
-    private String modifyTemplate;
     private int needModifyFieldType;
     private long voucherCount;
 
@@ -188,22 +189,23 @@ public class DepositDetail {
     }
 
     /**
-     * Returns the reviewer's note on the deposit (for example the reason it was
-     * rejected), as returned by the server, whether or not the customer may
-     * see it; see {@link #getCustomerVisibleRemark()}.
+     * Returns the reviewer's internal note on the deposit (for example the
+     * reason it was rejected), as returned by the server (its {@code remark}),
+     * <b>whether or not the customer may see it</b>: do not show it to a
+     * customer directly; use {@link #getCustomerVisibleRemark()}.
      *
-     * @return the reviewer's note on the deposit
+     * @return the reviewer's internal note on the deposit
      */
-    public String getRemark() {
-        return remark;
+    public String getInternalRemark() {
+        return internalRemark;
     }
 
     /**
-     * Returns whether {@link #getRemark()} may be shown to the customer (the
+     * Returns whether {@link #getInternalRemark()} may be shown to the customer (the
      * app also hides it once the deposit is credited; see
      * {@link #getCustomerVisibleRemark()}).
      *
-     * @return whether {@link #getRemark()} may be shown to the customer
+     * @return whether {@link #getInternalRemark()} may be shown to the customer
      */
     public boolean isClientToSeeRemark() {
         return clientToSeeRemark;
@@ -211,7 +213,7 @@ public class DepositDetail {
 
     /**
      * Returns the reviewer's note as the Longbridge app shows it to the
-     * customer: {@link #getRemark()}, trimmed, when
+     * customer: {@link #getInternalRemark()}, trimmed, when
      * {@link #isClientToSeeRemark()} is set, the deposit was not credited and
      * the note is not blank.
      *
@@ -420,15 +422,6 @@ public class DepositDetail {
     }
 
     /**
-     * Returns the message template for the correction request.
-     *
-     * @return the message template for the correction request
-     */
-    public String getModifyTemplate() {
-        return modifyTemplate;
-    }
-
-    /**
      * Returns the kind of correction requested, as returned by the server.
      *
      * @return the kind of correction requested, as returned by the server
@@ -448,6 +441,6 @@ public class DepositDetail {
 
     @Override
     public String toString() {
-        return "DepositDetail [" + "id=" + id + ", " + "orderId=" + orderId + ", " + "billId=" + billId + ", " + "createdAt=" + createdAt + ", " + "updatedAt=" + updatedAt + ", " + "accountAt=" + accountAt + ", " + "currency=" + currency + ", " + "amount=" + amount + ", " + "receivableAmount=" + receivableAmount + ", " + "fee=" + fee + ", " + "state=" + state + ", " + "stateCode=" + stateCode + ", " + "stateCodeRaw=" + stateCodeRaw + ", " + "subStateCode=" + subStateCode + ", " + "remark=" + remark + ", " + "clientToSeeRemark=" + clientToSeeRemark + ", " + "customerVisibleRemark=" + customerVisibleRemark + ", " + "bankOperationTypeId=" + bankOperationTypeId + ", " + "bankOperationTypeName=" + bankOperationTypeName + ", " + "referenceNo=" + referenceNo + ", " + "channelSerialNo=" + channelSerialNo + ", " + "canCancel=" + canCancel + ", " + "canReminder=" + canReminder + ", " + "accountChannel=" + accountChannel + ", " + "accountNo=" + accountNo + ", " + "lbBankName=" + lbBankName + ", " + "lbBankAccount=" + lbBankAccount + ", " + "lbBankCode=" + lbBankCode + ", " + "lbBankAddr=" + lbBankAddr + ", " + "lbBankUserName=" + lbBankUserName + ", " + "fpsAccount=" + fpsAccount + ", " + "toBankId=" + toBankId + ", " + "toBankName=" + toBankName + ", " + "userBankName=" + userBankName + ", " + "userBankAccount=" + userBankAccount + ", " + "userBankSwiftCode=" + userBankSwiftCode + ", " + "userCardId=" + userCardId + ", " + "antUserBankName=" + antUserBankName + ", " + "modifyFields=" + Arrays.toString(modifyFields) + ", " + "modifyTemplate=" + modifyTemplate + ", " + "needModifyFieldType=" + needModifyFieldType + ", " + "voucherCount=" + voucherCount + "]";
+        return "DepositDetail [" + "id=" + id + ", " + "orderId=" + orderId + ", " + "billId=" + billId + ", " + "createdAt=" + createdAt + ", " + "updatedAt=" + updatedAt + ", " + "accountAt=" + accountAt + ", " + "currency=" + currency + ", " + "amount=" + amount + ", " + "receivableAmount=" + receivableAmount + ", " + "fee=" + fee + ", " + "state=" + state + ", " + "stateCode=" + stateCode + ", " + "stateCodeRaw=" + stateCodeRaw + ", " + "subStateCode=" + subStateCode + ", " + "internalRemark=" + internalRemark + ", " + "clientToSeeRemark=" + clientToSeeRemark + ", " + "customerVisibleRemark=" + customerVisibleRemark + ", " + "bankOperationTypeId=" + bankOperationTypeId + ", " + "bankOperationTypeName=" + bankOperationTypeName + ", " + "referenceNo=" + referenceNo + ", " + "channelSerialNo=" + channelSerialNo + ", " + "canCancel=" + canCancel + ", " + "canReminder=" + canReminder + ", " + "accountChannel=" + accountChannel + ", " + "accountNo=" + accountNo + ", " + "lbBankName=" + lbBankName + ", " + "lbBankAccount=" + lbBankAccount + ", " + "lbBankCode=" + lbBankCode + ", " + "lbBankAddr=" + lbBankAddr + ", " + "lbBankUserName=" + lbBankUserName + ", " + "fpsAccount=" + fpsAccount + ", " + "toBankId=" + toBankId + ", " + "toBankName=" + toBankName + ", " + "userBankName=" + userBankName + ", " + "userBankAccount=" + userBankAccount + ", " + "userBankSwiftCode=" + userBankSwiftCode + ", " + "userCardId=" + userCardId + ", " + "antUserBankName=" + antUserBankName + ", " + "modifyFields=" + Arrays.toString(modifyFields) + ", " + "needModifyFieldType=" + needModifyFieldType + ", " + "voucherCount=" + voucherCount + "]";
     }
 }

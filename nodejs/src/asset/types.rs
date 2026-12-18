@@ -1558,16 +1558,17 @@ pub struct DepositDetail {
     state_code_raw: Option<i32>,
     /// Sub-state code, as returned by the server
     sub_state_code: i32,
-    /// Reviewer's note on the deposit (for example the reason it was
-    /// rejected), as returned by the server, whether or not the customer may
-    /// see it; see `customerVisibleRemark`
-    remark: String,
-    /// Whether `remark` may be shown to the customer (the app also hides it
-    /// once the deposit is credited; see `customerVisibleRemark`)
+    /// Reviewer's internal note on the deposit (for example the reason it
+    /// was rejected), as returned by the server (its `remark`), **whether or
+    /// not the customer may see it**: do not show it to a customer directly;
+    /// use `customerVisibleRemark`
+    internal_remark: String,
+    /// Whether `internalRemark` may be shown to the customer (the app also
+    /// hides it once the deposit is credited; see `customerVisibleRemark`)
     client_to_see_remark: bool,
     /// The reviewer's note as the Longbridge app shows it to the customer:
-    /// `remark`, trimmed, when `clientToSeeRemark` is set, the deposit was
-    /// not credited and the note is not blank; null otherwise
+    /// `internalRemark`, trimmed, when `clientToSeeRemark` is set, the deposit
+    /// was not credited and the note is not blank; null otherwise
     #[js(computed = "deposit_customer_visible_remark")]
     customer_visible_remark: Option<String>,
     /// Deposit method ID
@@ -1615,8 +1616,6 @@ pub struct DepositDetail {
     /// Fields the customer is asked to correct, as returned by the server
     #[js(array)]
     modify_fields: Vec<String>,
-    /// Message template for the correction request
-    modify_template: String,
     /// Kind of correction requested, as returned by the server
     need_modify_field_type: i32,
     /// Number of receipts uploaded with the deposit

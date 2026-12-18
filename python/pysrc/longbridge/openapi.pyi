@@ -15378,7 +15378,7 @@ class DepositDetail:
 
     Returned by ``deposit_detail``. Like ``Deposit``, the receipt images uploaded with the deposit are not modelled; only their number is (``voucher_count``).
 
-    ``remark`` is the reviewer's note (for example why a deposit was rejected). The Longbridge app shows it to the customer only when ``client_to_see_remark`` is set and the deposit was not credited; ``customer_visible_remark`` applies that rule.
+    ``internal_remark`` is the reviewer's internal note (for example why a deposit was rejected). The Longbridge app shows it to the customer only when ``client_to_see_remark`` is set and the deposit was not credited; ``customer_visible_remark`` applies that rule.
     """
 
     id: str
@@ -15451,14 +15451,14 @@ class DepositDetail:
     Sub-state code, as returned by the server
     """
 
-    remark: str
+    internal_remark: str
     """
-    Reviewer's note on the deposit (for example the reason it was rejected), as returned by the server, whether or not the customer may see it; see ``customer_visible_remark``
+    Reviewer's internal note on the deposit (for example the reason it was rejected), as returned by the server (its ``remark``), **whether or not the customer may see it**: do not show it to a customer directly; use ``customer_visible_remark``
     """
 
     client_to_see_remark: bool
     """
-    Whether ``remark`` may be shown to the customer (the app also hides it once the deposit is credited; see ``customer_visible_remark``)
+    Whether ``internal_remark`` may be shown to the customer (the app also hides it once the deposit is credited; see ``customer_visible_remark``)
     """
 
     bank_operation_type_id: str
@@ -15571,11 +15571,6 @@ class DepositDetail:
     Fields the customer is asked to correct, as returned by the server
     """
 
-    modify_template: str
-    """
-    Message template for the correction request
-    """
-
     need_modify_field_type: int
     """
     Kind of correction requested, as returned by the server
@@ -15588,7 +15583,7 @@ class DepositDetail:
 
     customer_visible_remark: Optional[str]
     """
-    The reviewer's note as the Longbridge app shows it to the customer: ``remark``, trimmed, when ``client_to_see_remark`` is set, the deposit was not credited and the note is not blank; ``None`` otherwise
+    The reviewer's note as the Longbridge app shows it to the customer: ``internal_remark``, trimmed, when ``client_to_see_remark`` is set, the deposit was not credited and the note is not blank; ``None`` otherwise
     """
 
 class WithdrawalProgressSubStep:
