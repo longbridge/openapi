@@ -287,7 +287,6 @@ cpp_compat = true
 "CDepositsResponse" = "lb_deposits_response_t"
 "CWithdrawalsResponse" = "lb_withdrawals_response_t"
 "CDepositDetail" = "lb_deposit_detail_t"
-"CWithdrawalPayeeAddress" = "lb_withdrawal_payee_address_t"
 "CWithdrawalProgressSubStep" = "lb_withdrawal_progress_sub_step_t"
 "CWithdrawalProgressStep" = "lb_withdrawal_progress_step_t"
 "CWithdrawalDetail" = "lb_withdrawal_detail_t"
@@ -606,7 +605,6 @@ include = [
     "CDepositsResponse",
     "CWithdrawalsResponse",
     "CDepositDetail",
-    "CWithdrawalPayeeAddress",
     "CWithdrawalProgressSubStep",
     "CWithdrawalProgressStep",
     "CWithdrawalDetail",

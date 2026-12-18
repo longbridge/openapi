@@ -22,6 +22,11 @@ struct FieldArgs {
     /// From<Option<FieldType>>.
     #[darling(default)]
     set_as_opt: Option<Path>,
+    /// A function computing the field from a reference to the remote value
+    /// (`fn(&Remote) -> T`), for a value the remote type offers as a method
+    /// rather than a field.
+    #[darling(default)]
+    computed: Option<Path>,
 }
 
 #[derive(FromMeta, Debug, Default)]
@@ -116,6 +121,7 @@ pub fn impl_java_class(input: TokenStream) -> TokenStream {
 
     let signature = format!("L{classname};");
     let mut set_fields = Vec::new();
+    let mut computed_fields = Vec::new();
 
     for (field, args) in &fields {
         let ident = match field.get_ident() {
@@ -127,6 +133,12 @@ pub fn impl_java_class(input: TokenStream) -> TokenStream {
             }
         };
         let java_field = ident.to_string().to_camel_case();
+
+        if let Some(compute) = args.computed.as_ref() {
+            computed_fields.push(quote! {
+                let #ident = #compute(&self);
+            });
+        }
 
         if let Some(set_type) = args.set_as_opt.as_ref() {
             // Option<T> field: pass ident.map(set_type::from) as
@@ -153,7 +165,11 @@ pub fn impl_java_class(input: TokenStream) -> TokenStream {
         }
     }
 
-    let field_names = fields.iter().map(|(field, _)| field).collect::<Vec<_>>();
+    let field_names = fields
+        .iter()
+        .filter(|(_, args)| args.computed.is_none())
+        .map(|(field, _)| field)
+        .collect::<Vec<_>>();
     let class_ref_name = Ident::new(&classname.replace('/', "_"), Span::call_site());
     let def_class_ref = quote! {
         #[allow(non_upper_case_globals)]
@@ -183,6 +199,7 @@ pub fn impl_java_class(input: TokenStream) -> TokenStream {
 
         impl crate::types::IntoJValue for #type_path {
             fn into_jvalue<'a>(self, env: &mut jni::JNIEnv<'a>) -> jni::errors::Result<jni::objects::JValueOwned<'a>> {
+                #(#computed_fields)*
                 let #type_path { #(#field_names),* #non_exhaustive } = self;
                 let cls = <Self as crate::types::ClassLoader>::class_ref();
                 let obj = env.new_object(cls.borrow(), "()V", &[])?;

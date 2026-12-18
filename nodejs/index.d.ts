@@ -363,8 +363,13 @@ export declare class AssetContext {
    * Get the details of one deposit record
    *
    * `id` is a deposit record's `id` (from `deposits`). Unlike the list,
-   * the details carry the reviewer's note (`remark`), the receiving and
-   * paying banks and the fee.
+   * the details carry the reviewer's note (`customerVisibleRemark`
+   * applies the app's rule for showing it), the receiving and paying
+   * banks and the fee.
+   *
+   * An empty `id` fails before any request with an OpenAPI error of code
+   * -400001 (the message reads `openapi error: code=-400001: ...`); an
+   * `id` the account has no record of fails with code -404001.
    *
    * AP accounts only: US data-center accounts get a region error.
    *
@@ -376,7 +381,7 @@ export declare class AssetContext {
    * const oauth = await OAuth.build('your-client-id', (_, url) => console.log('Visit:', url));
    * const ctx = AssetContext.new(Config.fromOAuth(oauth));
    * const detail = await ctx.depositDetail('2275166');
-   * console.log(detail.remark, detail.clientToSeeRemark);
+   * console.log(detail.customerVisibleRemark);
    * ```
    */
   depositDetail(id: string): Promise<DepositDetail>
@@ -385,7 +390,12 @@ export declare class AssetContext {
    *
    * `id` is a withdrawal record's `id` (from `withdrawals`). Unlike the
    * list, the details carry the notes shown to the customer
-   * (`adminRemark`, `statementRemark`), the payee and the progress steps.
+   * (`adminRemark`, `statementRemark`), the receiving bank and the
+   * progress steps.
+   *
+   * An empty `id` fails before any request with an OpenAPI error of code
+   * -400001 (the message reads `openapi error: code=-400001: ...`); an
+   * `id` the account has no record of fails with code -404001.
    *
    * AP accounts only: US data-center accounts get a region error.
    *
@@ -1543,7 +1553,8 @@ export declare class Deposit {
  *
  * `remark` is the reviewer's note (for example why a deposit was rejected).
  * The Longbridge app shows it to the customer only when
- * `clientToSeeRemark` is set.
+ * `clientToSeeRemark` is set and the deposit was not credited;
+ * `customerVisibleRemark` applies that rule.
  */
 export declare class DepositDetail {
   toString(): string
@@ -1582,11 +1593,21 @@ export declare class DepositDetail {
   get subStateCode(): number
   /**
    * Reviewer's note on the deposit (for example the reason it was
-   * rejected); see `clientToSeeRemark`
+   * rejected), as returned by the server, whether or not the customer may
+   * see it; see `customerVisibleRemark`
    */
   get remark(): string
-  /** Whether `remark` may be shown to the customer */
+  /**
+   * Whether `remark` may be shown to the customer (the app also hides it
+   * once the deposit is credited; see `customerVisibleRemark`)
+   */
   get clientToSeeRemark(): boolean
+  /**
+   * The reviewer's note as the Longbridge app shows it to the customer:
+   * `remark`, trimmed, when `clientToSeeRemark` is set, the deposit was
+   * not credited and the note is not blank; null otherwise
+   */
+  get customerVisibleRemark(): string | null
   /** Deposit method ID */
   get bankOperationTypeId(): string
   /** Deposit method name */
@@ -6248,9 +6269,11 @@ export declare class Withdrawal {
 /**
  * A withdrawal record's details
  *
- * Returned by `AssetContext.withdrawalDetail`. The history of payee-card
- * changes (the server's `records` and `to_be_changed_card`) is not
- * modelled.
+ * Returned by `AssetContext.withdrawalDetail`. The payee's name and postal
+ * address (the server's `name`, `bank_account_name` and `payee_address`)
+ * and the history of payee-card changes (`records`, `to_be_changed_card`)
+ * are not modelled: like the other account APIs, the SDK leaves out the
+ * holder's personal details.
  *
  * `adminRemark` and `statementRemark` are the notes the Longbridge app
  * shows the customer on the withdrawal's detail page.
@@ -6311,40 +6334,14 @@ export declare class WithdrawalDetail {
   get bankEn(): string
   /** Receiving bank account number, as returned by the server */
   get account(): string
-  /** Account holder name at the receiving bank */
-  get bankAccountName(): string
-  /** Payee name */
-  get name(): string
   /** SWIFT code of the receiving bank */
   get swiftCode(): string
-  /** Structured address of the payee; null when the server returns none */
-  get payeeAddress(): WithdrawalPayeeAddress | null
   /** Whether the payee address can still be edited */
   get canEditAddress(): boolean
   /** Whether the receiving card can still be changed */
   get canEditCard(): boolean
   /** Progress steps, in order */
   get progress(): Array<WithdrawalProgressStep>
-}
-
-/** A structured postal address of a withdrawal's payee */
-export declare class WithdrawalPayeeAddress {
-  toString(): string
-  toJSON(): any
-  /** Full address */
-  get address(): string
-  /** Building */
-  get building(): string
-  /** Street */
-  get street(): string
-  /** City */
-  get city(): string
-  /** State or province */
-  get state(): string
-  /** Country */
-  get country(): string
-  /** Postcode */
-  get postcode(): string
 }
 
 /** One step of a withdrawal's progress (applied, reviewed, remitted, …) */
@@ -6368,7 +6365,7 @@ export declare class WithdrawalProgressStep {
   /** Description of the estimate */
   get estimateDesc(): string
   /** Sub-steps */
-  get subItems(): Array<WithdrawalProgressSubStep>
+  get subSteps(): Array<WithdrawalProgressSubStep>
 }
 
 /** One sub-step of a withdrawal progress step */

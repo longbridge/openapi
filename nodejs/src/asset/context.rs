@@ -338,8 +338,13 @@ impl AssetContext {
     /// Get the details of one deposit record
     ///
     /// `id` is a deposit record's `id` (from `deposits`). Unlike the list,
-    /// the details carry the reviewer's note (`remark`), the receiving and
-    /// paying banks and the fee.
+    /// the details carry the reviewer's note (`customerVisibleRemark`
+    /// applies the app's rule for showing it), the receiving and paying
+    /// banks and the fee.
+    ///
+    /// An empty `id` fails before any request with an OpenAPI error of code
+    /// -400001 (the message reads `openapi error: code=-400001: ...`); an
+    /// `id` the account has no record of fails with code -404001.
     ///
     /// AP accounts only: US data-center accounts get a region error.
     ///
@@ -351,7 +356,7 @@ impl AssetContext {
     /// const oauth = await OAuth.build('your-client-id', (_, url) => console.log('Visit:', url));
     /// const ctx = AssetContext.new(Config.fromOAuth(oauth));
     /// const detail = await ctx.depositDetail('2275166');
-    /// console.log(detail.remark, detail.clientToSeeRemark);
+    /// console.log(detail.customerVisibleRemark);
     /// ```
     #[napi]
     pub async fn deposit_detail(&self, id: String) -> Result<DepositDetail> {
@@ -366,7 +371,12 @@ impl AssetContext {
     ///
     /// `id` is a withdrawal record's `id` (from `withdrawals`). Unlike the
     /// list, the details carry the notes shown to the customer
-    /// (`adminRemark`, `statementRemark`), the payee and the progress steps.
+    /// (`adminRemark`, `statementRemark`), the receiving bank and the
+    /// progress steps.
+    ///
+    /// An empty `id` fails before any request with an OpenAPI error of code
+    /// -400001 (the message reads `openapi error: code=-400001: ...`); an
+    /// `id` the account has no record of fails with code -404001.
     ///
     /// AP accounts only: US data-center accounts get a region error.
     ///

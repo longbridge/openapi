@@ -264,7 +264,6 @@ pub extern "system" fn Java_com_longbridge_SdkNative_init<'a>(
         longbridge::asset::DepositDetail,
         longbridge::asset::DepositsResponse,
         longbridge::asset::Withdrawal,
-        longbridge::asset::WithdrawalPayeeAddress,
         longbridge::asset::WithdrawalProgressSubStep,
         longbridge::asset::WithdrawalProgressStep,
         longbridge::asset::WithdrawalDetail,

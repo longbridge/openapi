@@ -9240,7 +9240,8 @@ typedef struct lb_withdrawals_response_t {
  *
  * `remark` is the reviewer's note (for example why a deposit was rejected);
  * the Longbridge app shows it to the customer only when
- * `client_to_see_remark` is set.
+ * `client_to_see_remark` is set and the deposit was not credited;
+ * `customer_visible_remark` applies that rule.
  */
 typedef struct lb_deposit_detail_t {
   /**
@@ -9304,13 +9305,21 @@ typedef struct lb_deposit_detail_t {
   int32_t sub_state_code;
   /**
    * Reviewer's note on the deposit (for example the reason it was
-   * rejected); see `client_to_see_remark`
+   * rejected), as returned by the server, whether or not the customer may
+   * see it; see `customer_visible_remark`
    */
   const char *remark;
   /**
-   * Whether `remark` may be shown to the customer
+   * Whether `remark` may be shown to the customer (the app also hides it
+   * once the deposit is credited; see `customer_visible_remark`)
    */
   bool client_to_see_remark;
+  /**
+   * The reviewer's note as the Longbridge app shows it to the customer:
+   * `remark`, trimmed, when `client_to_see_remark` is set, the deposit was
+   * not credited and the note is not blank; null otherwise
+   */
+  const char *customer_visible_remark;
   /**
    * Deposit method ID
    */
@@ -9418,40 +9427,6 @@ typedef struct lb_deposit_detail_t {
 } lb_deposit_detail_t;
 
 /**
- * A structured postal address of a withdrawal's payee
- */
-typedef struct lb_withdrawal_payee_address_t {
-  /**
-   * Full address
-   */
-  const char *address;
-  /**
-   * Building
-   */
-  const char *building;
-  /**
-   * Street
-   */
-  const char *street;
-  /**
-   * City
-   */
-  const char *city;
-  /**
-   * State or province
-   */
-  const char *state;
-  /**
-   * Country
-   */
-  const char *country;
-  /**
-   * Postcode
-   */
-  const char *postcode;
-} lb_withdrawal_payee_address_t;
-
-/**
  * One sub-step of a withdrawal progress step
  */
 typedef struct lb_withdrawal_progress_sub_step_t {
@@ -9509,17 +9484,19 @@ typedef struct lb_withdrawal_progress_step_t {
   /**
    * Sub-steps
    */
-  const struct lb_withdrawal_progress_sub_step_t *sub_items;
+  const struct lb_withdrawal_progress_sub_step_t *sub_steps;
   /**
-   * Number of `sub_items`
+   * Number of `sub_steps`
    */
-  uintptr_t num_sub_items;
+  uintptr_t num_sub_steps;
 } lb_withdrawal_progress_step_t;
 
 /**
  * A withdrawal record's details
  *
- * The history of payee-card changes is not modelled. `admin_remark` and
+ * The payee's name and postal address and the history of payee-card changes
+ * are not modelled: like the other account APIs, the SDK leaves out the
+ * holder's personal details. `admin_remark` and
  * `statement_remark` are the notes the Longbridge app shows the customer on
  * the withdrawal's detail page.
  */
@@ -9620,21 +9597,9 @@ typedef struct lb_withdrawal_detail_t {
    */
   const char *account;
   /**
-   * Account holder name at the receiving bank
-   */
-  const char *bank_account_name;
-  /**
-   * Payee name
-   */
-  const char *name;
-  /**
    * SWIFT code of the receiving bank
    */
   const char *swift_code;
-  /**
-   * Structured address of the payee (null when the server returns none)
-   */
-  const struct lb_withdrawal_payee_address_t *payee_address;
   /**
    * Whether the payee address can still be edited
    */
@@ -17560,8 +17525,13 @@ void lb_asset_context_withdrawals(const struct lb_asset_context_t *ctx,
  * Get the details of one deposit record
  *
  * `id` is a deposit record's `id` (from `lb_asset_context_deposits`). Unlike
- * the list, the details carry the reviewer's note (`remark`), the receiving
- * and paying banks and the fee.
+ * the list, the details carry the reviewer's note (`customer_visible_remark`
+ * applies the app's rule for showing `remark`), the receiving and paying
+ * banks and the fee.
+ *
+ * An empty `id` fails before any request with an OpenAPI error whose
+ * `lb_error_code` is -400001; an `id` the account has no record of fails with
+ * code -404001.
  *
  * AP accounts only: US data-center accounts get a region error.
  *
@@ -17579,7 +17549,12 @@ void lb_asset_context_deposit_detail(const struct lb_asset_context_t *ctx,
  *
  * `id` is a withdrawal record's `id` (from `lb_asset_context_withdrawals`).
  * Unlike the list, the details carry the notes shown to the customer
- * (`admin_remark`, `statement_remark`), the payee and the progress steps.
+ * (`admin_remark`, `statement_remark`), the receiving bank and the progress
+ * steps.
+ *
+ * An empty `id` fails before any request with an OpenAPI error whose
+ * `lb_error_code` is -400001; an `id` the account has no record of fails with
+ * code -404001.
  *
  * AP accounts only: US data-center accounts get a region error.
  *

@@ -11,8 +11,8 @@ use longbridge::asset::{
     QuoteInvestorType, RewardDeliverStatus, RewardDetailKind, RewardRecord, RewardRecordsResponse,
     RewardStatus, RewardType, StatementItem, StockTransferIn, StockTransferInResponse,
     StockTransferInState, StockTransferOut, StockTransferOutState, TransferStock,
-    TransferStockState, Withdrawal, WithdrawalDetail, WithdrawalPayeeAddress,
-    WithdrawalProgressStep, WithdrawalProgressSubStep, WithdrawalState, WithdrawalsResponse,
+    TransferStockState, Withdrawal, WithdrawalDetail, WithdrawalProgressStep,
+    WithdrawalProgressSubStep, WithdrawalState, WithdrawalsResponse,
 };
 use time::OffsetDateTime;
 
@@ -3010,7 +3010,8 @@ impl ToFFI for CWithdrawalsResponseOwned {
 ///
 /// `remark` is the reviewer's note (for example why a deposit was rejected);
 /// the Longbridge app shows it to the customer only when
-/// `client_to_see_remark` is set.
+/// `client_to_see_remark` is set and the deposit was not credited;
+/// `customer_visible_remark` applies that rule.
 #[repr(C)]
 pub struct CDepositDetail {
     /// Record ID
@@ -3045,10 +3046,16 @@ pub struct CDepositDetail {
     /// Sub-state code, as returned by the server
     pub sub_state_code: i32,
     /// Reviewer's note on the deposit (for example the reason it was
-    /// rejected); see `client_to_see_remark`
+    /// rejected), as returned by the server, whether or not the customer may
+    /// see it; see `customer_visible_remark`
     pub remark: *const c_char,
-    /// Whether `remark` may be shown to the customer
+    /// Whether `remark` may be shown to the customer (the app also hides it
+    /// once the deposit is credited; see `customer_visible_remark`)
     pub client_to_see_remark: bool,
+    /// The reviewer's note as the Longbridge app shows it to the customer:
+    /// `remark`, trimmed, when `client_to_see_remark` is set, the deposit was
+    /// not credited and the note is not blank; null otherwise
+    pub customer_visible_remark: *const c_char,
     /// Deposit method ID
     pub bank_operation_type_id: *const c_char,
     /// Deposit method name
@@ -3121,6 +3128,7 @@ pub(crate) struct CDepositDetailOwned {
     sub_state_code: i32,
     remark: CString,
     client_to_see_remark: bool,
+    customer_visible_remark: Option<CString>,
     bank_operation_type_id: CString,
     bank_operation_type_name: CString,
     reference_no: CString,
@@ -3150,6 +3158,7 @@ pub(crate) struct CDepositDetailOwned {
 
 impl From<DepositDetail> for CDepositDetailOwned {
     fn from(v: DepositDetail) -> Self {
+        let customer_visible_remark = v.customer_visible_remark().map(|r| r.to_string().into());
         Self {
             id: v.id.into(),
             order_id: v.order_id.into(),
@@ -3167,6 +3176,7 @@ impl From<DepositDetail> for CDepositDetailOwned {
             sub_state_code: v.sub_state_code,
             remark: v.remark.into(),
             client_to_see_remark: v.client_to_see_remark,
+            customer_visible_remark,
             bank_operation_type_id: v.bank_operation_type_id.into(),
             bank_operation_type_name: v.bank_operation_type_name.into(),
             reference_no: v.reference_no.into(),
@@ -3245,6 +3255,11 @@ impl ToFFI for CDepositDetailOwned {
             sub_state_code: self.sub_state_code,
             remark: self.remark.to_ffi_type(),
             client_to_see_remark: self.client_to_see_remark,
+            customer_visible_remark: self
+                .customer_visible_remark
+                .as_ref()
+                .map(ToFFI::to_ffi_type)
+                .unwrap_or(std::ptr::null()),
             bank_operation_type_id: self.bank_operation_type_id.to_ffi_type(),
             bank_operation_type_name: self.bank_operation_type_name.to_ffi_type(),
             reference_no: self.reference_no.to_ffi_type(),
@@ -3271,66 +3286,6 @@ impl ToFFI for CDepositDetailOwned {
             modify_template: self.modify_template.to_ffi_type(),
             need_modify_field_type: self.need_modify_field_type,
             voucher_count: self.voucher_count,
-        }
-    }
-}
-
-/// A structured postal address of a withdrawal's payee
-#[repr(C)]
-pub struct CWithdrawalPayeeAddress {
-    /// Full address
-    pub address: *const c_char,
-    /// Building
-    pub building: *const c_char,
-    /// Street
-    pub street: *const c_char,
-    /// City
-    pub city: *const c_char,
-    /// State or province
-    pub state: *const c_char,
-    /// Country
-    pub country: *const c_char,
-    /// Postcode
-    pub postcode: *const c_char,
-}
-
-#[derive(Debug)]
-pub(crate) struct CWithdrawalPayeeAddressOwned {
-    address: CString,
-    building: CString,
-    street: CString,
-    city: CString,
-    state: CString,
-    country: CString,
-    postcode: CString,
-}
-
-impl From<WithdrawalPayeeAddress> for CWithdrawalPayeeAddressOwned {
-    fn from(v: WithdrawalPayeeAddress) -> Self {
-        Self {
-            address: v.address.into(),
-            building: v.building.into(),
-            street: v.street.into(),
-            city: v.city.into(),
-            state: v.state.into(),
-            country: v.country.into(),
-            postcode: v.postcode.into(),
-        }
-    }
-}
-
-impl ToFFI for CWithdrawalPayeeAddressOwned {
-    type FFIType = CWithdrawalPayeeAddress;
-
-    fn to_ffi_type(&self) -> Self::FFIType {
-        CWithdrawalPayeeAddress {
-            address: self.address.to_ffi_type(),
-            building: self.building.to_ffi_type(),
-            street: self.street.to_ffi_type(),
-            city: self.city.to_ffi_type(),
-            state: self.state.to_ffi_type(),
-            country: self.country.to_ffi_type(),
-            postcode: self.postcode.to_ffi_type(),
         }
     }
 }
@@ -3400,9 +3355,9 @@ pub struct CWithdrawalProgressStep {
     /// Description of the estimate
     pub estimate_desc: *const c_char,
     /// Sub-steps
-    pub sub_items: *const CWithdrawalProgressSubStep,
-    /// Number of `sub_items`
-    pub num_sub_items: usize,
+    pub sub_steps: *const CWithdrawalProgressSubStep,
+    /// Number of `sub_steps`
+    pub num_sub_steps: usize,
 }
 
 #[derive(Debug)]
@@ -3415,7 +3370,7 @@ pub(crate) struct CWithdrawalProgressStepOwned {
     time: Option<i64>,
     estimate_time: Option<i64>,
     estimate_desc: CString,
-    sub_items: CVec<CWithdrawalProgressSubStepOwned>,
+    sub_steps: CVec<CWithdrawalProgressSubStepOwned>,
 }
 
 impl From<WithdrawalProgressStep> for CWithdrawalProgressStepOwned {
@@ -3429,7 +3384,7 @@ impl From<WithdrawalProgressStep> for CWithdrawalProgressStepOwned {
             time: v.time.map(OffsetDateTime::unix_timestamp),
             estimate_time: v.estimate_time.map(OffsetDateTime::unix_timestamp),
             estimate_desc: v.estimate_desc.into(),
-            sub_items: v.sub_items.into(),
+            sub_steps: v.sub_steps.into(),
         }
     }
 }
@@ -3455,15 +3410,17 @@ impl ToFFI for CWithdrawalProgressStepOwned {
                 .map(|v| v as *const i64)
                 .unwrap_or(std::ptr::null()),
             estimate_desc: self.estimate_desc.to_ffi_type(),
-            sub_items: self.sub_items.to_ffi_type(),
-            num_sub_items: self.sub_items.len(),
+            sub_steps: self.sub_steps.to_ffi_type(),
+            num_sub_steps: self.sub_steps.len(),
         }
     }
 }
 
 /// A withdrawal record's details
 ///
-/// The history of payee-card changes is not modelled. `admin_remark` and
+/// The payee's name and postal address and the history of payee-card changes
+/// are not modelled: like the other account APIs, the SDK leaves out the
+/// holder's personal details. `admin_remark` and
 /// `statement_remark` are the notes the Longbridge app shows the customer on
 /// the withdrawal's detail page.
 #[repr(C)]
@@ -3517,14 +3474,8 @@ pub struct CWithdrawalDetail {
     pub bank_en: *const c_char,
     /// Receiving bank account number, as returned by the server
     pub account: *const c_char,
-    /// Account holder name at the receiving bank
-    pub bank_account_name: *const c_char,
-    /// Payee name
-    pub name: *const c_char,
     /// SWIFT code of the receiving bank
     pub swift_code: *const c_char,
-    /// Structured address of the payee (null when the server returns none)
-    pub payee_address: *const CWithdrawalPayeeAddress,
     /// Whether the payee address can still be edited
     pub can_edit_address: bool,
     /// Whether the receiving card can still be changed
@@ -3560,10 +3511,7 @@ pub(crate) struct CWithdrawalDetailOwned {
     bank: CString,
     bank_en: CString,
     account: CString,
-    bank_account_name: CString,
-    name: CString,
     swift_code: CString,
-    payee_address: COption<CWithdrawalPayeeAddressOwned>,
     can_edit_address: bool,
     can_edit_card: bool,
     progress: CVec<CWithdrawalProgressStepOwned>,
@@ -3595,10 +3543,7 @@ impl From<WithdrawalDetail> for CWithdrawalDetailOwned {
             bank: v.bank.into(),
             bank_en: v.bank_en.into(),
             account: v.account.into(),
-            bank_account_name: v.bank_account_name.into(),
-            name: v.name.into(),
             swift_code: v.swift_code.into(),
-            payee_address: v.payee_address.into(),
             can_edit_address: v.can_edit_address,
             can_edit_card: v.can_edit_card,
             progress: v.progress.into(),
@@ -3658,10 +3603,7 @@ impl ToFFI for CWithdrawalDetailOwned {
             bank: self.bank.to_ffi_type(),
             bank_en: self.bank_en.to_ffi_type(),
             account: self.account.to_ffi_type(),
-            bank_account_name: self.bank_account_name.to_ffi_type(),
-            name: self.name.to_ffi_type(),
             swift_code: self.swift_code.to_ffi_type(),
-            payee_address: self.payee_address.to_ffi_type(),
             can_edit_address: self.can_edit_address,
             can_edit_card: self.can_edit_card,
             progress: self.progress.to_ffi_type(),

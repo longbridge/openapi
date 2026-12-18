@@ -64,7 +64,6 @@ pub(crate) fn register_types(parent: &Bound<PyModule>) -> PyResult<()> {
     parent.add_class::<types::DepositsResponse>()?;
     parent.add_class::<types::WithdrawalsResponse>()?;
     parent.add_class::<types::DepositDetail>()?;
-    parent.add_class::<types::WithdrawalPayeeAddress>()?;
     parent.add_class::<types::WithdrawalProgressSubStep>()?;
     parent.add_class::<types::WithdrawalProgressStep>()?;
     parent.add_class::<types::WithdrawalDetail>()?;

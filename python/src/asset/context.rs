@@ -326,7 +326,9 @@ impl AssetContext {
     }
 
     /// Get the details of one deposit record. `id` is a deposit record's
-    /// `id` (from `deposits`). AP accounts only.
+    /// `id` (from `deposits`). AP accounts only. An empty `id` raises
+    /// `OpenApiException` with code -400001 before any request; an `id` the
+    /// account has no record of raises it with code -404001.
     fn deposit_detail(&self, id: String) -> PyResult<DepositDetail> {
         self.ctx
             .deposit_detail(id)
@@ -335,7 +337,9 @@ impl AssetContext {
     }
 
     /// Get the details of one withdrawal record. `id` is a withdrawal
-    /// record's `id` (from `withdrawals`). AP accounts only.
+    /// record's `id` (from `withdrawals`). AP accounts only. An empty `id`
+    /// raises `OpenApiException` with code -400001 before any request; an
+    /// `id` the account has no record of raises it with code -404001.
     fn withdrawal_detail(&self, id: String) -> PyResult<WithdrawalDetail> {
         self.ctx
             .withdrawal_detail(id)

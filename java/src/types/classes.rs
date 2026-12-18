@@ -5088,6 +5088,8 @@ impl_java_class!(
         sub_state_code,
         remark,
         client_to_see_remark,
+        #[java(computed = deposit_customer_visible_remark)]
+        customer_visible_remark,
         bank_operation_type_id,
         bank_operation_type_name,
         reference_no,
@@ -5117,11 +5119,11 @@ impl_java_class!(
     ]
 );
 
-impl_java_class!(
-    "com/longbridge/asset/WithdrawalPayeeAddress",
-    longbridge::asset::WithdrawalPayeeAddress,
-    [address, building, street, city, state, country, postcode]
-);
+/// `DepositDetail.customerVisibleRemark`, from the core's rule; `null` in
+/// Java when the app shows no note.
+fn deposit_customer_visible_remark(detail: &longbridge::asset::DepositDetail) -> Option<String> {
+    detail.customer_visible_remark().map(ToOwned::to_owned)
+}
 
 impl_java_class!(
     "com/longbridge/asset/WithdrawalProgressSubStep",
@@ -5142,7 +5144,7 @@ impl_java_class!(
         estimate_time,
         estimate_desc,
         #[java(objarray)]
-        sub_items
+        sub_steps
     ]
 );
 
@@ -5173,10 +5175,7 @@ impl_java_class!(
         bank,
         bank_en,
         account,
-        bank_account_name,
-        name,
         swift_code,
-        payee_address,
         can_edit_address,
         can_edit_card,
         #[java(objarray)]

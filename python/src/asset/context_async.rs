@@ -274,7 +274,9 @@ impl AsyncAssetContext {
     }
 
     /// Get the details of one deposit record. `id` is a deposit record's
-    /// `id` (from `deposits`). AP accounts only. Returns awaitable.
+    /// `id` (from `deposits`). AP accounts only. An empty `id` raises
+    /// `OpenApiException` with code -400001 before any request; an `id` the
+    /// account has no record of raises it with code -404001. Returns awaitable.
     fn deposit_detail(&self, py: Python<'_>, id: String) -> PyResult<Py<PyAny>> {
         let ctx = self.ctx.clone();
         pyo3_async_runtimes::tokio::future_into_py(py, async move {
@@ -289,7 +291,9 @@ impl AsyncAssetContext {
     }
 
     /// Get the details of one withdrawal record. `id` is a withdrawal
-    /// record's `id` (from `withdrawals`). AP accounts only. Returns
+    /// record's `id` (from `withdrawals`). AP accounts only. An empty `id`
+    /// raises `OpenApiException` with code -400001 before any request; an
+    /// `id` the account has no record of raises it with code -404001. Returns
     /// awaitable.
     fn withdrawal_detail(&self, py: Python<'_>, id: String) -> PyResult<Py<PyAny>> {
         let ctx = self.ctx.clone();

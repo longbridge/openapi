@@ -884,7 +884,6 @@ module.exports.WatchlistGroup = nativeBinding.WatchlistGroup
 module.exports.WatchlistSecurity = nativeBinding.WatchlistSecurity
 module.exports.Withdrawal = nativeBinding.Withdrawal
 module.exports.WithdrawalDetail = nativeBinding.WithdrawalDetail
-module.exports.WithdrawalPayeeAddress = nativeBinding.WithdrawalPayeeAddress
 module.exports.WithdrawalProgressStep = nativeBinding.WithdrawalProgressStep
 module.exports.WithdrawalProgressSubStep = nativeBinding.WithdrawalProgressSubStep
 module.exports.WithdrawalsResponse = nativeBinding.WithdrawalsResponse

@@ -1515,7 +1515,8 @@ pub struct Withdrawal {
 ///
 /// `remark` is the reviewer's note (for example why a deposit was rejected).
 /// The Longbridge app shows it to the customer only when
-/// `clientToSeeRemark` is set.
+/// `clientToSeeRemark` is set and the deposit was not credited;
+/// `customerVisibleRemark` applies that rule.
 #[napi_derive::napi]
 #[derive(Debug, JsObject, Clone)]
 #[js(remote = "longbridge::asset::DepositDetail")]
@@ -1558,10 +1559,17 @@ pub struct DepositDetail {
     /// Sub-state code, as returned by the server
     sub_state_code: i32,
     /// Reviewer's note on the deposit (for example the reason it was
-    /// rejected); see `clientToSeeRemark`
+    /// rejected), as returned by the server, whether or not the customer may
+    /// see it; see `customerVisibleRemark`
     remark: String,
-    /// Whether `remark` may be shown to the customer
+    /// Whether `remark` may be shown to the customer (the app also hides it
+    /// once the deposit is credited; see `customerVisibleRemark`)
     client_to_see_remark: bool,
+    /// The reviewer's note as the Longbridge app shows it to the customer:
+    /// `remark`, trimmed, when `clientToSeeRemark` is set, the deposit was
+    /// not credited and the note is not blank; null otherwise
+    #[js(computed = "deposit_customer_visible_remark")]
+    customer_visible_remark: Option<String>,
     /// Deposit method ID
     bank_operation_type_id: String,
     /// Deposit method name
@@ -1615,25 +1623,9 @@ pub struct DepositDetail {
     voucher_count: i64,
 }
 
-/// A structured postal address of a withdrawal's payee
-#[napi_derive::napi]
-#[derive(Debug, JsObject, Clone)]
-#[js(remote = "longbridge::asset::WithdrawalPayeeAddress")]
-pub struct WithdrawalPayeeAddress {
-    /// Full address
-    address: String,
-    /// Building
-    building: String,
-    /// Street
-    street: String,
-    /// City
-    city: String,
-    /// State or province
-    state: String,
-    /// Country
-    country: String,
-    /// Postcode
-    postcode: String,
+/// `DepositDetail.customerVisibleRemark`, from the core's rule
+fn deposit_customer_visible_remark(detail: &longbridge::asset::DepositDetail) -> Option<String> {
+    detail.customer_visible_remark().map(ToOwned::to_owned)
 }
 
 /// One sub-step of a withdrawal progress step
@@ -1675,14 +1667,16 @@ pub struct WithdrawalProgressStep {
     estimate_desc: String,
     /// Sub-steps
     #[js(array)]
-    sub_items: Vec<WithdrawalProgressSubStep>,
+    sub_steps: Vec<WithdrawalProgressSubStep>,
 }
 
 /// A withdrawal record's details
 ///
-/// Returned by `AssetContext.withdrawalDetail`. The history of payee-card
-/// changes (the server's `records` and `to_be_changed_card`) is not
-/// modelled.
+/// Returned by `AssetContext.withdrawalDetail`. The payee's name and postal
+/// address (the server's `name`, `bank_account_name` and `payee_address`)
+/// and the history of payee-card changes (`records`, `to_be_changed_card`)
+/// are not modelled: like the other account APIs, the SDK leaves out the
+/// holder's personal details.
 ///
 /// `adminRemark` and `statementRemark` are the notes the Longbridge app
 /// shows the customer on the withdrawal's detail page.
@@ -1745,15 +1739,8 @@ pub struct WithdrawalDetail {
     bank_en: String,
     /// Receiving bank account number, as returned by the server
     account: String,
-    /// Account holder name at the receiving bank
-    bank_account_name: String,
-    /// Payee name
-    name: String,
     /// SWIFT code of the receiving bank
     swift_code: String,
-    /// Structured address of the payee; null when the server returns none
-    #[js(opt)]
-    payee_address: Option<WithdrawalPayeeAddress>,
     /// Whether the payee address can still be edited
     can_edit_address: bool,
     /// Whether the receiving card can still be changed

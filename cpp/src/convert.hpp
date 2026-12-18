@@ -5741,9 +5741,6 @@ convert(const lb_withdrawals_response_t* info);
 inline asset::DepositDetail
 convert(const lb_deposit_detail_t* info);
 
-inline asset::WithdrawalPayeeAddress
-convert(const lb_withdrawal_payee_address_t* info);
-
 inline asset::WithdrawalProgressSubStep
 convert(const lb_withdrawal_progress_sub_step_t* info);
 
@@ -6355,6 +6352,7 @@ convert(const lb_deposit_detail_t* info)
   out.sub_state_code = info->sub_state_code;
   out.remark = std::string(info->remark ? info->remark : "");
   out.client_to_see_remark = info->client_to_see_remark;
+  out.customer_visible_remark = info->customer_visible_remark ? std::optional<std::string>(info->customer_visible_remark) : std::nullopt;
   out.bank_operation_type_id = std::string(info->bank_operation_type_id ? info->bank_operation_type_id : "");
   out.bank_operation_type_name = std::string(info->bank_operation_type_name ? info->bank_operation_type_name : "");
   out.reference_no = std::string(info->reference_no ? info->reference_no : "");
@@ -6383,20 +6381,6 @@ convert(const lb_deposit_detail_t* info)
   return out;
 }
 
-inline asset::WithdrawalPayeeAddress
-convert(const lb_withdrawal_payee_address_t* info)
-{
-  asset::WithdrawalPayeeAddress out;
-  out.address = std::string(info->address ? info->address : "");
-  out.building = std::string(info->building ? info->building : "");
-  out.street = std::string(info->street ? info->street : "");
-  out.city = std::string(info->city ? info->city : "");
-  out.state = std::string(info->state ? info->state : "");
-  out.country = std::string(info->country ? info->country : "");
-  out.postcode = std::string(info->postcode ? info->postcode : "");
-  return out;
-}
-
 inline asset::WithdrawalProgressSubStep
 convert(const lb_withdrawal_progress_sub_step_t* info)
 {
@@ -6419,7 +6403,7 @@ convert(const lb_withdrawal_progress_step_t* info)
   out.time = info->time ? std::optional<int64_t>(*info->time) : std::nullopt;
   out.estimate_time = info->estimate_time ? std::optional<int64_t>(*info->estimate_time) : std::nullopt;
   out.estimate_desc = std::string(info->estimate_desc ? info->estimate_desc : "");
-  out.sub_items = convert_asset_list<asset::WithdrawalProgressSubStep>(info->sub_items, info->num_sub_items);
+  out.sub_steps = convert_asset_list<asset::WithdrawalProgressSubStep>(info->sub_steps, info->num_sub_steps);
   return out;
 }
 
@@ -6450,10 +6434,7 @@ convert(const lb_withdrawal_detail_t* info)
   out.bank = std::string(info->bank ? info->bank : "");
   out.bank_en = std::string(info->bank_en ? info->bank_en : "");
   out.account = std::string(info->account ? info->account : "");
-  out.bank_account_name = std::string(info->bank_account_name ? info->bank_account_name : "");
-  out.name = std::string(info->name ? info->name : "");
   out.swift_code = std::string(info->swift_code ? info->swift_code : "");
-  out.payee_address = info->payee_address ? std::optional<asset::WithdrawalPayeeAddress>(convert(info->payee_address)) : std::nullopt;
   out.can_edit_address = info->can_edit_address;
   out.can_edit_card = info->can_edit_card;
   out.progress = convert_asset_list<asset::WithdrawalProgressStep>(info->progress, info->num_progress);

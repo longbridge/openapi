@@ -6,9 +6,11 @@ import java.util.Arrays;
 
 /**
  * A withdrawal record's details, returned by
- * {@link AssetContext#getWithdrawalDetail(String)}. The history of
- * payee-card changes (the server's {@code records} and
- * {@code to_be_changed_card}) is not modelled.
+ * {@link AssetContext#getWithdrawalDetail(String)}. The payee's name and
+ * postal address (the server's {@code name}, {@code bank_account_name} and
+ * {@code payee_address}) and the history of payee-card changes
+ * ({@code records}, {@code to_be_changed_card}) are not modelled: like the
+ * other account APIs, the SDK leaves out the holder's personal details.
  * <p>
  * {@link #getAdminRemark()} and {@link #getStatementRemark()} are the notes
  * the Longbridge app shows the customer on the withdrawal's detail page.
@@ -37,10 +39,7 @@ public class WithdrawalDetail {
     private String bank;
     private String bankEn;
     private String account;
-    private String bankAccountName;
-    private String name;
     private String swiftCode;
-    private WithdrawalPayeeAddress payeeAddress;
     private boolean canEditAddress;
     private boolean canEditCard;
     private WithdrawalProgressStep[] progress;
@@ -255,39 +254,12 @@ public class WithdrawalDetail {
     }
 
     /**
-     * Returns the account holder name at the receiving bank.
-     *
-     * @return the account holder name at the receiving bank
-     */
-    public String getBankAccountName() {
-        return bankAccountName;
-    }
-
-    /**
-     * Returns the payee name.
-     *
-     * @return the payee name
-     */
-    public String getName() {
-        return name;
-    }
-
-    /**
      * Returns the SWIFT code of the receiving bank.
      *
      * @return the SWIFT code of the receiving bank
      */
     public String getSwiftCode() {
         return swiftCode;
-    }
-
-    /**
-     * Returns the structured address of the payee; null when the server returns none.
-     *
-     * @return the structured address of the payee
-     */
-    public WithdrawalPayeeAddress getPayeeAddress() {
-        return payeeAddress;
     }
 
     /**
@@ -319,6 +291,6 @@ public class WithdrawalDetail {
 
     @Override
     public String toString() {
-        return "WithdrawalDetail [" + "id=" + id + ", " + "orderId=" + orderId + ", " + "externalOrderNo=" + externalOrderNo + ", " + "createdAt=" + createdAt + ", " + "updatedAt=" + updatedAt + ", " + "currency=" + currency + ", " + "amount=" + amount + ", " + "fee=" + fee + ", " + "mmfFee=" + mmfFee + ", " + "settlement=" + settlement + ", " + "stateCode=" + stateCode + ", " + "stateCodeRaw=" + stateCodeRaw + ", " + "stateDescription=" + stateDescription + ", " + "adminRemark=" + adminRemark + ", " + "statementRemark=" + statementRemark + ", " + "applyType=" + applyType + ", " + "paymentMethod=" + paymentMethod + ", " + "accountChannel=" + accountChannel + ", " + "securitiesAccount=" + securitiesAccount + ", " + "cardId=" + cardId + ", " + "bank=" + bank + ", " + "bankEn=" + bankEn + ", " + "account=" + account + ", " + "bankAccountName=" + bankAccountName + ", " + "name=" + name + ", " + "swiftCode=" + swiftCode + ", " + "payeeAddress=" + payeeAddress + ", " + "canEditAddress=" + canEditAddress + ", " + "canEditCard=" + canEditCard + ", " + "progress=" + Arrays.toString(progress) + "]";
+        return "WithdrawalDetail [" + "id=" + id + ", " + "orderId=" + orderId + ", " + "externalOrderNo=" + externalOrderNo + ", " + "createdAt=" + createdAt + ", " + "updatedAt=" + updatedAt + ", " + "currency=" + currency + ", " + "amount=" + amount + ", " + "fee=" + fee + ", " + "mmfFee=" + mmfFee + ", " + "settlement=" + settlement + ", " + "stateCode=" + stateCode + ", " + "stateCodeRaw=" + stateCodeRaw + ", " + "stateDescription=" + stateDescription + ", " + "adminRemark=" + adminRemark + ", " + "statementRemark=" + statementRemark + ", " + "applyType=" + applyType + ", " + "paymentMethod=" + paymentMethod + ", " + "accountChannel=" + accountChannel + ", " + "securitiesAccount=" + securitiesAccount + ", " + "cardId=" + cardId + ", " + "bank=" + bank + ", " + "bankEn=" + bankEn + ", " + "account=" + account + ", " + "swiftCode=" + swiftCode + ", " + "canEditAddress=" + canEditAddress + ", " + "canEditCard=" + canEditCard + ", " + "progress=" + Arrays.toString(progress) + "]";
     }
 }

@@ -1273,7 +1273,8 @@ struct WithdrawalsResponse
 ///
 /// `remark` is the reviewer's note (for example why a deposit was rejected);
 /// the Longbridge app shows it to the customer only when
-/// `client_to_see_remark` is set.
+/// `client_to_see_remark` is set and the deposit was not credited;
+/// `customer_visible_remark` applies that rule.
 struct DepositDetail
 {
   /// Record ID
@@ -1308,10 +1309,16 @@ struct DepositDetail
   /// Sub-state code, as returned by the server
   int32_t sub_state_code;
   /// Reviewer's note on the deposit (for example the reason it was
-  /// rejected); see `client_to_see_remark`
+  /// rejected), as returned by the server, whether or not the customer may
+  /// see it; see `customer_visible_remark`
   std::string remark;
-  /// Whether `remark` may be shown to the customer
+  /// Whether `remark` may be shown to the customer (the app also hides it
+  /// once the deposit is credited; see `customer_visible_remark`)
   bool client_to_see_remark;
+  /// The reviewer's note as the Longbridge app shows it to the customer:
+  /// `remark`, trimmed, when `client_to_see_remark` is set, the deposit was
+  /// not credited and the note is not blank; empty otherwise
+  std::optional<std::string> customer_visible_remark;
   /// Deposit method ID
   std::string bank_operation_type_id;
   /// Deposit method name
@@ -1364,25 +1371,6 @@ struct DepositDetail
   int64_t voucher_count;
 };
 
-/// A structured postal address of a withdrawal's payee
-struct WithdrawalPayeeAddress
-{
-  /// Full address
-  std::string address;
-  /// Building
-  std::string building;
-  /// Street
-  std::string street;
-  /// City
-  std::string city;
-  /// State or province
-  std::string state;
-  /// Country
-  std::string country;
-  /// Postcode
-  std::string postcode;
-};
-
 /// One sub-step of a withdrawal progress step
 struct WithdrawalProgressSubStep
 {
@@ -1415,12 +1403,14 @@ struct WithdrawalProgressStep
   /// Description of the estimate
   std::string estimate_desc;
   /// Sub-steps
-  std::vector<WithdrawalProgressSubStep> sub_items;
+  std::vector<WithdrawalProgressSubStep> sub_steps;
 };
 
 /// A withdrawal record's details
 ///
-/// The history of payee-card changes is not modelled. `admin_remark` and
+/// The payee's name and postal address and the history of payee-card changes
+/// are not modelled: like the other account APIs, the SDK leaves out the
+/// holder's personal details. `admin_remark` and
 /// `statement_remark` are the notes the Longbridge app shows the customer on
 /// the withdrawal's detail page.
 struct WithdrawalDetail
@@ -1474,14 +1464,8 @@ struct WithdrawalDetail
   std::string bank_en;
   /// Receiving bank account number, as returned by the server
   std::string account;
-  /// Account holder name at the receiving bank
-  std::string bank_account_name;
-  /// Payee name
-  std::string name;
   /// SWIFT code of the receiving bank
   std::string swift_code;
-  /// Structured address of the payee (empty when the server returns none)
-  std::optional<WithdrawalPayeeAddress> payee_address;
   /// Whether the payee address can still be edited
   bool can_edit_address;
   /// Whether the receiving card can still be changed
@@ -1670,7 +1654,10 @@ public:
 
   /// Get the details of one deposit record (AP accounts only). `id` is a
   /// deposit record's `id` (from `deposits`); unlike the list, the details
-  /// carry the reviewer's note (`remark`), the banks and the fee.
+  /// carry the reviewer's note (`customer_visible_remark` applies the app's
+  /// rule for showing `remark`), the banks and the fee. An empty `id` fails
+  /// before any request with an OpenAPI error code -400001; an `id` the
+  /// account has no record of fails with code -404001.
   void deposit_detail(
     const std::string& id,
     AsyncCallback<AssetContext, DepositDetail> callback) const;
@@ -1678,7 +1665,9 @@ public:
   /// Get the details of one withdrawal record (AP accounts only). `id` is a
   /// withdrawal record's `id` (from `withdrawals`); unlike the list, the
   /// details carry the notes shown to the customer (`admin_remark`,
-  /// `statement_remark`), the payee and the progress steps.
+  /// `statement_remark`), the receiving bank and the progress steps. An
+  /// empty `id` fails before any request with an OpenAPI error code -400001;
+  /// an `id` the account has no record of fails with code -404001.
   void withdrawal_detail(
     const std::string& id,
     AsyncCallback<AssetContext, WithdrawalDetail> callback) const;

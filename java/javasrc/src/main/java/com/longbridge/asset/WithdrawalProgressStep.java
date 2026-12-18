@@ -15,7 +15,7 @@ public class WithdrawalProgressStep {
     private OffsetDateTime time;
     private OffsetDateTime estimateTime;
     private String estimateDesc;
-    private WithdrawalProgressSubStep[] subItems;
+    private WithdrawalProgressSubStep[] subSteps;
 
     /**
      * Returns the node key, as returned by the server.
@@ -94,12 +94,12 @@ public class WithdrawalProgressStep {
      *
      * @return the sub-steps
      */
-    public WithdrawalProgressSubStep[] getSubItems() {
-        return subItems;
+    public WithdrawalProgressSubStep[] getSubSteps() {
+        return subSteps;
     }
 
     @Override
     public String toString() {
-        return "WithdrawalProgressStep [" + "node=" + node + ", " + "phase=" + phase + ", " + "title=" + title + ", " + "desc=" + desc + ", " + "state=" + state + ", " + "time=" + time + ", " + "estimateTime=" + estimateTime + ", " + "estimateDesc=" + estimateDesc + ", " + "subItems=" + Arrays.toString(subItems) + "]";
+        return "WithdrawalProgressStep [" + "node=" + node + ", " + "phase=" + phase + ", " + "title=" + title + ", " + "desc=" + desc + ", " + "state=" + state + ", " + "time=" + time + ", " + "estimateTime=" + estimateTime + ", " + "estimateDesc=" + estimateDesc + ", " + "subSteps=" + Arrays.toString(subSteps) + "]";
     }
 }

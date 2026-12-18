@@ -23,6 +23,11 @@ struct ObjectField {
     sub_types: bool,
     #[darling(default)]
     derivative_types: bool,
+    /// A function computing the field from a reference to the remote value
+    /// (`fn(&Remote) -> FieldType`), for a getter the remote type offers as a
+    /// method rather than a field
+    #[darling(default)]
+    computed: Option<syn::Path>,
 }
 
 #[derive(FromDeriveInput)]
@@ -53,6 +58,7 @@ pub(crate) fn generate(args: DeriveInput) -> GeneratorResult<TokenStream> {
     let mut getters = Vec::new();
     let mut from_fields = Vec::new();
     let mut json_fields = Vec::new();
+    let mut computed_fields = Vec::new();
     let non_exhaustive = if non_exhaustive {
         Some(quote! { , .. })
     } else {
@@ -64,7 +70,6 @@ pub(crate) fn generate(args: DeriveInput) -> GeneratorResult<TokenStream> {
         let field_type = &field.ty;
         let attrs = &field.attrs;
 
-        fields.push(field_ident);
         getters.push(quote! {
             #[napi(getter)]
             #[inline]
@@ -77,6 +82,18 @@ pub(crate) fn generate(args: DeriveInput) -> GeneratorResult<TokenStream> {
         json_fields.push(quote! {
             (#name.to_string(), <#field_type as crate::utils::ToJSON>::to_json(&self.#field_ident))
         });
+
+        if let Some(compute) = &field.computed {
+            computed_fields.push(quote! {
+                let #field_ident: #field_type = #compute(&remote);
+            });
+            from_fields.push(quote! {
+                #field_ident,
+            });
+            continue;
+        }
+
+        fields.push(field_ident);
 
         if field.sub_types {
             from_fields.push(quote! {
@@ -155,9 +172,12 @@ pub(crate) fn generate(args: DeriveInput) -> GeneratorResult<TokenStream> {
         impl ::std::convert::TryFrom<#remote> for #ident {
             type Error = ::napi::Error;
 
-            fn try_from(#remote { #(#fields),* #non_exhaustive }: #remote) -> ::std::result::Result<Self, Self::Error> {
+            fn try_from(remote: #remote) -> ::std::result::Result<Self, Self::Error> {
                 use ::std::convert::TryInto;
                 use ::std::iter::Iterator;
+
+                #(#computed_fields)*
+                let #remote { #(#fields),* #non_exhaustive } = remote;
 
                 Ok(Self {
                     #(#from_fields)*

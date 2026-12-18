@@ -1506,7 +1506,8 @@ pub(crate) struct WithdrawalsResponse {
 ///
 /// `remark` is the reviewer's note (for example why a deposit was rejected).
 /// The Longbridge app shows it to the customer only when
-/// `client_to_see_remark` is set.
+/// `client_to_see_remark` is set and the deposit was not credited;
+/// `customer_visible_remark` applies that rule.
 #[pyclass(skip_from_py_object)]
 #[derive(Debug, PyObject, Clone)]
 #[py(remote = "longbridge::asset::DepositDetail")]
@@ -1549,9 +1550,11 @@ pub(crate) struct DepositDetail {
     /// Sub-state code, as returned by the server
     sub_state_code: i32,
     /// Reviewer's note on the deposit (for example the reason it was
-    /// rejected); see `client_to_see_remark`
+    /// rejected), as returned by the server, whether or not the customer may
+    /// see it; see `customer_visible_remark`
     remark: String,
-    /// Whether `remark` may be shown to the customer
+    /// Whether `remark` may be shown to the customer (the app also hides it
+    /// once the deposit is credited; see `customer_visible_remark`)
     client_to_see_remark: bool,
     /// Deposit method ID
     bank_operation_type_id: String,
@@ -1603,27 +1606,16 @@ pub(crate) struct DepositDetail {
     need_modify_field_type: i32,
     /// Number of receipts uploaded with the deposit
     voucher_count: i64,
+    /// The reviewer's note as the Longbridge app shows it to the customer:
+    /// `remark`, trimmed, when `client_to_see_remark` is set, the deposit was
+    /// not credited and the note is not blank; none otherwise
+    #[py(computed = "customer_visible_remark")]
+    customer_visible_remark: Option<String>,
 }
 
-/// A structured postal address of a withdrawal's payee
-#[pyclass(skip_from_py_object)]
-#[derive(Debug, PyObject, Clone)]
-#[py(remote = "longbridge::asset::WithdrawalPayeeAddress")]
-pub(crate) struct WithdrawalPayeeAddress {
-    /// Full address
-    address: String,
-    /// Building
-    building: String,
-    /// Street
-    street: String,
-    /// City
-    city: String,
-    /// State or province
-    state: String,
-    /// Country
-    country: String,
-    /// Postcode
-    postcode: String,
+/// The SDK's `DepositDetail::customer_visible_remark`, as an owned string
+fn customer_visible_remark(detail: &longbridge::asset::DepositDetail) -> Option<String> {
+    detail.customer_visible_remark().map(ToString::to_string)
 }
 
 /// One sub-step of a withdrawal progress step
@@ -1663,15 +1655,18 @@ pub(crate) struct WithdrawalProgressStep {
     estimate_time: Option<PyOffsetDateTimeWrapper>,
     /// Description of the estimate
     estimate_desc: String,
-    /// Sub-steps
+    /// Sub-steps (the server's `sub_items`)
     #[py(array)]
-    sub_items: Vec<WithdrawalProgressSubStep>,
+    sub_steps: Vec<WithdrawalProgressSubStep>,
 }
 
 /// A withdrawal record's details
 ///
-/// Returned by `withdrawal_detail`. The history of payee-card changes (the
-/// server's `records` and `to_be_changed_card`) is not modelled.
+/// Returned by `withdrawal_detail`. The payee's name and postal address (the
+/// server's `name`, `bank_account_name` and `payee_address`) and the history
+/// of payee-card changes (`records`, `to_be_changed_card`) are not modelled:
+/// like the other account APIs, the SDK leaves out the holder's personal
+/// details.
 ///
 /// `admin_remark` and `statement_remark` are the notes the Longbridge app
 /// shows the customer on the withdrawal's detail page.
@@ -1734,15 +1729,8 @@ pub(crate) struct WithdrawalDetail {
     bank_en: String,
     /// Receiving bank account number, as returned by the server
     account: String,
-    /// Account holder name at the receiving bank
-    bank_account_name: String,
-    /// Payee name
-    name: String,
     /// SWIFT code of the receiving bank
     swift_code: String,
-    /// Structured address of the payee; none when the server returns none
-    #[py(opt)]
-    payee_address: Option<WithdrawalPayeeAddress>,
     /// Whether the payee address can still be edited
     can_edit_address: bool,
     /// Whether the receiving card can still be changed

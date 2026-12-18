@@ -15378,7 +15378,7 @@ class DepositDetail:
 
     Returned by ``deposit_detail``. Like ``Deposit``, the receipt images uploaded with the deposit are not modelled; only their number is (``voucher_count``).
 
-    ``remark`` is the reviewer's note (for example why a deposit was rejected). The Longbridge app shows it to the customer only when ``client_to_see_remark`` is set.
+    ``remark`` is the reviewer's note (for example why a deposit was rejected). The Longbridge app shows it to the customer only when ``client_to_see_remark`` is set and the deposit was not credited; ``customer_visible_remark`` applies that rule.
     """
 
     id: str
@@ -15453,12 +15453,12 @@ class DepositDetail:
 
     remark: str
     """
-    Reviewer's note on the deposit (for example the reason it was rejected); see ``client_to_see_remark``
+    Reviewer's note on the deposit (for example the reason it was rejected), as returned by the server, whether or not the customer may see it; see ``customer_visible_remark``
     """
 
     client_to_see_remark: bool
     """
-    Whether ``remark`` may be shown to the customer
+    Whether ``remark`` may be shown to the customer (the app also hides it once the deposit is credited; see ``customer_visible_remark``)
     """
 
     bank_operation_type_id: str
@@ -15586,44 +15586,9 @@ class DepositDetail:
     Number of receipts uploaded with the deposit
     """
 
-class WithdrawalPayeeAddress:
+    customer_visible_remark: Optional[str]
     """
-    A structured postal address of a withdrawal's payee
-    """
-
-    address: str
-    """
-    Full address
-    """
-
-    building: str
-    """
-    Building
-    """
-
-    street: str
-    """
-    Street
-    """
-
-    city: str
-    """
-    City
-    """
-
-    state: str
-    """
-    State or province
-    """
-
-    country: str
-    """
-    Country
-    """
-
-    postcode: str
-    """
-    Postcode
+    The reviewer's note as the Longbridge app shows it to the customer: ``remark``, trimmed, when ``client_to_see_remark`` is set, the deposit was not credited and the note is not blank; ``None`` otherwise
     """
 
 class WithdrawalProgressSubStep:
@@ -15691,16 +15656,16 @@ class WithdrawalProgressStep:
     Description of the estimate
     """
 
-    sub_items: List[WithdrawalProgressSubStep]
+    sub_steps: List[WithdrawalProgressSubStep]
     """
-    Sub-steps
+    Sub-steps (the server's ``sub_items``)
     """
 
 class WithdrawalDetail:
     """
     A withdrawal record's details
 
-    Returned by ``withdrawal_detail``. The history of payee-card changes (the server's ``records`` and ``to_be_changed_card``) is not modelled.
+    Returned by ``withdrawal_detail``. The payee's name and postal address (the server's ``name``, ``bank_account_name`` and ``payee_address``) and the history of payee-card changes (``records``, ``to_be_changed_card``) are not modelled: like the other account APIs, the SDK leaves out the holder's personal details.
 
     ``admin_remark`` and ``statement_remark`` are the notes the Longbridge app shows the customer on the withdrawal's detail page.
     """
@@ -15820,24 +15785,9 @@ class WithdrawalDetail:
     Receiving bank account number, as returned by the server
     """
 
-    bank_account_name: str
-    """
-    Account holder name at the receiving bank
-    """
-
-    name: str
-    """
-    Payee name
-    """
-
     swift_code: str
     """
     SWIFT code of the receiving bank
-    """
-
-    payee_address: Optional[WithdrawalPayeeAddress]
-    """
-    Structured address of the payee; ``None`` when the server returns none
     """
 
     can_edit_address: bool
@@ -16262,8 +16212,12 @@ class AssetContext:
         Get the details of one deposit record
 
         ``id`` is a deposit record's ``id`` (from ``deposits``). Unlike the list, the details carry the reviewer's note
-        (``DepositDetail.remark``), the receiving and paying banks and the
-        fee.
+        (``DepositDetail.customer_visible_remark`` applies the app's rule for
+        showing it), the receiving and paying banks and the fee.
+
+        An empty ``id`` raises ``OpenApiException`` with code ``-400001`` before
+        any request; an ``id`` the account has no record of raises
+        ``OpenApiException`` with code ``-404001``.
 
         AP accounts only: US data-center accounts get a region error.
 
@@ -16299,8 +16253,12 @@ class AssetContext:
 
         ``id`` is a withdrawal record's ``id`` (from ``withdrawals``). Unlike the list, the details carry the notes shown to the
         customer (``WithdrawalDetail.admin_remark``,
-        ``WithdrawalDetail.statement_remark``), the payee and the progress
-        steps.
+        ``WithdrawalDetail.statement_remark``), the receiving bank and the
+        progress steps.
+
+        An empty ``id`` raises ``OpenApiException`` with code ``-400001`` before
+        any request; an ``id`` the account has no record of raises
+        ``OpenApiException`` with code ``-404001``.
 
         AP accounts only: US data-center accounts get a region error.
 
@@ -16798,8 +16756,12 @@ class AsyncAssetContext:
         Get the details of one deposit record
 
         ``id`` is a deposit record's ``id`` (from ``deposits``). Unlike the list, the details carry the reviewer's note
-        (``DepositDetail.remark``), the receiving and paying banks and the
-        fee.
+        (``DepositDetail.customer_visible_remark`` applies the app's rule for
+        showing it), the receiving and paying banks and the fee.
+
+        An empty ``id`` raises ``OpenApiException`` with code ``-400001`` before
+        any request; an ``id`` the account has no record of raises
+        ``OpenApiException`` with code ``-404001``.
 
         AP accounts only: US data-center accounts get a region error. Returns an awaitable.
 
@@ -16838,8 +16800,12 @@ class AsyncAssetContext:
 
         ``id`` is a withdrawal record's ``id`` (from ``withdrawals``). Unlike the list, the details carry the notes shown to the
         customer (``WithdrawalDetail.admin_remark``,
-        ``WithdrawalDetail.statement_remark``), the payee and the progress
-        steps.
+        ``WithdrawalDetail.statement_remark``), the receiving bank and the
+        progress steps.
+
+        An empty ``id`` raises ``OpenApiException`` with code ``-400001`` before
+        any request; an ``id`` the account has no record of raises
+        ``OpenApiException`` with code ``-404001``.
 
         AP accounts only: US data-center accounts get a region error. Returns an awaitable.
 

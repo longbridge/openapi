@@ -1,6 +1,8 @@
 use std::sync::Arc;
 
-use longbridge_httpcli::{DcRegion, HttpClient, Json, Method, account::account_channel};
+use longbridge_httpcli::{
+    DcRegion, HttpClient, HttpClientError, Json, Method, account::account_channel,
+};
 use serde::{Serialize, de::DeserializeOwned};
 use tracing::{Subscriber, dispatcher, instrument::WithSubscriber};
 
@@ -34,6 +36,16 @@ impl Drop for InnerAssetContext {
 /// Asset context
 #[derive(Clone)]
 pub struct AssetContext(Arc<InnerAssetContext>);
+
+/// A record ID for a detail route, trimmed; an empty one is refused before
+/// any request.
+fn record_id(id: &str) -> Result<&str> {
+    let id = id.trim();
+    if id.is_empty() {
+        return Err(HttpClientError::empty_argument("id").into());
+    }
+    Ok(id)
+}
 
 /// The query of a route that takes no parameters of its own (only the
 /// `account_channel` that [`AssetContext::get_account`] adds).
@@ -392,15 +404,26 @@ impl AssetContext {
     ///
     /// `id` is a deposit record's [`Deposit::id`] (from
     /// [`Self::deposits`]). Unlike the list, the details carry the reviewer's
-    /// note ([`DepositDetail::remark`]), the receiving and paying banks and
-    /// the fee.
+    /// note ([`DepositDetail::customer_visible_remark`] applies the app's
+    /// rule for showing it), the receiving and paying banks and the fee.
+    ///
+    /// An empty `id` fails before any request with code
+    /// [`INVALID_ARGUMENT_CODE`](longbridge_httpcli::INVALID_ARGUMENT_CODE);
+    /// an `id` the account has no record of fails with
+    /// [`RECORD_NOT_FOUND_CODE`](longbridge_httpcli::RECORD_NOT_FOUND_CODE).
     ///
     /// AP accounts only: US data-center accounts get a region error.
     ///
     /// Path: `GET /v1/account/deposits/{id}`
     pub async fn deposit_detail(&self, id: impl AsRef<str>) -> Result<DepositDetail> {
-        self.get_account(&core::deposit_detail_path(id.as_ref()), NoQuery {})
-            .await
+        let id = record_id(id.as_ref())?;
+        let detail: DepositDetail = self
+            .get_account(&core::deposit_detail_path(id), NoQuery {})
+            .await?;
+        if detail.id.is_empty() {
+            return Err(HttpClientError::record_not_found("deposit", id).into());
+        }
+        Ok(detail)
     }
 
     /// Get the details of one withdrawal record
@@ -408,15 +431,26 @@ impl AssetContext {
     /// `id` is a withdrawal record's [`Withdrawal::id`] (from
     /// [`Self::withdrawals`]). Unlike the list, the details carry the notes
     /// shown to the customer ([`WithdrawalDetail::admin_remark`],
-    /// [`WithdrawalDetail::statement_remark`]), the payee and the progress
-    /// steps.
+    /// [`WithdrawalDetail::statement_remark`]), the receiving bank and the
+    /// progress steps.
+    ///
+    /// An empty `id` fails before any request with code
+    /// [`INVALID_ARGUMENT_CODE`](longbridge_httpcli::INVALID_ARGUMENT_CODE);
+    /// an `id` the account has no record of fails with
+    /// [`RECORD_NOT_FOUND_CODE`](longbridge_httpcli::RECORD_NOT_FOUND_CODE).
     ///
     /// AP accounts only: US data-center accounts get a region error.
     ///
     /// Path: `GET /v1/account/withdrawals/{id}`
     pub async fn withdrawal_detail(&self, id: impl AsRef<str>) -> Result<WithdrawalDetail> {
-        self.get_account(&core::withdrawal_detail_path(id.as_ref()), NoQuery {})
-            .await
+        let id = record_id(id.as_ref())?;
+        let detail: WithdrawalDetail = self
+            .get_account(&core::withdrawal_detail_path(id), NoQuery {})
+            .await?;
+        if detail.id.is_empty() {
+            return Err(HttpClientError::record_not_found("withdrawal", id).into());
+        }
+        Ok(detail)
     }
 }
 
@@ -830,9 +864,26 @@ mod tests {
             .await
             .expect("withdrawal detail");
         assert_eq!(withdrawal.admin_remark, "a", "admin remark");
-        ctx.deposit_detail("../withdrawals")
-            .await
-            .expect("odd id still one segment");
+        let empty = ctx.deposit_detail("../withdrawals").await;
+        assert!(
+            matches!(
+                empty,
+                Err(Error::HttpClient(HttpClientError::OpenApi { code, .. }))
+                    if code == longbridge_httpcli::RECORD_NOT_FOUND_CODE
+            ),
+            "an empty record is not found, not a blank detail: {empty:?}"
+        );
+        for blank in ["", "  "] {
+            let err = ctx.withdrawal_detail(blank).await;
+            assert!(
+                matches!(
+                    err,
+                    Err(Error::HttpClient(HttpClientError::OpenApi { code, .. }))
+                        if code == longbridge_httpcli::INVALID_ARGUMENT_CODE
+                ),
+                "a blank id is refused before any request: {err:?}"
+            );
+        }
         let lines = server.await.expect("server task");
         assert!(
             lines[0].starts_with("GET /v1/account/deposits/2275166"),

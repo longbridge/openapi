@@ -2028,7 +2028,8 @@ pub struct WithdrawalsResponse {
 ///
 /// [`Self::remark`] is the reviewer's note (for example why a deposit was
 /// rejected). The Longbridge app shows it to the customer only when
-/// [`Self::client_to_see_remark`] is set.
+/// [`Self::client_to_see_remark`] is set and the deposit was not credited;
+/// [`Self::customer_visible_remark`] applies that rule.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default, remote = "Self")]
 pub struct DepositDetail {
@@ -2075,10 +2076,13 @@ pub struct DepositDetail {
     #[serde(deserialize_with = "serde_utils::account_int32")]
     pub sub_state_code: i32,
     /// Reviewer's note on the deposit (for example the reason it was
-    /// rejected); see [`Self::client_to_see_remark`]
+    /// rejected), as returned by the server, whether or not the customer may
+    /// see it; see [`Self::customer_visible_remark`]
     #[serde(deserialize_with = "serde_utils::string_lenient")]
     pub remark: String,
-    /// Whether [`Self::remark`] may be shown to the customer
+    /// Whether [`Self::remark`] may be shown to the customer (the app also
+    /// hides it once the deposit is credited; see
+    /// [`Self::customer_visible_remark`])
     #[serde(deserialize_with = "serde_utils::bool_lenient")]
     pub client_to_see_remark: bool,
     /// Deposit method ID
@@ -2164,55 +2168,18 @@ pub struct DepositDetail {
     pub voucher_count: i64,
 }
 
-/// A structured postal address of a withdrawal's payee
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-#[serde(default)]
-pub struct WithdrawalPayeeAddress {
-    /// Full address
-    #[serde(deserialize_with = "serde_utils::string_lenient")]
-    pub address: String,
-    /// Building
-    #[serde(
-        rename(deserialize = "payee_building"),
-        alias = "building",
-        deserialize_with = "serde_utils::string_lenient"
-    )]
-    pub building: String,
-    /// Street
-    #[serde(
-        rename(deserialize = "payee_street"),
-        alias = "street",
-        deserialize_with = "serde_utils::string_lenient"
-    )]
-    pub street: String,
-    /// City
-    #[serde(
-        rename(deserialize = "payee_city"),
-        alias = "city",
-        deserialize_with = "serde_utils::string_lenient"
-    )]
-    pub city: String,
-    /// State or province
-    #[serde(
-        rename(deserialize = "payee_state"),
-        alias = "state",
-        deserialize_with = "serde_utils::string_lenient"
-    )]
-    pub state: String,
-    /// Country
-    #[serde(
-        rename(deserialize = "payee_country"),
-        alias = "country",
-        deserialize_with = "serde_utils::string_lenient"
-    )]
-    pub country: String,
-    /// Postcode
-    #[serde(
-        rename(deserialize = "payee_postcode"),
-        alias = "postcode",
-        deserialize_with = "serde_utils::string_lenient"
-    )]
-    pub postcode: String,
+impl DepositDetail {
+    /// The reviewer's note as the Longbridge app shows it to the customer:
+    /// [`Self::remark`], trimmed, when [`Self::client_to_see_remark`] is set,
+    /// the deposit was not credited and the note is not blank; `None`
+    /// otherwise.
+    pub fn customer_visible_remark(&self) -> Option<&str> {
+        let remark = self.remark.trim();
+        (self.client_to_see_remark
+            && self.state_code_raw != Some(i32::from(DepositState::Credited))
+            && !remark.is_empty())
+        .then_some(remark)
+    }
 }
 
 /// One sub-step of a withdrawal progress step
@@ -2258,17 +2225,23 @@ pub struct WithdrawalProgressStep {
     /// Description of the estimate
     #[serde(deserialize_with = "serde_utils::string_lenient")]
     pub estimate_desc: String,
-    /// Sub-steps
-    #[serde(deserialize_with = "serde_utils::null_as_default")]
-    pub sub_items: Vec<WithdrawalProgressSubStep>,
+    /// Sub-steps (the server's `sub_items`)
+    #[serde(
+        rename(deserialize = "sub_items"),
+        alias = "sub_steps",
+        deserialize_with = "serde_utils::null_as_default"
+    )]
+    pub sub_steps: Vec<WithdrawalProgressSubStep>,
 }
 
 /// A withdrawal record's details
 ///
 /// Returned by
 /// [`AssetContext::withdrawal_detail`](crate::asset::AssetContext::withdrawal_detail).
-/// The history of payee-card changes (the server's `records` and
-/// `to_be_changed_card`) is not modelled.
+/// The payee's name and postal address (the server's `name`,
+/// `bank_account_name` and `payee_address`) and the history of payee-card
+/// changes (`records`, `to_be_changed_card`) are not modelled: like the
+/// other account APIs, the SDK leaves out the holder's personal details.
 ///
 /// [`Self::admin_remark`] and [`Self::statement_remark`] are the notes the
 /// Longbridge app shows the customer on the withdrawal's detail page.
@@ -2346,18 +2319,9 @@ pub struct WithdrawalDetail {
     /// Receiving bank account number, as returned by the server
     #[serde(deserialize_with = "serde_utils::string_lenient")]
     pub account: String,
-    /// Account holder name at the receiving bank
-    #[serde(deserialize_with = "serde_utils::string_lenient")]
-    pub bank_account_name: String,
-    /// Payee name
-    #[serde(deserialize_with = "serde_utils::string_lenient")]
-    pub name: String,
     /// SWIFT code of the receiving bank
     #[serde(deserialize_with = "serde_utils::string_lenient")]
     pub swift_code: String,
-    /// Structured address of the payee; `None` when the server returns none
-    #[serde(deserialize_with = "serde_utils::null_as_default")]
-    pub payee_address: Option<WithdrawalPayeeAddress>,
     /// Whether the payee address can still be edited
     #[serde(deserialize_with = "serde_utils::bool_lenient")]
     pub can_edit_address: bool,
@@ -2997,29 +2961,57 @@ mod tests {
         .expect("withdrawal detail decode");
         assert_eq!(withdrawal.state_code, WithdrawalState::Remitted, "state 4");
         assert_eq!(withdrawal.admin_remark, "已汇出", "admin remark");
-        let address = withdrawal.payee_address.as_ref().expect("address");
-        assert_eq!(address.city, "Hong Kong", "payee_city");
-        assert_eq!(address.country, "HK", "payee_country");
         assert_eq!(withdrawal.progress.len(), 2, "progress from items");
         assert!(withdrawal.progress[0].time.is_some(), "step time");
-        assert_eq!(withdrawal.progress[0].sub_items.len(), 1, "sub-steps");
+        assert_eq!(withdrawal.progress[0].sub_steps.len(), 1, "sub-steps");
         assert!(withdrawal.progress[1].estimate_time.is_some(), "estimate");
         let json = serde_json::to_value(&withdrawal).expect("serialize");
         assert!(json.get("records").is_none(), "card changes not modelled");
+        for personal in ["name", "bank_account_name", "payee_address"] {
+            assert!(json.get(personal).is_none(), "{personal} not modelled");
+        }
         assert_eq!(json["state_code"], 4, "serialized as state_code");
         let back: WithdrawalDetail = serde_json::from_value(json).expect("round trip");
         assert_eq!(back.progress.len(), 2, "progress survives a round trip");
         assert_eq!(
-            back.payee_address.expect("address").city,
-            "Hong Kong",
-            "address survives a round trip"
+            back.progress[0].sub_steps.len(),
+            1,
+            "sub-steps survive a round trip"
         );
 
         let bare: WithdrawalDetail =
             serde_json::from_str(r#"{"id":"1","payee_address":null,"items":null}"#)
                 .expect("nulls decode");
-        assert!(bare.payee_address.is_none(), "null address");
         assert!(bare.progress.is_empty(), "null items");
+    }
+
+    /// `customer_visible_remark` follows the app: shown only when upstream
+    /// marks it customer-visible, the deposit was not credited and the note
+    /// is not blank.
+    #[test]
+    fn deposit_remark_follows_the_app() {
+        let detail = |json: &str| -> DepositDetail { serde_json::from_str(json).expect("decode") };
+        assert_eq!(
+            detail(
+                r#"{"id":"1","state_code":5,"remark":" 名字不符 ","client_to_see_remark":true}"#
+            )
+            .customer_visible_remark(),
+            Some("名字不符"),
+            "visible note on a rejected deposit, trimmed"
+        );
+        for hidden in [
+            r#"{"id":"1","state_code":5,"remark":"internal","client_to_see_remark":false}"#,
+            r#"{"id":"1","state_code":1,"remark":"old note","client_to_see_remark":true}"#,
+            r#"{"id":"1","state_code":5,"remark":"  ","client_to_see_remark":true}"#,
+        ] {
+            assert_eq!(detail(hidden).customer_visible_remark(), None, "{hidden}");
+        }
+        assert_eq!(
+            detail(r#"{"id":"1","state_code":42,"remark":"r","client_to_see_remark":true}"#)
+                .customer_visible_remark(),
+            Some("r"),
+            "an unknown state is not credited"
+        );
     }
 
     #[test]
