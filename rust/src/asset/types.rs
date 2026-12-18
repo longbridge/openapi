@@ -2072,7 +2072,9 @@ pub struct DepositDetail {
     pub state_code: DepositState,
     /// The server's numeric code of `state_code`, also when it is a code this
     /// SDK does not know (`state_code` is then `Unknown`); `None` when the
-    /// value is missing or is not a code
+    /// value is not a code. A missing or `null` `state_code` is protobuf's
+    /// zero value, `0` ([`DepositState::Processing`]), which the server may
+    /// leave out
     pub state_code_raw: Option<i32>,
     /// Sub-state code, as returned by the server
     #[serde(deserialize_with = "serde_utils::account_int32")]
@@ -2080,8 +2082,8 @@ pub struct DepositDetail {
     /// The reviewer's note on the deposit (for example the reason it was
     /// rejected), trimmed, as the Longbridge app shows it to the customer:
     /// present only when the server marks it customer-visible
-    /// ([`Self::client_to_see_remark`]), the deposit's state is known and is
-    /// not credited, and the note is not blank; `None` otherwise
+    /// ([`Self::client_to_see_remark`]), the deposit is not credited, and the
+    /// note is not blank; `None` otherwise
     #[serde(deserialize_with = "remark_opt")]
     pub remark: Option<String>,
     /// Whether the server marks the reviewer's note customer-visible (the app
@@ -2170,14 +2172,21 @@ pub struct DepositDetail {
 }
 
 impl DepositDetail {
-    /// Drops [`Self::remark`] unless the app would show it to the customer:
-    /// marked customer-visible, and the state is known and is not credited (a
-    /// missing state could be a credited one, so it hides the note too).
-    fn keep_visible_remark(&mut self) {
+    /// Finishes decoding: a missing or `null` `state_code` is protobuf's zero
+    /// value, [`DepositState::Processing`] (the server may leave zero values
+    /// out), and [`Self::remark`] is dropped unless the app would show it to
+    /// the customer: marked customer-visible and the deposit not credited.
+    fn finish_decode(&mut self, wire: &serde_json::Value) {
+        if wire
+            .get("state_code")
+            .is_none_or(serde_json::Value::is_null)
+            && wire.get("state_code_raw").is_none()
+        {
+            self.state_code = DepositState::Processing;
+            self.state_code_raw = Some(i32::from(DepositState::Processing));
+        }
         let visible = self.client_to_see_remark
-            && self
-                .state_code_raw
-                .is_some_and(|code| code != i32::from(DepositState::Credited));
+            && self.state_code_raw != Some(i32::from(DepositState::Credited));
         if !visible {
             self.remark = None;
         }
@@ -2382,8 +2391,8 @@ where
 /// server's numeric code read from the record's own keys (the first key
 /// present wins). A record that already carries the `*_raw` key (one this SDK
 /// serialized) keeps that value, so a round trip loses nothing. A type
-/// followed by `=> method` has that `&mut self` method run on the decoded
-/// record last.
+/// followed by `=> method` has that method run last, with the decoded record
+/// (`&mut self`) and the wire value it was decoded from.
 macro_rules! impl_raw_codes {
     (@one $out:ident $value:ident $field:ident $raw:ident [$($key:literal),+] scalar) => {
         if $value.get(stringify!($raw)).is_none() {
@@ -2415,7 +2424,7 @@ macro_rules! impl_raw_codes {
                     #[allow(unused_mut)]
                     let mut out = $ty::deserialize(&value).map_err(D::Error::custom)?;
                     impl_raw_codes!(@fields out value $($spec)*);
-                    $(out.$post();)?
+                    $(out.$post(&value);)?
                     Ok(out)
                 }
             }
@@ -2480,7 +2489,7 @@ impl_raw_codes!(
     }
     DepositDetail {
         state_code => state_code_raw ["state_code"],
-    } => keep_visible_remark
+    } => finish_decode
     WithdrawalDetail {
         state_code => state_code_raw ["state", "state_code"],
     }
@@ -3023,7 +3032,7 @@ mod tests {
     }
 
     /// `remark` follows the app: kept only when upstream marks it
-    /// customer-visible, the state is known and is not credited, and the note
+    /// customer-visible and the deposit is not credited, and the note
     /// is not blank. A dropped note is gone from the record, so serializing it
     /// cannot leak it either.
     #[test]
@@ -3042,12 +3051,11 @@ mod tests {
             r#"{"id":"1","state_code":5,"remark":"internal","client_to_see_remark":false}"#,
             r#"{"id":"1","state_code":1,"remark":"old note","client_to_see_remark":true}"#,
             r#"{"id":"1","state_code":5,"remark":"  ","client_to_see_remark":true}"#,
-            r#"{"id":"1","remark":"no state","client_to_see_remark":true}"#,
         ] {
             let decoded = detail(hidden);
             assert_eq!(decoded.remark, None, "{hidden}");
             let json = serde_json::to_string(&decoded).expect("serialize");
-            for note in ["internal", "old note", "no state"] {
+            for note in ["internal", "old note"] {
                 assert!(
                     !json.contains(note),
                     "{note} leaked by serializing {hidden}"
@@ -3061,6 +3069,23 @@ mod tests {
             Some("r"),
             "an unknown state is not credited"
         );
+        for missing in [
+            r#"{"id":"1","remark":"补充资料","client_to_see_remark":true}"#,
+            r#"{"id":"1","state_code":null,"remark":"补充资料","client_to_see_remark":true}"#,
+        ] {
+            let decoded = detail(missing);
+            assert_eq!(
+                decoded.state_code,
+                DepositState::Processing,
+                "protobuf zero value: {missing}"
+            );
+            assert_eq!(decoded.state_code_raw, Some(0), "{missing}");
+            assert_eq!(
+                decoded.remark.as_deref(),
+                Some("补充资料"),
+                "a processing deposit shows its note: {missing}"
+            );
+        }
         let shown = detail(r#"{"id":"1","state_code":5,"remark":"r","client_to_see_remark":true}"#);
         let again: DepositDetail =
             serde_json::from_str(&serde_json::to_string(&shown).expect("serialize"))

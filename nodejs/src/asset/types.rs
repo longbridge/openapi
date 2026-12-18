@@ -1560,8 +1560,8 @@ pub struct DepositDetail {
     sub_state_code: i32,
     /// The reviewer's note on the deposit (e.g. why it was rejected),
     /// trimmed, as the Longbridge app shows it to the customer: present only
-    /// when the server marks it customer-visible, the deposit's state is
-    /// known and is not credited, and the note is not blank; null otherwise
+    /// when the server marks it customer-visible, the deposit is
+    /// not credited, and the note is not blank; null otherwise
     #[js(opt)]
     remark: Option<String>,
     /// Whether the server marks the reviewer's note customer-visible (the app

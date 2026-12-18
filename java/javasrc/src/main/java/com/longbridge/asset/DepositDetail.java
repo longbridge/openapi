@@ -189,8 +189,7 @@ public class DepositDetail {
     /**
      * Returns the reviewer's note on the deposit (e.g. why it was rejected),
      * trimmed, as the Longbridge app shows it to the customer: present only
-     * when the server marks it customer-visible, the deposit's state is known
-     * and is not credited, and the note is not blank; {@code null} otherwise.
+     * when the server marks it customer-visible, the deposit is not credited, and the note is not blank; {@code null} otherwise.
      *
      * @return the customer-visible note, or {@code null} when the app shows
      *         none
