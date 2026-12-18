@@ -2149,7 +2149,8 @@ pub struct DepositDetail {
     #[serde(deserialize_with = "serde_utils::string_lenient")]
     pub ant_user_bank_name: String,
     /// Fields the customer is asked to correct, as returned by the server
-    #[serde(deserialize_with = "serde_utils::null_as_default")]
+    /// (numbers are read as their text; null or a non-list is empty)
+    #[serde(deserialize_with = "serde_utils::string_vec_lenient")]
     pub modify_fields: Vec<String>,
     /// Message template for the correction request
     #[serde(deserialize_with = "serde_utils::string_lenient")]
@@ -2983,6 +2984,28 @@ mod tests {
             serde_json::from_str(r#"{"id":"1","payee_address":null,"items":null}"#)
                 .expect("nulls decode");
         assert!(bare.progress.is_empty(), "null items");
+    }
+
+    /// `modify_fields` is read leniently: a list of numbers does not fail
+    /// the whole detail.
+    #[test]
+    fn deposit_modify_fields_are_lenient() {
+        let detail: DepositDetail =
+            serde_json::from_str(r#"{"id":"1","modify_fields":[1,"name",null]}"#)
+                .expect("numbers in modify_fields decode");
+        assert!(
+            detail.modify_fields.contains(&"1".to_string()),
+            "{:?}",
+            detail.modify_fields
+        );
+        assert!(
+            detail.modify_fields.contains(&"name".to_string()),
+            "{:?}",
+            detail.modify_fields
+        );
+        let detail: DepositDetail =
+            serde_json::from_str(r#"{"id":"1","modify_fields":null}"#).expect("null decodes");
+        assert!(detail.modify_fields.is_empty(), "null is empty");
     }
 
     /// `customer_visible_remark` follows the app: shown only when upstream
