@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **Node.js:** Fix TLS connections failing before the ClientHello on Linux ARM64 when the prebuilt GNU binding uses P-384 key exchange.
+
 ## [5.7.0] - 2026-12-04
 
 ### Added
