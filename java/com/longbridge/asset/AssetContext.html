@@ -27,7 +27,7 @@
     catch(err) {
     }
 //-->
-var data = {"i0":10,"i1":9,"i2":10,"i3":10,"i4":10,"i5":10,"i6":10,"i7":10,"i8":10,"i9":10,"i10":10,"i11":10,"i12":10};
+var data = {"i0":10,"i1":9,"i2":10,"i3":10,"i4":10,"i5":10,"i6":10,"i7":10,"i8":10,"i9":10,"i10":10,"i11":10,"i12":10,"i13":10,"i14":10};
 var tabs = {65535:["t0","All Methods"],1:["t1","Static Methods"],2:["t2","Instance Methods"],8:["t4","Concrete Methods"]};
 var altColor = "altColor";
 var rowColor = "rowColor";
@@ -217,13 +217,20 @@ implements <a href="https://docs.oracle.com/javase/9/docs/api/java/lang/AutoClos
 </td>
 </tr>
 <tr id="i5" class="rowColor">
+<td class="colFirst"><code><a href="https://docs.oracle.com/javase/9/docs/api/java/util/concurrent/CompletableFuture.html?is-external=true" title="class or interface in java.util.concurrent" class="externalLink">CompletableFuture</a>&lt;<a href="DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a>&gt;</code></td>
+<th class="colSecond" scope="row"><code><span class="memberNameLink"><a href="#getDepositDetail(java.lang.String)">getDepositDetail</a></span>&#8203;(<a href="https://docs.oracle.com/javase/9/docs/api/java/lang/String.html?is-external=true" title="class or interface in java.lang" class="externalLink">String</a>&nbsp;id)</code></th>
+<td class="colLast">
+<div class="block">Get the details of one deposit record.</div>
+</td>
+</tr>
+<tr id="i6" class="altColor">
 <td class="colFirst"><code><a href="https://docs.oracle.com/javase/9/docs/api/java/util/concurrent/CompletableFuture.html?is-external=true" title="class or interface in java.util.concurrent" class="externalLink">CompletableFuture</a>&lt;<a href="DepositsResponse.html" title="class in com.longbridge.asset">DepositsResponse</a>&gt;</code></td>
 <th class="colSecond" scope="row"><code><span class="memberNameLink"><a href="#getDeposits(com.longbridge.asset.GetDepositsOptions)">getDeposits</a></span>&#8203;(<a href="GetDepositsOptions.html" title="class in com.longbridge.asset">GetDepositsOptions</a>&nbsp;opts)</code></th>
 <td class="colLast">
 <div class="block">Get one page of deposit records.</div>
 </td>
 </tr>
-<tr id="i6" class="altColor">
+<tr id="i7" class="rowColor">
 <td class="colFirst"><code><a href="https://docs.oracle.com/javase/9/docs/api/java/util/concurrent/CompletableFuture.html?is-external=true" title="class or interface in java.util.concurrent" class="externalLink">CompletableFuture</a>&lt;<a href="EddaApplication.html" title="class in com.longbridge.asset">EddaApplication</a>[]&gt;</code></td>
 <th class="colSecond" scope="row"><code><span class="memberNameLink"><a href="#getEddaApplications(java.lang.String,java.lang.String)">getEddaApplications</a></span>&#8203;(<a href="https://docs.oracle.com/javase/9/docs/api/java/lang/String.html?is-external=true" title="class or interface in java.lang" class="externalLink">String</a>&nbsp;cardId,
                    <a href="https://docs.oracle.com/javase/9/docs/api/java/lang/String.html?is-external=true" title="class or interface in java.lang" class="externalLink">String</a>&nbsp;currency)</code></th>
@@ -231,7 +238,7 @@ implements <a href="https://docs.oracle.com/javase/9/docs/api/java/lang/AutoClos
 <div class="block">Get the eDDA authorization applications of a bank card in one currency.</div>
 </td>
 </tr>
-<tr id="i7" class="rowColor">
+<tr id="i8" class="altColor">
 <td class="colFirst"><code><a href="https://docs.oracle.com/javase/9/docs/api/java/util/concurrent/CompletableFuture.html?is-external=true" title="class or interface in java.util.concurrent" class="externalLink">CompletableFuture</a>&lt;<a href="RewardRecordsResponse.html" title="class in com.longbridge.asset">RewardRecordsResponse</a>&gt;</code></td>
 <th class="colSecond" scope="row"><code><span class="memberNameLink"><a href="#getRewardRecords(com.longbridge.asset.GetRewardRecordsOptions)">getRewardRecords</a></span>&#8203;(<a href="GetRewardRecordsOptions.html" title="class in com.longbridge.asset">GetRewardRecordsOptions</a>&nbsp;opts)</code></th>
 <td class="colLast">
@@ -239,35 +246,42 @@ implements <a href="https://docs.oracle.com/javase/9/docs/api/java/lang/AutoClos
  rewards).</div>
 </td>
 </tr>
-<tr id="i8" class="altColor">
+<tr id="i9" class="rowColor">
 <td class="colFirst"><code><a href="https://docs.oracle.com/javase/9/docs/api/java/util/concurrent/CompletableFuture.html?is-external=true" title="class or interface in java.util.concurrent" class="externalLink">CompletableFuture</a>&lt;<a href="https://docs.oracle.com/javase/9/docs/api/java/lang/Object.html?is-external=true" title="class or interface in java.lang" class="externalLink">Object</a>&gt;</code></td>
 <th class="colSecond" scope="row"><code><span class="memberNameLink"><a href="#getStatementDownloadUrl(java.lang.String)">getStatementDownloadUrl</a></span>&#8203;(<a href="https://docs.oracle.com/javase/9/docs/api/java/lang/String.html?is-external=true" title="class or interface in java.lang" class="externalLink">String</a>&nbsp;fileKey)</code></th>
 <td class="colLast">
 <div class="block">Get statement data download URL</div>
 </td>
 </tr>
-<tr id="i9" class="rowColor">
+<tr id="i10" class="altColor">
 <td class="colFirst"><code><a href="https://docs.oracle.com/javase/9/docs/api/java/util/concurrent/CompletableFuture.html?is-external=true" title="class or interface in java.util.concurrent" class="externalLink">CompletableFuture</a>&lt;<a href="https://docs.oracle.com/javase/9/docs/api/java/lang/Object.html?is-external=true" title="class or interface in java.lang" class="externalLink">Object</a>&gt;</code></td>
 <th class="colSecond" scope="row"><code><span class="memberNameLink"><a href="#getStatements(com.longbridge.asset.GetStatementListOptions)">getStatements</a></span>&#8203;(<a href="GetStatementListOptions.html" title="class in com.longbridge.asset">GetStatementListOptions</a>&nbsp;opts)</code></th>
 <td class="colLast">
 <div class="block">Get statement data list</div>
 </td>
 </tr>
-<tr id="i10" class="altColor">
+<tr id="i11" class="rowColor">
 <td class="colFirst"><code><a href="https://docs.oracle.com/javase/9/docs/api/java/util/concurrent/CompletableFuture.html?is-external=true" title="class or interface in java.util.concurrent" class="externalLink">CompletableFuture</a>&lt;<a href="StockTransferInResponse.html" title="class in com.longbridge.asset">StockTransferInResponse</a>&gt;</code></td>
 <th class="colSecond" scope="row"><code><span class="memberNameLink"><a href="#getStockTransfersIn(com.longbridge.asset.GetStockTransfersInOptions)">getStockTransfersIn</a></span>&#8203;(<a href="GetStockTransfersInOptions.html" title="class in com.longbridge.asset">GetStockTransfersInOptions</a>&nbsp;opts)</code></th>
 <td class="colLast">
 <div class="block">Get stock transfer-in applications (another broker to this account).</div>
 </td>
 </tr>
-<tr id="i11" class="rowColor">
+<tr id="i12" class="altColor">
 <td class="colFirst"><code><a href="https://docs.oracle.com/javase/9/docs/api/java/util/concurrent/CompletableFuture.html?is-external=true" title="class or interface in java.util.concurrent" class="externalLink">CompletableFuture</a>&lt;<a href="StockTransferOut.html" title="class in com.longbridge.asset">StockTransferOut</a>[]&gt;</code></td>
 <th class="colSecond" scope="row"><code><span class="memberNameLink"><a href="#getStockTransfersOut(com.longbridge.asset.GetStockTransfersOutOptions)">getStockTransfersOut</a></span>&#8203;(<a href="GetStockTransfersOutOptions.html" title="class in com.longbridge.asset">GetStockTransfersOutOptions</a>&nbsp;opts)</code></th>
 <td class="colLast">
 <div class="block">Get stock transfer-out applications (this account to another broker).</div>
 </td>
 </tr>
-<tr id="i12" class="altColor">
+<tr id="i13" class="rowColor">
+<td class="colFirst"><code><a href="https://docs.oracle.com/javase/9/docs/api/java/util/concurrent/CompletableFuture.html?is-external=true" title="class or interface in java.util.concurrent" class="externalLink">CompletableFuture</a>&lt;<a href="WithdrawalDetail.html" title="class in com.longbridge.asset">WithdrawalDetail</a>&gt;</code></td>
+<th class="colSecond" scope="row"><code><span class="memberNameLink"><a href="#getWithdrawalDetail(java.lang.String)">getWithdrawalDetail</a></span>&#8203;(<a href="https://docs.oracle.com/javase/9/docs/api/java/lang/String.html?is-external=true" title="class or interface in java.lang" class="externalLink">String</a>&nbsp;id)</code></th>
+<td class="colLast">
+<div class="block">Get the details of one withdrawal record.</div>
+</td>
+</tr>
+<tr id="i14" class="altColor">
 <td class="colFirst"><code><a href="https://docs.oracle.com/javase/9/docs/api/java/util/concurrent/CompletableFuture.html?is-external=true" title="class or interface in java.util.concurrent" class="externalLink">CompletableFuture</a>&lt;<a href="WithdrawalsResponse.html" title="class in com.longbridge.asset">WithdrawalsResponse</a>&gt;</code></td>
 <th class="colSecond" scope="row"><code><span class="memberNameLink"><a href="#getWithdrawals(com.longbridge.asset.GetWithdrawalsOptions)">getWithdrawals</a></span>&#8203;(<a href="GetWithdrawalsOptions.html" title="class in com.longbridge.asset">GetWithdrawalsOptions</a>&nbsp;opts)</code></th>
 <td class="colLast">
@@ -575,7 +589,7 @@ implements <a href="https://docs.oracle.com/javase/9/docs/api/java/lang/AutoClos
 <a id="getWithdrawals(com.longbridge.asset.GetWithdrawalsOptions)">
 <!--   -->
 </a>
-<ul class="blockListLast">
+<ul class="blockList">
 <li class="blockList">
 <h4>getWithdrawals</h4>
 <pre class="methodSignature">public&nbsp;<a href="https://docs.oracle.com/javase/9/docs/api/java/util/concurrent/CompletableFuture.html?is-external=true" title="class or interface in java.util.concurrent" class="externalLink">CompletableFuture</a>&lt;<a href="WithdrawalsResponse.html" title="class in com.longbridge.asset">WithdrawalsResponse</a>&gt;&nbsp;getWithdrawals&#8203;(<a href="GetWithdrawalsOptions.html" title="class in com.longbridge.asset">GetWithdrawalsOptions</a>&nbsp;opts)
@@ -587,6 +601,75 @@ implements <a href="https://docs.oracle.com/javase/9/docs/api/java/lang/AutoClos
 <dl>
 <dt><span class="paramLabel">Parameters:</span></dt>
 <dd><code>opts</code> - Query options; may be null</dd>
+<dt><span class="returnLabel">Returns:</span></dt>
+<dd>A Future representing the result of the operation</dd>
+<dt><span class="throwsLabel">Throws:</span></dt>
+<dd><code><a href="../OpenApiException.html" title="class in com.longbridge">OpenApiException</a></code> - If an error occurs</dd>
+</dl>
+</li>
+</ul>
+<a id="getDepositDetail(java.lang.String)">
+<!--   -->
+</a>
+<ul class="blockList">
+<li class="blockList">
+<h4>getDepositDetail</h4>
+<pre class="methodSignature">public&nbsp;<a href="https://docs.oracle.com/javase/9/docs/api/java/util/concurrent/CompletableFuture.html?is-external=true" title="class or interface in java.util.concurrent" class="externalLink">CompletableFuture</a>&lt;<a href="DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a>&gt;&nbsp;getDepositDetail&#8203;(<a href="https://docs.oracle.com/javase/9/docs/api/java/lang/String.html?is-external=true" title="class or interface in java.lang" class="externalLink">String</a>&nbsp;id)
+                                                  throws <a href="../OpenApiException.html" title="class in com.longbridge">OpenApiException</a></pre>
+<div class="block">Get the details of one deposit record. Unlike the list, the details
+ carry the reviewer's note as the app shows it to the customer
+ (<a href="DepositDetail.html#getRemark()"><code>DepositDetail.getRemark()</code></a>; notes meant for staff are dropped),
+ the receiving and paying banks and the fee.
+ <p>
+ An empty <code>id</code> fails before any request: the future completes
+ exceptionally with an <a href="../OpenApiException.html" title="class in com.longbridge"><code>OpenApiException</code></a> whose
+ <a href="../OpenApiException.html#getCode()"><code>OpenApiException.getCode()</code></a> is <code>-400001</code>. An <code>id</code> the
+ account has no record of usually fails with the server's own code
+ <code>203501</code> (whose message reads like a server error), which a real
+ server error can also return, so it is not proof that the record does
+ not exist; an empty record from the server fails with code
+ <code>-404001</code>.
+ <p>
+ AP accounts only: US data-center accounts get a region error.</div>
+<dl>
+<dt><span class="paramLabel">Parameters:</span></dt>
+<dd><code>id</code> - Deposit record ID (<a href="Deposit.html#getId()"><code>Deposit.getId()</code></a>, from
+           <a href="#getDeposits(com.longbridge.asset.GetDepositsOptions)"><code>getDeposits(GetDepositsOptions)</code></a>)</dd>
+<dt><span class="returnLabel">Returns:</span></dt>
+<dd>A Future representing the result of the operation</dd>
+<dt><span class="throwsLabel">Throws:</span></dt>
+<dd><code><a href="../OpenApiException.html" title="class in com.longbridge">OpenApiException</a></code> - If an error occurs</dd>
+</dl>
+</li>
+</ul>
+<a id="getWithdrawalDetail(java.lang.String)">
+<!--   -->
+</a>
+<ul class="blockListLast">
+<li class="blockList">
+<h4>getWithdrawalDetail</h4>
+<pre class="methodSignature">public&nbsp;<a href="https://docs.oracle.com/javase/9/docs/api/java/util/concurrent/CompletableFuture.html?is-external=true" title="class or interface in java.util.concurrent" class="externalLink">CompletableFuture</a>&lt;<a href="WithdrawalDetail.html" title="class in com.longbridge.asset">WithdrawalDetail</a>&gt;&nbsp;getWithdrawalDetail&#8203;(<a href="https://docs.oracle.com/javase/9/docs/api/java/lang/String.html?is-external=true" title="class or interface in java.lang" class="externalLink">String</a>&nbsp;id)
+                                                        throws <a href="../OpenApiException.html" title="class in com.longbridge">OpenApiException</a></pre>
+<div class="block">Get the details of one withdrawal record. Unlike the list, the details
+ carry the notes shown to the customer
+ (<a href="WithdrawalDetail.html#getAdminRemark()"><code>WithdrawalDetail.getAdminRemark()</code></a>,
+ <a href="WithdrawalDetail.html#getStatementRemark()"><code>WithdrawalDetail.getStatementRemark()</code></a>), the receiving bank and
+ the progress steps.
+ <p>
+ An empty <code>id</code> fails before any request: the future completes
+ exceptionally with an <a href="../OpenApiException.html" title="class in com.longbridge"><code>OpenApiException</code></a> whose
+ <a href="../OpenApiException.html#getCode()"><code>OpenApiException.getCode()</code></a> is <code>-400001</code>. An <code>id</code> the
+ account has no record of usually fails with the server's own code
+ <code>2031000</code> (whose message reads "system busy"), which a real server
+ error can also return, so it is not proof that the record does not
+ exist; an empty record from the server fails with code
+ <code>-404001</code>.
+ <p>
+ AP accounts only: US data-center accounts get a region error.</div>
+<dl>
+<dt><span class="paramLabel">Parameters:</span></dt>
+<dd><code>id</code> - Withdrawal record ID (<a href="Withdrawal.html#getId()"><code>Withdrawal.getId()</code></a>, from
+           <a href="#getWithdrawals(com.longbridge.asset.GetWithdrawalsOptions)"><code>getWithdrawals(GetWithdrawalsOptions)</code></a>)</dd>
 <dt><span class="returnLabel">Returns:</span></dt>
 <dd>A Future representing the result of the operation</dd>
 <dt><span class="throwsLabel">Throws:</span></dt>

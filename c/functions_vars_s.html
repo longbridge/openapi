@@ -107,6 +107,9 @@ $(function() {
 , <a class="el" href="structlb__update__watchlist__group__t.html#a74e20cdf773252572e43206029a4f8c0">lb_update_watchlist_group_t</a>
 , <a class="el" href="structlb__watchlist__group__t.html#ab94f412308bd5360252f24ba4f2539a4">lb_watchlist_group_t</a>
 </li>
+<li>securities_account
+: <a class="el" href="structlb__withdrawal__detail__t.html#a4999d88108fdd0c9fc03031632fcce44">lb_withdrawal_detail_t</a>
+</li>
 <li>security_code
 : <a class="el" href="structlb__profit__analysis__item__t.html#a47b7f1f6691bde4b96731211ca3061fe">lb_profit_analysis_item_t</a>
 </li>
@@ -135,6 +138,9 @@ $(function() {
 </li>
 <li>settled_store_id
 : <a class="el" href="structlb__coupon__coffee__t.html#a45d0b517f5618591206125223da77e74">lb_coupon_coffee_t</a>
+</li>
+<li>settlement
+: <a class="el" href="structlb__withdrawal__detail__t.html#a9cbd278ddb39defb96b2b4f4cc8f365e">lb_withdrawal_detail_t</a>
 </li>
 <li>settlement_amount
 : <a class="el" href="structlb__withdrawal__t.html#ab0728d9a78866861ee3c2116f02163d4">lb_withdrawal_t</a>
@@ -323,6 +329,7 @@ $(function() {
 <li>state
 : <a class="el" href="structlb__alert__item__t.html#ab5fe2dbb2588d17c4b77b6aad59cde03">lb_alert_item_t</a>
 , <a class="el" href="structlb__coupon__order__t.html#a2417314f8d1d56a2761bc79c2f89e571">lb_coupon_order_t</a>
+, <a class="el" href="structlb__deposit__detail__t.html#a2417314f8d1d56a2761bc79c2f89e571">lb_deposit_detail_t</a>
 , <a class="el" href="structlb__deposit__t.html#a2417314f8d1d56a2761bc79c2f89e571">lb_deposit_t</a>
 , <a class="el" href="structlb__fund__order__info__t.html#a2417314f8d1d56a2761bc79c2f89e571">lb_fund_order_info_t</a>
 , <a class="el" href="structlb__fund__order__t.html#a2417314f8d1d56a2761bc79c2f89e571">lb_fund_order_t</a>
@@ -330,19 +337,24 @@ $(function() {
 , <a class="el" href="structlb__get__stock__transfers__out__options__t.html#a4684a6a9fff6fd795e2ba93e6953fc2f">lb_get_stock_transfers_out_options_t</a>
 , <a class="el" href="structlb__stock__transfer__in__t.html#a2417314f8d1d56a2761bc79c2f89e571">lb_stock_transfer_in_t</a>
 , <a class="el" href="structlb__stock__transfer__out__t.html#a2417314f8d1d56a2761bc79c2f89e571">lb_stock_transfer_out_t</a>
+, <a class="el" href="structlb__withdrawal__progress__step__t.html#af8ec6e123570f44094bcf2cb02b478f4">lb_withdrawal_progress_step_t</a>
 </li>
 <li>state_code
-: <a class="el" href="structlb__deposit__t.html#aac808871e015fae09ad8c905325a92c1">lb_deposit_t</a>
+: <a class="el" href="structlb__deposit__detail__t.html#aac808871e015fae09ad8c905325a92c1">lb_deposit_detail_t</a>
+, <a class="el" href="structlb__deposit__t.html#aac808871e015fae09ad8c905325a92c1">lb_deposit_t</a>
 , <a class="el" href="structlb__stock__transfer__in__t.html#ac77ec934646bb0a5194985f635c23929">lb_stock_transfer_in_t</a>
 , <a class="el" href="structlb__stock__transfer__out__t.html#ac94a1bbf1a7babae2c0707d5f63cd945">lb_stock_transfer_out_t</a>
 , <a class="el" href="structlb__transfer__stock__t.html#a65123436d70c31bd549e93c6a34f4f2b">lb_transfer_stock_t</a>
+, <a class="el" href="structlb__withdrawal__detail__t.html#a7be7e8bec520cb2b3585c4aa5712585e">lb_withdrawal_detail_t</a>
 , <a class="el" href="structlb__withdrawal__t.html#a7be7e8bec520cb2b3585c4aa5712585e">lb_withdrawal_t</a>
 </li>
 <li>state_code_raw
-: <a class="el" href="structlb__deposit__t.html#aa11300912452930974c3a509582447c3">lb_deposit_t</a>
+: <a class="el" href="structlb__deposit__detail__t.html#aa11300912452930974c3a509582447c3">lb_deposit_detail_t</a>
+, <a class="el" href="structlb__deposit__t.html#aa11300912452930974c3a509582447c3">lb_deposit_t</a>
 , <a class="el" href="structlb__stock__transfer__in__t.html#aa11300912452930974c3a509582447c3">lb_stock_transfer_in_t</a>
 , <a class="el" href="structlb__stock__transfer__out__t.html#aa11300912452930974c3a509582447c3">lb_stock_transfer_out_t</a>
 , <a class="el" href="structlb__transfer__stock__t.html#aa11300912452930974c3a509582447c3">lb_transfer_stock_t</a>
+, <a class="el" href="structlb__withdrawal__detail__t.html#aa11300912452930974c3a509582447c3">lb_withdrawal_detail_t</a>
 , <a class="el" href="structlb__withdrawal__t.html#aa11300912452930974c3a509582447c3">lb_withdrawal_t</a>
 </li>
 <li>state_desc
@@ -350,10 +362,14 @@ $(function() {
 , <a class="el" href="structlb__fund__order__t.html#ae25618078c9df97119244d387a27339e">lb_fund_order_t</a>
 </li>
 <li>state_description
-: <a class="el" href="structlb__withdrawal__t.html#a23f024cb2c3226755b58d527325de637">lb_withdrawal_t</a>
+: <a class="el" href="structlb__withdrawal__detail__t.html#a23f024cb2c3226755b58d527325de637">lb_withdrawal_detail_t</a>
+, <a class="el" href="structlb__withdrawal__t.html#a23f024cb2c3226755b58d527325de637">lb_withdrawal_t</a>
 </li>
 <li>state_val
 : <a class="el" href="structlb__coupon__order__t.html#aca41d17755a796caf6cb6e4e2825b05a">lb_coupon_order_t</a>
+</li>
+<li>statement_remark
+: <a class="el" href="structlb__withdrawal__detail__t.html#aad50a994eec0edc1cbc5140bacd71f52">lb_withdrawal_detail_t</a>
 </li>
 <li>states
 : <a class="el" href="structlb__get__deposits__options__t.html#a48e6576dab6761045e0f9924052e888a">lb_get_deposits_options_t</a>
@@ -515,10 +531,14 @@ $(function() {
 , <a class="el" href="structlb__rating__sub__indicator__group__t.html#ada0ef4c16d90dcd5f39c68de04f042e5">lb_rating_sub_indicator_group_t</a>
 </li>
 <li>sub_state_code
-: <a class="el" href="structlb__deposit__t.html#a455d593c0e45053c132ff2e2242c6a98">lb_deposit_t</a>
+: <a class="el" href="structlb__deposit__detail__t.html#a455d593c0e45053c132ff2e2242c6a98">lb_deposit_detail_t</a>
+, <a class="el" href="structlb__deposit__t.html#a455d593c0e45053c132ff2e2242c6a98">lb_deposit_t</a>
 </li>
 <li>sub_status
 : <a class="el" href="structlb__market__time__item__t.html#a72e3de01d5c2f81c590d017338cc86ee">lb_market_time_item_t</a>
+</li>
+<li>sub_steps
+: <a class="el" href="structlb__withdrawal__progress__step__t.html#a3c43783067b908b6eb46a4d88b12cf1e">lb_withdrawal_progress_step_t</a>
 </li>
 <li>sub_types
 : <a class="el" href="structlb__subscription__t.html#a6e7a749ebc58832037a6282e8083f5b0">lb_subscription_t</a>
@@ -647,6 +667,7 @@ $(function() {
 </li>
 <li>swift_code
 : <a class="el" href="structlb__bank__card__t.html#a29e889bd4ca1cacb031c2c92f9496c10">lb_bank_card_t</a>
+, <a class="el" href="structlb__withdrawal__detail__t.html#a29e889bd4ca1cacb031c2c92f9496c10">lb_withdrawal_detail_t</a>
 </li>
 <li>symbol
 : <a class="el" href="struct_c_multi_leg_order_leg.html#ac32b11cac3faae6f478b0b81553f261a">CMultiLegOrderLeg</a>

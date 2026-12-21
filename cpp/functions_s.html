@@ -109,7 +109,7 @@ $(function() {
 : <a class="el" href="classlongbridge_1_1screener_1_1_screener_context.html#aa421006e6b58d6a6313dddd21cb684dd">longbridge::screener::ScreenerContext</a>
 </li>
 <li>ScreenerContext()
-: <a class="el" href="classlongbridge_1_1screener_1_1_screener_context.html#a6b298ff68dc835dbf897a3bd2c5fc1ee">longbridge::screener::ScreenerContext</a>
+: <a class="el" href="classlongbridge_1_1screener_1_1_screener_context.html#a1e698347d86c405c1581b056a10d6a1c">longbridge::screener::ScreenerContext</a>
 </li>
 <li>second
 : <a class="el" href="structlongbridge_1_1_time.html#a5e169fc1363677911d949663a19e0829">longbridge::Time</a>
@@ -124,6 +124,9 @@ $(function() {
 : <a class="el" href="structlongbridge_1_1quote_1_1_create_watchlist_group.html#a7588f486da7a9ec79428ef85c32d2c31">longbridge::quote::CreateWatchlistGroup</a>
 , <a class="el" href="structlongbridge_1_1quote_1_1_update_watchlist_group.html#a7cf634db2ce36449766dc9a6a7d81c73">longbridge::quote::UpdateWatchlistGroup</a>
 , <a class="el" href="structlongbridge_1_1quote_1_1_watchlist_group.html#ab5c26deb7d450022e8225ef3dfab495f">longbridge::quote::WatchlistGroup</a>
+</li>
+<li>securities_account
+: <a class="el" href="structlongbridge_1_1asset_1_1_withdrawal_detail.html#ae9797ffcc6fd4325b7185ab296ecaada">longbridge::asset::WithdrawalDetail</a>
 </li>
 <li>security_code
 : <a class="el" href="structlongbridge_1_1portfolio_1_1_profit_analysis_item.html#ac6c356b7168b9119ed587ab456e75be5">longbridge::portfolio::ProfitAnalysisItem</a>
@@ -202,6 +205,9 @@ $(function() {
 <li>settled_store_id
 : <a class="el" href="structlongbridge_1_1asset_1_1_coupon_coffee.html#ab01b81f0ce080f44efc862e39e41c3ac">longbridge::asset::CouponCoffee</a>
 </li>
+<li>settlement
+: <a class="el" href="structlongbridge_1_1asset_1_1_withdrawal_detail.html#ab6116f035233731c4dfad78727060f31">longbridge::asset::WithdrawalDetail</a>
+</li>
 <li>settlement_amount
 : <a class="el" href="structlongbridge_1_1asset_1_1_withdrawal.html#a3a33fb0bbdfec2cba65555a285a18e64">longbridge::asset::Withdrawal</a>
 </li>
@@ -253,7 +259,7 @@ $(function() {
 : <a class="el" href="structlongbridge_1_1sharelist_1_1_sharelist_info.html#a8fe5dc92cd4ae567609c9ded1c94a62c">longbridge::sharelist::SharelistInfo</a>
 </li>
 <li>SharelistContext()
-: <a class="el" href="classlongbridge_1_1sharelist_1_1_sharelist_context.html#a0f773695a53fc678a1b0699a025363a4">longbridge::sharelist::SharelistContext</a>
+: <a class="el" href="classlongbridge_1_1sharelist_1_1_sharelist_context.html#ae9b41c7bf9988ac2b3728650016b7aa8">longbridge::sharelist::SharelistContext</a>
 </li>
 <li>sharelists
 : <a class="el" href="structlongbridge_1_1sharelist_1_1_sharelist_list.html#a21f093bda9055549b1bf5c88e47147f1">longbridge::sharelist::SharelistList</a>
@@ -421,26 +427,32 @@ $(function() {
 : <a class="el" href="structlongbridge_1_1alert_1_1_alert_item.html#aeedcd31349c844f42f8a4693ad90c7e4">longbridge::alert::AlertItem</a>
 , <a class="el" href="structlongbridge_1_1asset_1_1_coupon_order.html#a2e40cd7237188ff1d6d788fa8c95c704">longbridge::asset::CouponOrder</a>
 , <a class="el" href="structlongbridge_1_1asset_1_1_deposit.html#a9d4c08a47036ecc3331dfaf6820bbb6c">longbridge::asset::Deposit</a>
+, <a class="el" href="structlongbridge_1_1asset_1_1_deposit_detail.html#a1e7af3ed9e80ce32ff3e492faffc405b">longbridge::asset::DepositDetail</a>
 , <a class="el" href="structlongbridge_1_1asset_1_1_get_stock_transfers_in_options.html#aced9206101399992a8ff20a11367a5be">longbridge::asset::GetStockTransfersInOptions</a>
 , <a class="el" href="structlongbridge_1_1asset_1_1_get_stock_transfers_out_options.html#a1ec9ef855971934088e17637a7b7f661">longbridge::asset::GetStockTransfersOutOptions</a>
 , <a class="el" href="structlongbridge_1_1asset_1_1_stock_transfer_in.html#a1396736e5fcec8e6f5b291449a7a879b">longbridge::asset::StockTransferIn</a>
 , <a class="el" href="structlongbridge_1_1asset_1_1_stock_transfer_out.html#a20a4d75d58413c995a1f0aca90718654">longbridge::asset::StockTransferOut</a>
+, <a class="el" href="structlongbridge_1_1asset_1_1_withdrawal_progress_step.html#a81f1c14638b954303ca8a74c587418ac">longbridge::asset::WithdrawalProgressStep</a>
 , <a class="el" href="structlongbridge_1_1fund_1_1_fund_order.html#aab485f3fe410a55c83f93e30948e03c4">longbridge::fund::FundOrder</a>
 , <a class="el" href="structlongbridge_1_1fund_1_1_fund_order_info.html#a699c707cc6986e115e02a42cc5b07002">longbridge::fund::FundOrderInfo</a>
 </li>
 <li>state_code
 : <a class="el" href="structlongbridge_1_1asset_1_1_deposit.html#a09679a4e65e82a4e94fa6b6bc270faf8">longbridge::asset::Deposit</a>
+, <a class="el" href="structlongbridge_1_1asset_1_1_deposit_detail.html#ab235bc16c0be69edc6ec3d1a1bbadafd">longbridge::asset::DepositDetail</a>
 , <a class="el" href="structlongbridge_1_1asset_1_1_stock_transfer_in.html#ac8faf48d52ff81abbf181cf3ede12eca">longbridge::asset::StockTransferIn</a>
 , <a class="el" href="structlongbridge_1_1asset_1_1_stock_transfer_out.html#a87cbb2e3dfa5d80b4a2d38bf880fcce4">longbridge::asset::StockTransferOut</a>
 , <a class="el" href="structlongbridge_1_1asset_1_1_transfer_stock.html#af3eb7915b844561b3ec98283fbc7f532">longbridge::asset::TransferStock</a>
 , <a class="el" href="structlongbridge_1_1asset_1_1_withdrawal.html#a214e7e45c5e1dbe4113771829b96f730">longbridge::asset::Withdrawal</a>
+, <a class="el" href="structlongbridge_1_1asset_1_1_withdrawal_detail.html#a65e0f634bb7e4fd69ded52dd322cdbfe">longbridge::asset::WithdrawalDetail</a>
 </li>
 <li>state_code_raw
 : <a class="el" href="structlongbridge_1_1asset_1_1_deposit.html#a6cad5735b7f955295d3a35e0249ff485">longbridge::asset::Deposit</a>
+, <a class="el" href="structlongbridge_1_1asset_1_1_deposit_detail.html#a1eac57f33f4006834b3d176b65a00c5d">longbridge::asset::DepositDetail</a>
 , <a class="el" href="structlongbridge_1_1asset_1_1_stock_transfer_in.html#a2f4578b14c79838f2728330a6b55a56a">longbridge::asset::StockTransferIn</a>
 , <a class="el" href="structlongbridge_1_1asset_1_1_stock_transfer_out.html#a35c1bc8cb43bb071e76b8cc9d876fc4d">longbridge::asset::StockTransferOut</a>
 , <a class="el" href="structlongbridge_1_1asset_1_1_transfer_stock.html#a91377e7060e28c41b34ec5aed4885214">longbridge::asset::TransferStock</a>
 , <a class="el" href="structlongbridge_1_1asset_1_1_withdrawal.html#a920b11e7a26c754dfffacc9f94d906bc">longbridge::asset::Withdrawal</a>
+, <a class="el" href="structlongbridge_1_1asset_1_1_withdrawal_detail.html#adf02ce4ebf74930d0081ff20cad2f2f7">longbridge::asset::WithdrawalDetail</a>
 </li>
 <li>state_desc
 : <a class="el" href="structlongbridge_1_1fund_1_1_fund_order.html#ac5e7486aa786d842454a9f8001906966">longbridge::fund::FundOrder</a>
@@ -448,12 +460,16 @@ $(function() {
 </li>
 <li>state_description
 : <a class="el" href="structlongbridge_1_1asset_1_1_withdrawal.html#a1266235a642b4ce9d9761a2aa7f2a656">longbridge::asset::Withdrawal</a>
+, <a class="el" href="structlongbridge_1_1asset_1_1_withdrawal_detail.html#a862242ca4397655fe80f382f564449df">longbridge::asset::WithdrawalDetail</a>
 </li>
 <li>state_val
 : <a class="el" href="structlongbridge_1_1asset_1_1_coupon_order.html#a689cf6388753c90aea6e877fbe026e99">longbridge::asset::CouponOrder</a>
 </li>
 <li>statement_download_url()
 : <a class="el" href="classlongbridge_1_1asset_1_1_asset_context.html#a9c7a4eb404b2457e74484af693970fa2">longbridge::asset::AssetContext</a>
+</li>
+<li>statement_remark
+: <a class="el" href="structlongbridge_1_1asset_1_1_withdrawal_detail.html#a29405f04bc4933f547591f2123eb943a">longbridge::asset::WithdrawalDetail</a>
 </li>
 <li>statements()
 : <a class="el" href="classlongbridge_1_1asset_1_1_asset_context.html#a81e749cdd8450e960e76bcfce0efe7e1">longbridge::asset::AssetContext</a>
@@ -644,9 +660,13 @@ $(function() {
 </li>
 <li>sub_state_code
 : <a class="el" href="structlongbridge_1_1asset_1_1_deposit.html#a7e4b79120b96f21043abb53b3b541564">longbridge::asset::Deposit</a>
+, <a class="el" href="structlongbridge_1_1asset_1_1_deposit_detail.html#ab972e149c66f304e64c3b56ddb686ac8">longbridge::asset::DepositDetail</a>
 </li>
 <li>sub_status
 : <a class="el" href="structlongbridge_1_1market_1_1_market_time_item.html#a3b3e1d0092c643aaf382faf2e3ba0197">longbridge::market::MarketTimeItem</a>
+</li>
+<li>sub_steps
+: <a class="el" href="structlongbridge_1_1asset_1_1_withdrawal_progress_step.html#a19913222f07f1ad25d3d86535990602e">longbridge::asset::WithdrawalProgressStep</a>
 </li>
 <li>sub_types
 : <a class="el" href="structlongbridge_1_1quote_1_1_subscription.html#a950f10b958e7b96e78273a2e8e86926f">longbridge::quote::Subscription</a>
@@ -801,6 +821,7 @@ $(function() {
 </li>
 <li>swift_code
 : <a class="el" href="structlongbridge_1_1asset_1_1_bank_card.html#a576296b0ba7d2813fe7f00231d2a46f4">longbridge::asset::BankCard</a>
+, <a class="el" href="structlongbridge_1_1asset_1_1_withdrawal_detail.html#abe369065fa40ff4a3d18966cfb96037d">longbridge::asset::WithdrawalDetail</a>
 </li>
 <li>symbol
 : <a class="el" href="structlongbridge_1_1alert_1_1_alert_symbol_group.html#aee864fb753b67b88a418e3423e89ec5b">longbridge::alert::AlertSymbolGroup</a>

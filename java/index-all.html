@@ -2485,6 +2485,13 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/Deposit.html#%3Cinit%3E()">Deposit()</a></span> - Constructor for class com.longbridge.asset.<a href="com/longbridge/asset/Deposit.html" title="class in com.longbridge.asset">Deposit</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset"><span class="typeNameLink">DepositDetail</span></a> - Class in <a href="com/longbridge/asset/package-summary.html">com.longbridge.asset</a></dt>
+<dd>
+<div class="block">A deposit record's details, returned by
+ <a href="com/longbridge/asset/AssetContext.html#getDepositDetail(java.lang.String)"><code>AssetContext.getDepositDetail(String)</code></a>.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#%3Cinit%3E()">DepositDetail()</a></span> - Constructor for class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/longbridge/asset/DepositsResponse.html" title="class in com.longbridge.asset"><span class="typeNameLink">DepositsResponse</span></a> - Class in <a href="com/longbridge/asset/package-summary.html">com.longbridge.asset</a></dt>
 <dd>
 <div class="block">One page of deposit records</div>
@@ -3763,6 +3770,14 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns the account number at the other broker, as returned by the server (not masked).</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalDetail.html#getAccount()">getAccount()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalDetail.html" title="class in com.longbridge.asset">WithdrawalDetail</a></dt>
+<dd>
+<div class="block">Returns the receiving bank account number, as returned by the server.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getAccountAt()">getAccountAt()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns the time the deposit was credited to the account.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/trade/TradeContext.html#getAccountBalance()">getAccountBalance()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/TradeContext.html" title="class in com.longbridge.trade">TradeContext</a></dt>
 <dd>
 <div class="block">Get account balance</div>
@@ -3771,7 +3786,15 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Get account balance with currency</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getAccountChannel()">getAccountChannel()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns the account channel.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/Withdrawal.html#getAccountChannel()">getAccountChannel()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/Withdrawal.html" title="class in com.longbridge.asset">Withdrawal</a></dt>
+<dd>
+<div class="block">Returns the account channel.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalDetail.html#getAccountChannel()">getAccountChannel()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalDetail.html" title="class in com.longbridge.asset">WithdrawalDetail</a></dt>
 <dd>
 <div class="block">Returns the account channel.</div>
 </dd>
@@ -3790,6 +3813,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dt><span class="memberNameLink"><a href="com/longbridge/trade/StockPositionChannel.html#getAccountChannel()">getAccountChannel()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/StockPositionChannel.html" title="class in com.longbridge.trade">StockPositionChannel</a></dt>
 <dd>
 <div class="block">Returns the account channel identifier.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getAccountNo()">getAccountNo()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns the securities account number.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/trade/PushOrderChanged.html#getAccountNo()">getAccountNo()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/PushOrderChanged.html" title="class in com.longbridge.trade">PushOrderChanged</a></dt>
 <dd>
@@ -3859,6 +3886,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns additionalPurchaseAmount.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalDetail.html#getAdminRemark()">getAdminRemark()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalDetail.html" title="class in com.longbridge.asset">WithdrawalDetail</a></dt>
+<dd>
+<div class="block">Returns the note on the withdrawal from Longbridge, shown to the customer in the app.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/fund/FundDetail.html#getAffirmDay()">getAffirmDay()</a></span> - Method in class com.longbridge.fund.<a href="com/longbridge/fund/FundDetail.html" title="class in com.longbridge.fund">FundDetail</a></dt>
 <dd>
 <div class="block">Returns affirmDay.</div>
@@ -3927,6 +3958,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns the notified (applied) amount.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getAmount()">getAmount()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns the notified (applied) amount.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/RewardRecord.html#getAmount()">getAmount()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/RewardRecord.html" title="class in com.longbridge.asset">RewardRecord</a></dt>
 <dd>
 <div class="block">Returns the amount (<code>null</code> when not set).</div>
@@ -3936,6 +3971,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <div class="block">Returns the quantity (<code>null</code> when not set).</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/Withdrawal.html#getAmount()">getAmount()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/Withdrawal.html" title="class in com.longbridge.asset">Withdrawal</a></dt>
+<dd>
+<div class="block">Returns the applied amount.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalDetail.html#getAmount()">getAmount()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalDetail.html" title="class in com.longbridge.asset">WithdrawalDetail</a></dt>
 <dd>
 <div class="block">Returns the applied amount.</div>
 </dd>
@@ -4035,6 +4074,14 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns the final answer text; valid when <a href="com/longbridge/agent/ConversationResponse.html#getStatus()"><code>ConversationResponse.getStatus()</code></a> is
  <a href="com/longbridge/agent/ConversationStatus.html#Succeeded"><code>ConversationStatus.Succeeded</code></a>.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getAntUserBankName()">getAntUserBankName()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns the name of the paying bank (Ant Bank deposits).</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalDetail.html#getApplyType()">getApplyType()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalDetail.html" title="class in com.longbridge.asset">WithdrawalDetail</a></dt>
+<dd>
+<div class="block">Returns the application type, as returned by the server.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/trade/RiskAssessment.html#getApprovals()">getApprovals()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/RiskAssessment.html" title="class in com.longbridge.trade">RiskAssessment</a></dt>
 <dd>
@@ -4184,6 +4231,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns the bank name.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalDetail.html#getBank()">getBank()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalDetail.html" title="class in com.longbridge.asset">WithdrawalDetail</a></dt>
+<dd>
+<div class="block">Returns the name of the receiving bank.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/Withdrawal.html#getBankAccount()">getBankAccount()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/Withdrawal.html" title="class in com.longbridge.asset">Withdrawal</a></dt>
 <dd>
 <div class="block">Returns the receiving bank account number, as returned by the server (not masked).</div>
@@ -4201,6 +4252,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns the bank name in English.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalDetail.html#getBankEn()">getBankEn()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalDetail.html" title="class in com.longbridge.asset">WithdrawalDetail</a></dt>
+<dd>
+<div class="block">Returns the English name of the receiving bank.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/BankCard.html#getBankId()">getBankId()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/BankCard.html" title="class in com.longbridge.asset">BankCard</a></dt>
 <dd>
 <div class="block">Returns the bank ID.</div>
@@ -4209,7 +4264,15 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns the deposit method ID.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getBankOperationTypeId()">getBankOperationTypeId()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns the deposit method ID.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/Deposit.html#getBankOperationTypeName()">getBankOperationTypeName()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/Deposit.html" title="class in com.longbridge.asset">Deposit</a></dt>
+<dd>
+<div class="block">Returns the deposit method name.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getBankOperationTypeName()">getBankOperationTypeName()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
 <dd>
 <div class="block">Returns the deposit method name.</div>
 </dd>
@@ -4260,6 +4323,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dt><span class="memberNameLink"><a href="com/longbridge/grid/GridSymbolInfo.html#getBidSizes()">getBidSizes()</a></span> - Method in class com.longbridge.grid.<a href="com/longbridge/grid/GridSymbolInfo.html" title="class in com.longbridge.grid">GridSymbolInfo</a></dt>
 <dd>
 <div class="block">Returns bidSizes.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getBillId()">getBillId()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns the bill ID.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/fund/FundDetail.html#getBillPurchaseRate()">getBillPurchaseRate()</a></span> - Method in class com.longbridge.fund.<a href="com/longbridge/fund/FundDetail.html" title="class in com.longbridge.fund">FundDetail</a></dt>
 <dd>
@@ -4490,6 +4557,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns the coupon ID (32 hex characters; pass to coupon_orders).</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalDetail.html#getCardId()">getCardId()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalDetail.html" title="class in com.longbridge.asset">WithdrawalDetail</a></dt>
+<dd>
+<div class="block">Returns the ID of the receiving bank card.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/Coupon.html#getCardStatus()">getCardStatus()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/Coupon.html" title="class in com.longbridge.asset">Coupon</a></dt>
 <dd>
 <div class="block">Returns the status.</div>
@@ -4622,6 +4693,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dt><span class="memberNameLink"><a href="com/longbridge/trade/StockPositionsResponse.html#getChannels()">getChannels()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/StockPositionsResponse.html" title="class in com.longbridge.trade">StockPositionsResponse</a></dt>
 <dd>
 <div class="block">Returns the stock position channels.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getChannelSerialNo()">getChannelSerialNo()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns the serial number of the payment channel.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/trade/OrderDetail.html#getChargeDetail()">getChargeDetail()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/OrderDetail.html" title="class in com.longbridge.trade">OrderDetail</a></dt>
 <dd>
@@ -5017,6 +5092,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns the created time.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getCreatedAt()">getCreatedAt()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns the created time.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/EddaApplication.html#getCreatedAt()">getCreatedAt()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/EddaApplication.html" title="class in com.longbridge.asset">EddaApplication</a></dt>
 <dd>
 <div class="block">Returns the time the application was filed (null when not set).</div>
@@ -5030,6 +5109,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <div class="block">Returns the created time.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/Withdrawal.html#getCreatedAt()">getCreatedAt()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/Withdrawal.html" title="class in com.longbridge.asset">Withdrawal</a></dt>
+<dd>
+<div class="block">Returns the created time.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalDetail.html#getCreatedAt()">getCreatedAt()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalDetail.html" title="class in com.longbridge.asset">WithdrawalDetail</a></dt>
 <dd>
 <div class="block">Returns the created time.</div>
 </dd>
@@ -5085,6 +5168,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns the currency.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getCurrency()">getCurrency()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns the currency.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/EddaApplication.html#getCurrency()">getCurrency()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/EddaApplication.html" title="class in com.longbridge.asset">EddaApplication</a></dt>
 <dd>
 <div class="block">Returns the authorized currency.</div>
@@ -5098,6 +5185,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <div class="block">Returns the currency.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/Withdrawal.html#getCurrency()">getCurrency()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/Withdrawal.html" title="class in com.longbridge.asset">Withdrawal</a></dt>
+<dd>
+<div class="block">Returns the currency.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalDetail.html#getCurrency()">getCurrency()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalDetail.html" title="class in com.longbridge.asset">WithdrawalDetail</a></dt>
 <dd>
 <div class="block">Returns the currency.</div>
 </dd>
@@ -5321,6 +5412,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns the delta.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/AssetContext.html#getDepositDetail(java.lang.String)">getDepositDetail(String)</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/AssetContext.html" title="class in com.longbridge.asset">AssetContext</a></dt>
+<dd>
+<div class="block">Get the details of one deposit record.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/AssetContext.html#getDeposits(com.longbridge.asset.GetDepositsOptions)">getDeposits(GetDepositsOptions)</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/AssetContext.html" title="class in com.longbridge.asset">AssetContext</a></dt>
 <dd>
 <div class="block">Get one page of deposit records.</div>
@@ -5338,6 +5433,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dt><span class="memberNameLink"><a href="com/longbridge/fund/FundDetail.html#getDerivatives()">getDerivatives()</a></span> - Method in class com.longbridge.fund.<a href="com/longbridge/fund/FundDetail.html" title="class in com.longbridge.fund">FundDetail</a></dt>
 <dd>
 <div class="block">Returns derivatives.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalProgressStep.html#getDesc()">getDesc()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalProgressStep.html" title="class in com.longbridge.asset">WithdrawalProgressStep</a></dt>
+<dd>
+<div class="block">Returns the description.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/fund/FundOrderStage.html#getDesc()">getDesc()</a></span> - Method in class com.longbridge.fund.<a href="com/longbridge/fund/FundOrderStage.html" title="class in com.longbridge.fund">FundOrderStage</a></dt>
 <dd>
@@ -5611,10 +5710,18 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns the user-facing error message; empty at start.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalProgressStep.html#getEstimateDesc()">getEstimateDesc()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalProgressStep.html" title="class in com.longbridge.asset">WithdrawalProgressStep</a></dt>
+<dd>
+<div class="block">Returns the description of the estimate.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/trade/TradeContext.html#getEstimateMaxPurchaseQuantity(com.longbridge.trade.EstimateMaxPurchaseQuantityOptions)">getEstimateMaxPurchaseQuantity(EstimateMaxPurchaseQuantityOptions)</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/TradeContext.html" title="class in com.longbridge.trade">TradeContext</a></dt>
 <dd>
 <div class="block">Estimating the maximum purchase quantity for Hong Kong and US stocks,
  warrants, and options</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalProgressStep.html#getEstimateTime()">getEstimateTime()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalProgressStep.html" title="class in com.longbridge.asset">WithdrawalProgressStep</a></dt>
+<dd>
+<div class="block">Returns the estimated time of the step, when it has not happened yet.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/fund/FundOrderValidation.html#getEvalAddress()">getEvalAddress()</a></span> - Method in class com.longbridge.fund.<a href="com/longbridge/fund/FundOrderValidation.html" title="class in com.longbridge.fund">FundOrderValidation</a></dt>
 <dd>
@@ -5761,6 +5868,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns the expiry date.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalDetail.html#getExternalOrderNo()">getExternalOrderNo()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalDetail.html" title="class in com.longbridge.asset">WithdrawalDetail</a></dt>
+<dd>
+<div class="block">Returns the external order number.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/CouponCrypto.html#getFallback()">getFallback()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/CouponCrypto.html" title="class in com.longbridge.asset">CouponCrypto</a></dt>
 <dd>
 <div class="block">Returns the fallback.</div>
@@ -5773,7 +5884,15 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns the fallback type (the server's <code>type</code>), as returned by the server.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getFee()">getFee()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns the fee.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/Withdrawal.html#getFee()">getFee()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/Withdrawal.html" title="class in com.longbridge.asset">Withdrawal</a></dt>
+<dd>
+<div class="block">Returns the fee.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalDetail.html#getFee()">getFee()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalDetail.html" title="class in com.longbridge.asset">WithdrawalDetail</a></dt>
 <dd>
 <div class="block">Returns the fee.</div>
 </dd>
@@ -5849,6 +5968,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dt><span class="memberNameLink"><a href="com/longbridge/fundamental/FundamentalContext.html#getForecastEps(java.lang.String)">getForecastEps(String)</a></span> - Method in class com.longbridge.fundamental.<a href="com/longbridge/fundamental/FundamentalContext.html" title="class in com.longbridge.fundamental">FundamentalContext</a></dt>
 <dd>
 <div class="block">Get EPS forecasts.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getFpsAccount()">getFpsAccount()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns the FPS account.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/trade/OrderDetail.html#getFreeAmount()">getFreeAmount()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/OrderDetail.html" title="class in com.longbridge.trade">OrderDetail</a></dt>
 <dd>
@@ -6295,6 +6418,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns the record ID.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getId()">getId()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns the record ID.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/EddaApplication.html#getId()">getId()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/EddaApplication.html" title="class in com.longbridge.asset">EddaApplication</a></dt>
 <dd>
 <div class="block">Returns the application ID.</div>
@@ -6308,6 +6435,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <div class="block">Returns the record ID.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/Withdrawal.html#getId()">getId()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/Withdrawal.html" title="class in com.longbridge.asset">Withdrawal</a></dt>
+<dd>
+<div class="block">Returns the record ID.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalDetail.html#getId()">getId()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalDetail.html" title="class in com.longbridge.asset">WithdrawalDetail</a></dt>
 <dd>
 <div class="block">Returns the record ID.</div>
 </dd>
@@ -6702,6 +6833,26 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns the number of uses left.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getLbBankAccount()">getLbBankAccount()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns the account number at the receiving (Longbridge) bank.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getLbBankAddr()">getLbBankAddr()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns the address of the receiving (Longbridge) bank.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getLbBankCode()">getLbBankCode()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns the code of the receiving (Longbridge) bank.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getLbBankName()">getLbBankName()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns the name of the receiving (Longbridge) bank.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getLbBankUserName()">getLbBankUserName()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns the account holder name at the receiving (Longbridge) bank.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/trade/MultiLegInfo.html#getLegs()">getLegs()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/MultiLegInfo.html" title="class in com.longbridge.trade">MultiLegInfo</a></dt>
 <dd>
 <div class="block">Returns the legs of the combination order.</div>
@@ -7064,9 +7215,17 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns the maintenance margin factor.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalDetail.html#getMmfFee()">getMmfFee()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalDetail.html" title="class in com.longbridge.asset">WithdrawalDetail</a></dt>
+<dd>
+<div class="block">Returns the money-market fund fee.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/agent/Agent.html#getMode()">getMode()</a></span> - Method in class com.longbridge.agent.<a href="com/longbridge/agent/Agent.html" title="class in com.longbridge.agent">Agent</a></dt>
 <dd>
 <div class="block">Returns the Agent mode, e.g.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getModifyFields()">getModifyFields()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns the fields the customer is asked to correct, as returned by the server.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/trade/Order.html#getMonitorPrice()">getMonitorPrice()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/Order.html" title="class in com.longbridge.trade">Order</a></dt>
 <dd>
@@ -7287,6 +7446,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns navDeadline.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getNeedModifyFieldType()">getNeedModifyFieldType()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns the kind of correction requested, as returned by the server.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/trade/AccountBalance.html#getNetAssets()">getNetAssets()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/AccountBalance.html" title="class in com.longbridge.trade">AccountBalance</a></dt>
 <dd>
 <div class="block">Returns the net asset value.</div>
@@ -7306,6 +7469,14 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dt><span class="memberNameLink"><a href="com/longbridge/content/ContentContext.html#getNews(java.lang.String)">getNews(String)</a></span> - Method in class com.longbridge.content.<a href="com/longbridge/content/ContentContext.html" title="class in com.longbridge.content">ContentContext</a></dt>
 <dd>
 <div class="block">Get news list</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalProgressStep.html#getNode()">getNode()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalProgressStep.html" title="class in com.longbridge.asset">WithdrawalProgressStep</a></dt>
+<dd>
+<div class="block">Returns the node key, as returned by the server.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalProgressSubStep.html#getNode()">getNode()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalProgressSubStep.html" title="class in com.longbridge.asset">WithdrawalProgressSubStep</a></dt>
+<dd>
+<div class="block">Returns the node key, as returned by the server.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/agent/AgentToolFinishedEvent.html#getNodeId()">getNodeId()</a></span> - Method in class com.longbridge.agent.<a href="com/longbridge/agent/AgentToolFinishedEvent.html" title="class in com.longbridge.agent">AgentToolFinishedEvent</a></dt>
 <dd>
@@ -7452,6 +7623,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns the order ID.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getOrderId()">getOrderId()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns the order ID.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/StockTransferIn.html#getOrderId()">getOrderId()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/StockTransferIn.html" title="class in com.longbridge.asset">StockTransferIn</a></dt>
 <dd>
 <div class="block">Returns the order ID.</div>
@@ -7461,6 +7636,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <div class="block">Returns the order ID.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/Withdrawal.html#getOrderId()">getOrderId()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/Withdrawal.html" title="class in com.longbridge.asset">Withdrawal</a></dt>
+<dd>
+<div class="block">Returns the order ID.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalDetail.html#getOrderId()">getOrderId()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalDetail.html" title="class in com.longbridge.asset">WithdrawalDetail</a></dt>
 <dd>
 <div class="block">Returns the order ID.</div>
 </dd>
@@ -7618,6 +7797,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dt><span class="memberNameLink"><a href="com/longbridge/quote/QuoteContext.html#getParticipants()">getParticipants()</a></span> - Method in class com.longbridge.quote.<a href="com/longbridge/quote/QuoteContext.html" title="class in com.longbridge.quote">QuoteContext</a></dt>
 <dd>
 <div class="block">Get participants</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalDetail.html#getPaymentMethod()">getPaymentMethod()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalDetail.html" title="class in com.longbridge.asset">WithdrawalDetail</a></dt>
+<dd>
+<div class="block">Returns the payment method, as returned by the server.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/quote/SecurityCalcIndex.html#getPbRatio()">getPbRatio()</a></span> - Method in class com.longbridge.quote.<a href="com/longbridge/quote/SecurityCalcIndex.html" title="class in com.longbridge.quote">SecurityCalcIndex</a></dt>
 <dd>
@@ -7830,6 +8013,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dt><span class="memberNameLink"><a href="com/longbridge/quote/SecurityCalcIndex.html#getPeTtmRatio()">getPeTtmRatio()</a></span> - Method in class com.longbridge.quote.<a href="com/longbridge/quote/SecurityCalcIndex.html" title="class in com.longbridge.quote">SecurityCalcIndex</a></dt>
 <dd>
 <div class="block">Returns the PE (TTM).</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalProgressStep.html#getPhase()">getPhase()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalProgressStep.html" title="class in com.longbridge.asset">WithdrawalProgressStep</a></dt>
+<dd>
+<div class="block">Returns the phase, as returned by the server.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/trade/RiskAssessment.html#getPi()">getPi()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/RiskAssessment.html" title="class in com.longbridge.trade">RiskAssessment</a></dt>
 <dd>
@@ -8046,6 +8233,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>&nbsp;</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/trade/SubmitAttachedParams.html#getProfitTakerSubmitPrice()">getProfitTakerSubmitPrice()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/SubmitAttachedParams.html" title="class in com.longbridge.trade">SubmitAttachedParams</a></dt>
 <dd>&nbsp;</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalDetail.html#getProgress()">getProgress()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalDetail.html" title="class in com.longbridge.asset">WithdrawalDetail</a></dt>
+<dd>
+<div class="block">Returns the progress steps, in order.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/fund/FundOrderStage.html#getProgress()">getProgress()</a></span> - Method in class com.longbridge.fund.<a href="com/longbridge/fund/FundOrderStage.html" title="class in com.longbridge.fund">FundOrderStage</a></dt>
 <dd>
 <div class="block">Returns progress.</div>
@@ -8298,6 +8489,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns the received amount (<code>0</code> = not received yet).</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getReceivableAmount()">getReceivableAmount()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns the received amount (<code>0</code> = not received yet).</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/RewardRecord.html#getReceiveDeadline()">getReceiveDeadline()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/RewardRecord.html" title="class in com.longbridge.asset">RewardRecord</a></dt>
 <dd>
 <div class="block">Returns the deadline to claim the reward (<code>null</code> when not set).</div>
@@ -8406,6 +8601,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns the reference number.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getReferenceNo()">getReferenceNo()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns the reference number.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/agent/ConversationResponse.html#getReferences()">getReferences()</a></span> - Method in class com.longbridge.agent.<a href="com/longbridge/agent/ConversationResponse.html" title="class in com.longbridge.agent">ConversationResponse</a></dt>
 <dd>
 <div class="block">Returns the sources referenced by the answer.</div>
@@ -8445,6 +8644,12 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/BankCard.html#getRemark()">getRemark()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/BankCard.html" title="class in com.longbridge.asset">BankCard</a></dt>
 <dd>
 <div class="block">Returns the remark.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getRemark()">getRemark()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns the reviewer's note on the deposit (e.g. why it was rejected),
+ trimmed, as the Longbridge app shows it to the customer: present only
+ when the server marks it customer-visible, the deposit is not credited, and the note is not blank; <code>null</code> otherwise.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/StockTransferIn.html#getRemark()">getRemark()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/StockTransferIn.html" title="class in com.longbridge.asset">StockTransferIn</a></dt>
 <dd>
@@ -8622,6 +8827,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns the securities in this group.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalDetail.html#getSecuritiesAccount()">getSecuritiesAccount()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalDetail.html" title="class in com.longbridge.asset">WithdrawalDetail</a></dt>
+<dd>
+<div class="block">Returns the securities account number.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/quote/QuoteContext.html#getSecurityList(com.longbridge.Market)">getSecurityList(Market)</a></span> - Method in class com.longbridge.quote.<a href="com/longbridge/quote/QuoteContext.html" title="class in com.longbridge.quote">QuoteContext</a></dt>
 <dd>
 <div class="block">Security list without category</div>
@@ -8649,6 +8858,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/CouponCoffee.html#getSettledStoreId()">getSettledStoreId()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/CouponCoffee.html" title="class in com.longbridge.asset">CouponCoffee</a></dt>
 <dd>
 <div class="block">Returns the iD of the store the coupon was settled at (<code>0</code> when not settled).</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalDetail.html#getSettlement()">getSettlement()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalDetail.html" title="class in com.longbridge.asset">WithdrawalDetail</a></dt>
+<dd>
+<div class="block">Returns the settlement, as returned by the server.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/Withdrawal.html#getSettlementAmount()">getSettlementAmount()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/Withdrawal.html" title="class in com.longbridge.asset">Withdrawal</a></dt>
 <dd>
@@ -8882,6 +9095,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns the state text, as returned by the server.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getState()">getState()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns the state text, as returned by the server.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/StockTransferIn.html#getState()">getState()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/StockTransferIn.html" title="class in com.longbridge.asset">StockTransferIn</a></dt>
 <dd>
 <div class="block">Returns the state text, as returned by the server.</div>
@@ -8889,6 +9106,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/StockTransferOut.html#getState()">getState()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/StockTransferOut.html" title="class in com.longbridge.asset">StockTransferOut</a></dt>
 <dd>
 <div class="block">Returns the state text, as returned by the server.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalProgressStep.html#getState()">getState()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalProgressStep.html" title="class in com.longbridge.asset">WithdrawalProgressStep</a></dt>
+<dd>
+<div class="block">Returns the state code of the step, as returned by the server.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/fund/FundOrder.html#getState()">getState()</a></span> - Method in class com.longbridge.fund.<a href="com/longbridge/fund/FundOrder.html" title="class in com.longbridge.fund">FundOrder</a></dt>
 <dd>
@@ -8899,6 +9120,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <div class="block">Returns state.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/Deposit.html#getStateCode()">getStateCode()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/Deposit.html" title="class in com.longbridge.asset">Deposit</a></dt>
+<dd>
+<div class="block">Returns the state code.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getStateCode()">getStateCode()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
 <dd>
 <div class="block">Returns the state code.</div>
 </dd>
@@ -8918,10 +9143,20 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns the state code.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalDetail.html#getStateCode()">getStateCode()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalDetail.html" title="class in com.longbridge.asset">WithdrawalDetail</a></dt>
+<dd>
+<div class="block">Returns the state code.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/Deposit.html#getStateCodeRaw()">getStateCodeRaw()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/Deposit.html" title="class in com.longbridge.asset">Deposit</a></dt>
 <dd>
 <div class="block">The server's numeric code of state_code, also when it is a code
  this SDK does not know (state_code is then Unknown); null when the
+ value is missing or is not a code</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getStateCodeRaw()">getStateCodeRaw()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">The server's numeric code of stateCode, also when it is a code
+ this SDK does not know (stateCode is then Unknown); null when the
  value is missing or is not a code</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/StockTransferIn.html#getStateCodeRaw()">getStateCodeRaw()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/StockTransferIn.html" title="class in com.longbridge.asset">StockTransferIn</a></dt>
@@ -8948,6 +9183,12 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
  this SDK does not know (state_code is then Unknown); null when the
  value is missing or is not a code</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalDetail.html#getStateCodeRaw()">getStateCodeRaw()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalDetail.html" title="class in com.longbridge.asset">WithdrawalDetail</a></dt>
+<dd>
+<div class="block">The server's numeric code of stateCode, also when it is a code
+ this SDK does not know (stateCode is then Unknown); null when the
+ value is missing or is not a code</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/fund/FundOrder.html#getStateDesc()">getStateDesc()</a></span> - Method in class com.longbridge.fund.<a href="com/longbridge/fund/FundOrder.html" title="class in com.longbridge.fund">FundOrder</a></dt>
 <dd>
 <div class="block">Returns stateDesc.</div>
@@ -8957,6 +9198,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <div class="block">Returns stateDesc.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/Withdrawal.html#getStateDescription()">getStateDescription()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/Withdrawal.html" title="class in com.longbridge.asset">Withdrawal</a></dt>
+<dd>
+<div class="block">Returns the state display text, as returned by the server.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalDetail.html#getStateDescription()">getStateDescription()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalDetail.html" title="class in com.longbridge.asset">WithdrawalDetail</a></dt>
 <dd>
 <div class="block">Returns the state display text, as returned by the server.</div>
 </dd>
@@ -8970,6 +9215,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/GetStatementListOptions.html#%3Cinit%3E()">GetStatementListOptions()</a></span> - Constructor for class com.longbridge.asset.<a href="com/longbridge/asset/GetStatementListOptions.html" title="class in com.longbridge.asset">GetStatementListOptions</a></dt>
 <dd>&nbsp;</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalDetail.html#getStatementRemark()">getStatementRemark()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalDetail.html" title="class in com.longbridge.asset">WithdrawalDetail</a></dt>
+<dd>
+<div class="block">Returns the note on the withdrawal's statement, shown to the customer in the app.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/AssetContext.html#getStatements(com.longbridge.asset.GetStatementListOptions)">getStatements(GetStatementListOptions)</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/AssetContext.html" title="class in com.longbridge.asset">AssetContext</a></dt>
 <dd>
 <div class="block">Get statement data list</div>
@@ -9357,6 +9606,14 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns the sub-state code, as returned by the server.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getSubStateCode()">getSubStateCode()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns the sub-state code, as returned by the server.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalProgressStep.html#getSubSteps()">getSubSteps()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalProgressStep.html" title="class in com.longbridge.asset">WithdrawalProgressStep</a></dt>
+<dd>
+<div class="block">Returns the sub-steps.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/quote/Subscription.html#getSubTypes()">getSubTypes()</a></span> - Method in class com.longbridge.quote.<a href="com/longbridge/quote/Subscription.html" title="class in com.longbridge.quote">Subscription</a></dt>
 <dd>
 <div class="block">Returns the subscribed data types as a bitfield (see SubFlags).</div>
@@ -9416,6 +9673,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/BankCard.html#getSwiftCode()">getSwiftCode()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/BankCard.html" title="class in com.longbridge.asset">BankCard</a></dt>
 <dd>
 <div class="block">Returns the SWIFT code.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalDetail.html#getSwiftCode()">getSwiftCode()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalDetail.html" title="class in com.longbridge.asset">WithdrawalDetail</a></dt>
+<dd>
+<div class="block">Returns the SWIFT code of the receiving bank.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/grid/GridOrder.html#getSymbol()">getSymbol()</a></span> - Method in class com.longbridge.grid.<a href="com/longbridge/grid/GridOrder.html" title="class in com.longbridge.grid">GridOrder</a></dt>
 <dd>
@@ -9569,6 +9830,14 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns the related stock tickers.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalProgressStep.html#getTime()">getTime()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalProgressStep.html" title="class in com.longbridge.asset">WithdrawalProgressStep</a></dt>
+<dd>
+<div class="block">Returns the time the step happened.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalProgressSubStep.html#getTime()">getTime()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalProgressSubStep.html" title="class in com.longbridge.asset">WithdrawalProgressSubStep</a></dt>
+<dd>
+<div class="block">Returns the time the sub-step happened.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/trade/OrderHistoryDetail.html#getTime()">getTime()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/OrderHistoryDetail.html" title="class in com.longbridge.trade">OrderHistoryDetail</a></dt>
 <dd>
 <div class="block">Returns the time of this history entry.</div>
@@ -9717,6 +9986,14 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns the reward title.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalProgressStep.html#getTitle()">getTitle()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalProgressStep.html" title="class in com.longbridge.asset">WithdrawalProgressStep</a></dt>
+<dd>
+<div class="block">Returns the title.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalProgressSubStep.html#getTitle()">getTitle()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalProgressSubStep.html" title="class in com.longbridge.asset">WithdrawalProgressSubStep</a></dt>
+<dd>
+<div class="block">Returns the title.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/content/NewsItem.html#getTitle()">getTitle()</a></span> - Method in class com.longbridge.content.<a href="com/longbridge/content/NewsItem.html" title="class in com.longbridge.content">NewsItem</a></dt>
 <dd>
 <div class="block">Returns the title.</div>
@@ -9740,6 +10017,14 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/Coupon.html#getTitleSec()">getTitleSec()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/Coupon.html" title="class in com.longbridge.asset">Coupon</a></dt>
 <dd>
 <div class="block">Returns the secondary title.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getToBankId()">getToBankId()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns the ID of the receiving bank.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getToBankName()">getToBankName()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns the name of the receiving bank.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/quote/SecurityCalcIndex.html#getToCallPrice()">getToCallPrice()</a></span> - Method in class com.longbridge.quote.<a href="com/longbridge/quote/SecurityCalcIndex.html" title="class in com.longbridge.quote">SecurityCalcIndex</a></dt>
 <dd>
@@ -10371,6 +10656,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns the updated time.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getUpdatedAt()">getUpdatedAt()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns the updated time.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/EddaApplication.html#getUpdatedAt()">getUpdatedAt()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/EddaApplication.html" title="class in com.longbridge.asset">EddaApplication</a></dt>
 <dd>
 <div class="block">Returns the time the application was last updated (null when not set).</div>
@@ -10380,6 +10669,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <div class="block">Returns the updated time.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/StockTransferOut.html#getUpdatedAt()">getUpdatedAt()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/StockTransferOut.html" title="class in com.longbridge.asset">StockTransferOut</a></dt>
+<dd>
+<div class="block">Returns the updated time.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalDetail.html#getUpdatedAt()">getUpdatedAt()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalDetail.html" title="class in com.longbridge.asset">WithdrawalDetail</a></dt>
 <dd>
 <div class="block">Returns the updated time.</div>
 </dd>
@@ -10495,13 +10788,29 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns the use limit (<code>total</code> or <code>period</code>), as returned by the server.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getUserBankAccount()">getUserBankAccount()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns the account number at the paying bank, as returned by the server.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getUserBankName()">getUserBankName()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns the name of the paying bank.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/Deposit.html#getUserBankSwiftCode()">getUserBankSwiftCode()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/Deposit.html" title="class in com.longbridge.asset">Deposit</a></dt>
+<dd>
+<div class="block">Returns the SWIFT code of the paying bank.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getUserBankSwiftCode()">getUserBankSwiftCode()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
 <dd>
 <div class="block">Returns the SWIFT code of the paying bank.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/Withdrawal.html#getUserBankSwiftCode()">getUserBankSwiftCode()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/Withdrawal.html" title="class in com.longbridge.asset">Withdrawal</a></dt>
 <dd>
 <div class="block">Returns the SWIFT code of the receiving bank.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getUserCardId()">getUserCardId()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns the ID of the paying bank card.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/fund/FundOrderValidation.html#getUserPi()">getUserPi()</a></span> - Method in class com.longbridge.fund.<a href="com/longbridge/fund/FundOrderValidation.html" title="class in com.longbridge.fund">FundOrderValidation</a></dt>
 <dd>
@@ -10643,6 +10952,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns the number of receipts uploaded with the deposit.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#getVoucherCount()">getVoucherCount()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns the number of receipts uploaded with the deposit.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/quote/SecurityCalcIndex.html#getWarrantDelta()">getWarrantDelta()</a></span> - Method in class com.longbridge.quote.<a href="com/longbridge/quote/SecurityCalcIndex.html" title="class in com.longbridge.quote">SecurityCalcIndex</a></dt>
 <dd>
 <div class="block">Returns the warrant delta.</div>
@@ -10682,6 +10995,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dt><span class="memberNameLink"><a href="com/longbridge/fund/FundOrderInfo.html#getWithdrawable()">getWithdrawable()</a></span> - Method in class com.longbridge.fund.<a href="com/longbridge/fund/FundOrderInfo.html" title="class in com.longbridge.fund">FundOrderInfo</a></dt>
 <dd>
 <div class="block">Returns withdrawable.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/AssetContext.html#getWithdrawalDetail(java.lang.String)">getWithdrawalDetail(String)</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/AssetContext.html" title="class in com.longbridge.asset">AssetContext</a></dt>
+<dd>
+<div class="block">Get the details of one withdrawal record.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/AssetContext.html#getWithdrawals(com.longbridge.asset.GetWithdrawalsOptions)">getWithdrawals(GetWithdrawalsOptions)</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/AssetContext.html" title="class in com.longbridge.asset">AssetContext</a></dt>
 <dd>
@@ -11538,14 +11855,36 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns whether the deposit can still be cancelled.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#isCanCancel()">isCanCancel()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns whether the deposit can still be cancelled.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/StockTransferOut.html#isCancellable()">isCancellable()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/StockTransferOut.html" title="class in com.longbridge.asset">StockTransferOut</a></dt>
 <dd>
 <div class="block">Returns whether the application can still be cancelled (only
  <a href="com/longbridge/asset/StockTransferOutState.html#Submitted"><code>StockTransferOutState.Submitted</code></a> applications can).</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalDetail.html#isCanEditAddress()">isCanEditAddress()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalDetail.html" title="class in com.longbridge.asset">WithdrawalDetail</a></dt>
+<dd>
+<div class="block">Returns whether the payee address can still be edited.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalDetail.html#isCanEditCard()">isCanEditCard()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalDetail.html" title="class in com.longbridge.asset">WithdrawalDetail</a></dt>
+<dd>
+<div class="block">Returns whether the receiving card can still be changed.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/StockTransferIn.html#isCanModify()">isCanModify()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/StockTransferIn.html" title="class in com.longbridge.asset">StockTransferIn</a></dt>
 <dd>
 <div class="block">Returns whether the application can still be cancelled or changed.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#isCanReminder()">isCanReminder()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns whether a reminder can be sent for the deposit.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#isClientToSeeRemark()">isClientToSeeRemark()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>
+<div class="block">Returns whether the server marks the reviewer's note customer-visible
+ (the app also hides it once the deposit is credited; see
+ <a href="com/longbridge/asset/DepositDetail.html#getRemark()"><code>DepositDetail.getRemark()</code></a>).</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/quote/PushCandlestick.html#isConfirmed()">isConfirmed()</a></span> - Method in class com.longbridge.quote.<a href="com/longbridge/quote/PushCandlestick.html" title="class in com.longbridge.quote">PushCandlestick</a></dt>
 <dd>
@@ -16678,6 +17017,8 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>&nbsp;</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/Deposit.html#toString()">toString()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/Deposit.html" title="class in com.longbridge.asset">Deposit</a></dt>
 <dd>&nbsp;</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositDetail.html#toString()">toString()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositDetail.html" title="class in com.longbridge.asset">DepositDetail</a></dt>
+<dd>&nbsp;</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/DepositsResponse.html#toString()">toString()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/DepositsResponse.html" title="class in com.longbridge.asset">DepositsResponse</a></dt>
 <dd>&nbsp;</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/EddaApplication.html#toString()">toString()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/EddaApplication.html" title="class in com.longbridge.asset">EddaApplication</a></dt>
@@ -16695,6 +17036,12 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/TransferStock.html#toString()">toString()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/TransferStock.html" title="class in com.longbridge.asset">TransferStock</a></dt>
 <dd>&nbsp;</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/Withdrawal.html#toString()">toString()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/Withdrawal.html" title="class in com.longbridge.asset">Withdrawal</a></dt>
+<dd>&nbsp;</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalDetail.html#toString()">toString()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalDetail.html" title="class in com.longbridge.asset">WithdrawalDetail</a></dt>
+<dd>&nbsp;</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalProgressStep.html#toString()">toString()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalProgressStep.html" title="class in com.longbridge.asset">WithdrawalProgressStep</a></dt>
+<dd>&nbsp;</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalProgressSubStep.html#toString()">toString()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalProgressSubStep.html" title="class in com.longbridge.asset">WithdrawalProgressSubStep</a></dt>
 <dd>&nbsp;</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalsResponse.html#toString()">toString()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalsResponse.html" title="class in com.longbridge.asset">WithdrawalsResponse</a></dt>
 <dd>&nbsp;</dd>
@@ -18620,6 +18967,25 @@ the order they are declared.</div>
 <div class="block">A withdrawal record</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/Withdrawal.html#%3Cinit%3E()">Withdrawal()</a></span> - Constructor for class com.longbridge.asset.<a href="com/longbridge/asset/Withdrawal.html" title="class in com.longbridge.asset">Withdrawal</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/longbridge/asset/WithdrawalDetail.html" title="class in com.longbridge.asset"><span class="typeNameLink">WithdrawalDetail</span></a> - Class in <a href="com/longbridge/asset/package-summary.html">com.longbridge.asset</a></dt>
+<dd>
+<div class="block">A withdrawal record's details, returned by
+ <a href="com/longbridge/asset/AssetContext.html#getWithdrawalDetail(java.lang.String)"><code>AssetContext.getWithdrawalDetail(String)</code></a>.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalDetail.html#%3Cinit%3E()">WithdrawalDetail()</a></span> - Constructor for class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalDetail.html" title="class in com.longbridge.asset">WithdrawalDetail</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/longbridge/asset/WithdrawalProgressStep.html" title="class in com.longbridge.asset"><span class="typeNameLink">WithdrawalProgressStep</span></a> - Class in <a href="com/longbridge/asset/package-summary.html">com.longbridge.asset</a></dt>
+<dd>
+<div class="block">One step of a withdrawal's progress (applied, reviewed, remitted, ...).</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalProgressStep.html#%3Cinit%3E()">WithdrawalProgressStep()</a></span> - Constructor for class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalProgressStep.html" title="class in com.longbridge.asset">WithdrawalProgressStep</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/longbridge/asset/WithdrawalProgressSubStep.html" title="class in com.longbridge.asset"><span class="typeNameLink">WithdrawalProgressSubStep</span></a> - Class in <a href="com/longbridge/asset/package-summary.html">com.longbridge.asset</a></dt>
+<dd>
+<div class="block">One sub-step of a withdrawal progress step.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/asset/WithdrawalProgressSubStep.html#%3Cinit%3E()">WithdrawalProgressSubStep()</a></span> - Constructor for class com.longbridge.asset.<a href="com/longbridge/asset/WithdrawalProgressSubStep.html" title="class in com.longbridge.asset">WithdrawalProgressSubStep</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/longbridge/asset/WithdrawalsResponse.html" title="class in com.longbridge.asset"><span class="typeNameLink">WithdrawalsResponse</span></a> - Class in <a href="com/longbridge/asset/package-summary.html">com.longbridge.asset</a></dt>
 <dd>

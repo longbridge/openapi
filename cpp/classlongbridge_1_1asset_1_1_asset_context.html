@@ -119,6 +119,10 @@ Public Member Functions</h2></td></tr>
 <tr class="separator:a7ac0411cfe3b113c252b856308d89520"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0544a4afb5d0fcb0adb51910d721a5fc"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlongbridge_1_1asset_1_1_asset_context.html#a0544a4afb5d0fcb0adb51910d721a5fc">withdrawals</a> (const std::optional&lt; <a class="el" href="structlongbridge_1_1asset_1_1_get_withdrawals_options.html">GetWithdrawalsOptions</a> &gt; &amp;opts, <a class="el" href="namespacelongbridge.html#ac08a510ffe531a5eb0ea8dc2238c55dc">AsyncCallback</a>&lt; <a class="el" href="classlongbridge_1_1asset_1_1_asset_context.html">AssetContext</a>, <a class="el" href="structlongbridge_1_1asset_1_1_withdrawals_response.html">WithdrawalsResponse</a> &gt; callback) const</td></tr>
 <tr class="separator:a0544a4afb5d0fcb0adb51910d721a5fc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8b2121f5babe4458db48a133be254e5d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlongbridge_1_1asset_1_1_asset_context.html#a8b2121f5babe4458db48a133be254e5d">deposit_detail</a> (const std::string &amp;id, <a class="el" href="namespacelongbridge.html#ac08a510ffe531a5eb0ea8dc2238c55dc">AsyncCallback</a>&lt; <a class="el" href="classlongbridge_1_1asset_1_1_asset_context.html">AssetContext</a>, <a class="el" href="structlongbridge_1_1asset_1_1_deposit_detail.html">DepositDetail</a> &gt; callback) const</td></tr>
+<tr class="separator:a8b2121f5babe4458db48a133be254e5d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6f0e4a3a83cfc1550195aa515c0acd9d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlongbridge_1_1asset_1_1_asset_context.html#a6f0e4a3a83cfc1550195aa515c0acd9d">withdrawal_detail</a> (const std::string &amp;id, <a class="el" href="namespacelongbridge.html#ac08a510ffe531a5eb0ea8dc2238c55dc">AsyncCallback</a>&lt; <a class="el" href="classlongbridge_1_1asset_1_1_asset_context.html">AssetContext</a>, <a class="el" href="structlongbridge_1_1asset_1_1_withdrawal_detail.html">WithdrawalDetail</a> &gt; callback) const</td></tr>
+<tr class="separator:a6f0e4a3a83cfc1550195aa515c0acd9d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
@@ -323,6 +327,35 @@ Static Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a8b2121f5babe4458db48a133be254e5d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8b2121f5babe4458db48a133be254e5d">&#9670;&nbsp;</a></span>deposit_detail()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void longbridge::asset::AssetContext::deposit_detail </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>id</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacelongbridge.html#ac08a510ffe531a5eb0ea8dc2238c55dc">AsyncCallback</a>&lt; <a class="el" href="classlongbridge_1_1asset_1_1_asset_context.html">AssetContext</a>, <a class="el" href="structlongbridge_1_1asset_1_1_deposit_detail.html">DepositDetail</a> &gt;&#160;</td>
+          <td class="paramname"><em>callback</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Get the details of one deposit record (AP accounts only). <code>id</code> is a deposit record's <code>id</code> (from <code>deposits</code>); unlike the list, the details carry the reviewer's note as the app shows it to the customer (<code>remark</code>; notes meant for staff are dropped), the banks and the fee. An empty <code>id</code> fails before any request with an OpenAPI error code -400001. An <code>id</code> the account has no record of usually fails with the server's own code 203501 (whose message reads like a server error), which a real server error can also return, so it is not proof that the record does not exist; an empty record from the server fails with code -404001. </p>
 
 </div>
 </div>
@@ -566,6 +599,35 @@ Static Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Get stock transfer-out applications (AP accounts only) </p>
+
+</div>
+</div>
+<a id="a6f0e4a3a83cfc1550195aa515c0acd9d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6f0e4a3a83cfc1550195aa515c0acd9d">&#9670;&nbsp;</a></span>withdrawal_detail()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void longbridge::asset::AssetContext::withdrawal_detail </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>id</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacelongbridge.html#ac08a510ffe531a5eb0ea8dc2238c55dc">AsyncCallback</a>&lt; <a class="el" href="classlongbridge_1_1asset_1_1_asset_context.html">AssetContext</a>, <a class="el" href="structlongbridge_1_1asset_1_1_withdrawal_detail.html">WithdrawalDetail</a> &gt;&#160;</td>
+          <td class="paramname"><em>callback</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Get the details of one withdrawal record (AP accounts only). <code>id</code> is a withdrawal record's <code>id</code> (from <code>withdrawals</code>); unlike the list, the details carry the notes shown to the customer (<code>admin_remark</code>, <code>statement_remark</code>), the receiving bank and the progress steps. An empty <code>id</code> fails before any request with an OpenAPI error code -400001. An <code>id</code> the account has no record of usually fails with the server's own code 2031000 (whose message reads "system busy"), which a real server error can also return, so it is not proof that the record does not exist; an empty record from the server fails with code -404001. </p>
 
 </div>
 </div>

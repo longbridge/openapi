@@ -36,6 +36,8 @@
 <a href="#couponorders" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>coupon<wbr/>Orders</span></a>
 <a href="#deposits" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>deposits</span></a>
 <a href="#withdrawals" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>withdrawals</span></a>
+<a href="#depositdetail" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>deposit<wbr/>Detail</span></a>
+<a href="#withdrawaldetail" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>withdrawal<wbr/>Detail</span></a>
 </div></section></div></details></section></section>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Constructors"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
 <h2 class="tsd-anchor-link" id="constructors-1">Constructors<a href="#constructors-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
@@ -267,7 +269,63 @@ The page size is always sent: at most 20, default 20.</p>
 <h4 class="tsd-parameters-title">Parameters</h4>
 <ul class="tsd-parameter-list">
 <li><span><code class="tsd-tag">Optional</code><span class="tsd-kind-parameter">opts</span>: <a href="../interfaces/GetWithdrawalsOptions.html" class="tsd-signature-type tsd-kind-interface">GetWithdrawalsOptions</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></span></li></ul></div>
-<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="WithdrawalsResponse.html" class="tsd-signature-type tsd-kind-class">WithdrawalsResponse</a><span class="tsd-signature-symbol">&gt;</span></h4></div></li></ul></section></section></details></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="WithdrawalsResponse.html" class="tsd-signature-type tsd-kind-class">WithdrawalsResponse</a><span class="tsd-signature-symbol">&gt;</span></h4></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="depositdetail"><span>deposit<wbr/>Detail</span><a href="#depositdetail" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="depositdetail-1"><span class="tsd-kind-call-signature">depositDetail</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">id</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="DepositDetail.html" class="tsd-signature-type tsd-kind-class">DepositDetail</a><span class="tsd-signature-symbol">&gt;</span><a href="#depositdetail-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Get the details of one deposit record</p>
+<p><code>id</code> is a deposit record's <code>id</code> (from <code>deposits</code>). Unlike the list,
+the details carry the reviewer's note as the app shows it to the
+customer (<code>remark</code>; notes meant for staff are dropped), the receiving
+and paying banks and the fee.</p>
+<p>An empty <code>id</code> fails before any request with an OpenAPI error of code
+-400001 (the message reads <code>openapi error: code=-400001: ...</code>). An
+<code>id</code> the account has no record of usually fails with the server's own
+code 203501 (whose message reads like a server error), which a real
+server error can also return, so it is not proof that the record does
+not exist; an empty record from the server fails with code -404001.</p>
+<p>AP accounts only: US data-center accounts get a region error.</p>
+<h4 id="example-9" class="tsd-anchor-link">Example<a href="#example-9" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4>
+<pre><code class="javascript"><span class="hl-3">const</span><span class="hl-1"> { </span><span class="hl-6">OAuth</span><span class="hl-1">, </span><span class="hl-6">Config</span><span class="hl-1">, </span><span class="hl-6">AssetContext</span><span class="hl-1"> } = </span><span class="hl-0">require</span><span class="hl-1">(</span><span class="hl-2">&#39;longbridge&#39;</span><span class="hl-1">)</span><br/><br/><span class="hl-3">const</span><span class="hl-1"> </span><span class="hl-6">oauth</span><span class="hl-1"> = </span><span class="hl-7">await</span><span class="hl-1"> </span><span class="hl-8">OAuth</span><span class="hl-1">.</span><span class="hl-0">build</span><span class="hl-1">(</span><span class="hl-2">&#39;your-client-id&#39;</span><span class="hl-1">, (</span><span class="hl-8">_</span><span class="hl-1">, </span><span class="hl-8">url</span><span class="hl-1">) </span><span class="hl-3">=&gt;</span><span class="hl-1"> </span><span class="hl-8">console</span><span class="hl-1">.</span><span class="hl-0">log</span><span class="hl-1">(</span><span class="hl-2">&#39;Visit:&#39;</span><span class="hl-1">, </span><span class="hl-8">url</span><span class="hl-1">));</span><br/><span class="hl-3">const</span><span class="hl-1"> </span><span class="hl-6">ctx</span><span class="hl-1"> = </span><span class="hl-8">AssetContext</span><span class="hl-1">.</span><span class="hl-0">new</span><span class="hl-1">(</span><span class="hl-8">Config</span><span class="hl-1">.</span><span class="hl-0">fromOAuth</span><span class="hl-1">(</span><span class="hl-8">oauth</span><span class="hl-1">));</span><br/><span class="hl-3">const</span><span class="hl-1"> </span><span class="hl-6">detail</span><span class="hl-1"> = </span><span class="hl-7">await</span><span class="hl-1"> </span><span class="hl-8">ctx</span><span class="hl-1">.</span><span class="hl-0">depositDetail</span><span class="hl-1">(</span><span class="hl-2">&#39;2275166&#39;</span><span class="hl-1">);</span><br/><span class="hl-8">console</span><span class="hl-1">.</span><span class="hl-0">log</span><span class="hl-1">(</span><span class="hl-8">detail</span><span class="hl-1">.</span><span class="hl-8">remark</span><span class="hl-1">);</span>
+</code><button type="button">Copy</button></pre>
+
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">id</span>: <span class="tsd-signature-type">string</span></span></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="DepositDetail.html" class="tsd-signature-type tsd-kind-class">DepositDetail</a><span class="tsd-signature-symbol">&gt;</span></h4></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="withdrawaldetail"><span>withdrawal<wbr/>Detail</span><a href="#withdrawaldetail" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="withdrawaldetail-1"><span class="tsd-kind-call-signature">withdrawalDetail</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">id</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="WithdrawalDetail.html" class="tsd-signature-type tsd-kind-class">WithdrawalDetail</a><span class="tsd-signature-symbol">&gt;</span><a href="#withdrawaldetail-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Get the details of one withdrawal record</p>
+<p><code>id</code> is a withdrawal record's <code>id</code> (from <code>withdrawals</code>). Unlike the
+list, the details carry the notes shown to the customer
+(<code>adminRemark</code>, <code>statementRemark</code>), the receiving bank and the
+progress steps.</p>
+<p>An empty <code>id</code> fails before any request with an OpenAPI error of code
+-400001 (the message reads <code>openapi error: code=-400001: ...</code>). An
+<code>id</code> the account has no record of usually fails with the server's own
+code 2031000 (whose message reads &quot;system busy&quot;), which a real server
+error can also return, so it is not proof that the record does not
+exist; an empty record from the server fails with code -404001.</p>
+<p>AP accounts only: US data-center accounts get a region error.</p>
+<h4 id="example-10" class="tsd-anchor-link">Example<a href="#example-10" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4>
+<pre><code class="javascript"><span class="hl-3">const</span><span class="hl-1"> { </span><span class="hl-6">OAuth</span><span class="hl-1">, </span><span class="hl-6">Config</span><span class="hl-1">, </span><span class="hl-6">AssetContext</span><span class="hl-1"> } = </span><span class="hl-0">require</span><span class="hl-1">(</span><span class="hl-2">&#39;longbridge&#39;</span><span class="hl-1">)</span><br/><br/><span class="hl-3">const</span><span class="hl-1"> </span><span class="hl-6">oauth</span><span class="hl-1"> = </span><span class="hl-7">await</span><span class="hl-1"> </span><span class="hl-8">OAuth</span><span class="hl-1">.</span><span class="hl-0">build</span><span class="hl-1">(</span><span class="hl-2">&#39;your-client-id&#39;</span><span class="hl-1">, (</span><span class="hl-8">_</span><span class="hl-1">, </span><span class="hl-8">url</span><span class="hl-1">) </span><span class="hl-3">=&gt;</span><span class="hl-1"> </span><span class="hl-8">console</span><span class="hl-1">.</span><span class="hl-0">log</span><span class="hl-1">(</span><span class="hl-2">&#39;Visit:&#39;</span><span class="hl-1">, </span><span class="hl-8">url</span><span class="hl-1">));</span><br/><span class="hl-3">const</span><span class="hl-1"> </span><span class="hl-6">ctx</span><span class="hl-1"> = </span><span class="hl-8">AssetContext</span><span class="hl-1">.</span><span class="hl-0">new</span><span class="hl-1">(</span><span class="hl-8">Config</span><span class="hl-1">.</span><span class="hl-0">fromOAuth</span><span class="hl-1">(</span><span class="hl-8">oauth</span><span class="hl-1">));</span><br/><span class="hl-3">const</span><span class="hl-1"> </span><span class="hl-6">detail</span><span class="hl-1"> = </span><span class="hl-7">await</span><span class="hl-1"> </span><span class="hl-8">ctx</span><span class="hl-1">.</span><span class="hl-0">withdrawalDetail</span><span class="hl-1">(</span><span class="hl-2">&#39;88&#39;</span><span class="hl-1">);</span><br/><span class="hl-8">console</span><span class="hl-1">.</span><span class="hl-0">log</span><span class="hl-1">(</span><span class="hl-8">detail</span><span class="hl-1">.</span><span class="hl-8">adminRemark</span><span class="hl-1">, </span><span class="hl-8">detail</span><span class="hl-1">.</span><span class="hl-8">progress</span><span class="hl-1">);</span>
+</code><button type="button">Copy</button></pre>
+
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">id</span>: <span class="tsd-signature-type">string</span></span></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="WithdrawalDetail.html" class="tsd-signature-type tsd-kind-class">WithdrawalDetail</a><span class="tsd-signature-symbol">&gt;</span></h4></div></li></ul></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
@@ -352,7 +410,23 @@ The page size is always sent: at most 20, default 20.</p>
 <ul>
 <li><a href="#example-7"><span>Example</span></a></li></ul></li></ul></li></ul></li></ul><a href="#withdrawals"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>withdrawals</span></a>
 <ul>
-<li><a href="#example-8"><span>Example</span></a></li></ul></div></details></div></details></div>
+<li>
+<ul>
+<li>
+<ul>
+<li>
+<ul>
+<li><a href="#example-8"><span>Example</span></a></li></ul></li></ul></li></ul></li></ul><a href="#depositdetail"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>deposit<wbr/>Detail</span></a>
+<ul>
+<li>
+<ul>
+<li>
+<ul>
+<li>
+<ul>
+<li><a href="#example-9"><span>Example</span></a></li></ul></li></ul></li></ul></li></ul><a href="#withdrawaldetail"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>withdrawal<wbr/>Detail</span></a>
+<ul>
+<li><a href="#example-10"><span>Example</span></a></li></ul></div></details></div></details></div>
 <div class="site-menu">
 <nav class="tsd-navigation"><a href="../modules.html">Longbridge OpenAPI SDK</a>
 <ul class="tsd-small-nested-navigation" id="tsd-nav-container">
