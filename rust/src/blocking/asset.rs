@@ -5,12 +5,12 @@ use tokio::sync::mpsc;
 use crate::{
     Config, Result,
     asset::{
-        AssetContext, BankCard, CouponOrder, CouponOrderType, CouponsResponse, DepositsResponse,
-        EddaApplication, GetCouponsOptions, GetDepositsOptions, GetRewardRecordsOptions,
-        GetStatementListOptions, GetStatementListResponse, GetStatementOptions,
-        GetStatementResponse, GetStockTransfersInOptions, GetStockTransfersOutOptions,
-        GetWithdrawalsOptions, RewardRecordsResponse, StockTransferInResponse, StockTransferOut,
-        WithdrawalsResponse,
+        AssetContext, BankCard, CouponOrder, CouponOrderType, CouponsResponse, DepositDetail,
+        DepositsResponse, EddaApplication, GetCouponsOptions, GetDepositsOptions,
+        GetRewardRecordsOptions, GetStatementListOptions, GetStatementListResponse,
+        GetStatementOptions, GetStatementResponse, GetStockTransfersInOptions,
+        GetStockTransfersOutOptions, GetWithdrawalsOptions, RewardRecordsResponse,
+        StockTransferInResponse, StockTransferOut, WithdrawalDetail, WithdrawalsResponse,
     },
     blocking::runtime::BlockingRuntime,
 };
@@ -163,5 +163,19 @@ impl AssetContextSync {
         let options = options.into();
         self.rt
             .call(move |ctx| async move { ctx.withdrawals(options).await })
+    }
+
+    /// Get the details of one deposit record
+    pub fn deposit_detail(&self, id: impl Into<String>) -> Result<DepositDetail> {
+        let id = id.into();
+        self.rt
+            .call(move |ctx| async move { ctx.deposit_detail(id).await })
+    }
+
+    /// Get the details of one withdrawal record
+    pub fn withdrawal_detail(&self, id: impl Into<String>) -> Result<WithdrawalDetail> {
+        let id = id.into();
+        self.rt
+            .call(move |ctx| async move { ctx.withdrawal_detail(id).await })
     }
 }

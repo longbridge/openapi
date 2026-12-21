@@ -5,10 +5,11 @@ use pyo3::prelude::*;
 
 use crate::{
     asset::types::{
-        BankCard, CouponOrder, CouponOrderType, CouponsResponse, DepositState, DepositsResponse,
-        EddaApplication, GetStatementListResponse, GetStatementResponse, RewardRecordsResponse,
-        RewardType, StatementType, StockTransferInResponse, StockTransferInState, StockTransferOut,
-        StockTransferOutState, WithdrawalsResponse,
+        BankCard, CouponOrder, CouponOrderType, CouponsResponse, DepositDetail, DepositState,
+        DepositsResponse, EddaApplication, GetStatementListResponse, GetStatementResponse,
+        RewardRecordsResponse, RewardType, StatementType, StockTransferInResponse,
+        StockTransferInState, StockTransferOut, StockTransferOutState, WithdrawalDetail,
+        WithdrawalsResponse,
     },
     config::Config,
     error::ErrorNewType,
@@ -322,5 +323,34 @@ impl AssetContext {
     ) -> PyResult<WithdrawalsResponse> {
         let opts = withdrawals_options(page, size, start, end);
         self.ctx.withdrawals(opts).map_err(ErrorNewType)?.try_into()
+    }
+
+    /// Get the details of one deposit record. `id` is a deposit record's
+    /// `id` (from `deposits`). AP accounts only. An empty `id` raises
+    /// `OpenApiException` with code -400001 before any request. An `id` the
+    /// account has no record of usually raises it with the server's own code
+    /// 203501 (whose message reads like a server error), which a real server
+    /// error can also return, so it is not proof that the record does not
+    /// exist; an empty record from the server raises it with code -404001.
+    fn deposit_detail(&self, id: String) -> PyResult<DepositDetail> {
+        self.ctx
+            .deposit_detail(id)
+            .map_err(ErrorNewType)?
+            .try_into()
+    }
+
+    /// Get the details of one withdrawal record. `id` is a withdrawal
+    /// record's `id` (from `withdrawals`). AP accounts only. An empty `id`
+    /// raises `OpenApiException` with code -400001 before any request. An
+    /// `id` the account has no record of usually raises it with the server's
+    /// own code 2031000 (whose message reads "system busy"), which a real
+    /// server error can also return, so it is not proof that the record does
+    /// not exist; an empty record from the server raises it with code
+    /// -404001.
+    fn withdrawal_detail(&self, id: String) -> PyResult<WithdrawalDetail> {
+        self.ctx
+            .withdrawal_detail(id)
+            .map_err(ErrorNewType)?
+            .try_into()
     }
 }

@@ -392,3 +392,41 @@ pub unsafe extern "system" fn Java_com_longbridge_SdkNative_assetContextWithdraw
         Ok(())
     })
 }
+
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_com_longbridge_SdkNative_assetContextDepositDetail(
+    mut env: JNIEnv,
+    _class: JClass,
+    context: i64,
+    id: JObject,
+    callback: JObject,
+) {
+    jni_result(&mut env, (), |env| {
+        let context = &*(context as *const ContextObj);
+        let __owned_ctx = context.ctx.clone();
+        let id: String = FromJValue::from_jvalue(env, id.into())?;
+        async_util::execute(env, callback, async move {
+            Ok(__owned_ctx.deposit_detail(id).await?)
+        })?;
+        Ok(())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_com_longbridge_SdkNative_assetContextWithdrawalDetail(
+    mut env: JNIEnv,
+    _class: JClass,
+    context: i64,
+    id: JObject,
+    callback: JObject,
+) {
+    jni_result(&mut env, (), |env| {
+        let context = &*(context as *const ContextObj);
+        let __owned_ctx = context.ctx.clone();
+        let id: String = FromJValue::from_jvalue(env, id.into())?;
+        async_util::execute(env, callback, async move {
+            Ok(__owned_ctx.withdrawal_detail(id).await?)
+        })?;
+        Ok(())
+    })
+}

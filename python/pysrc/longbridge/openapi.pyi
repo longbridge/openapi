@@ -15372,6 +15372,429 @@ class WithdrawalsResponse:
     next page may hold more
     """
 
+class DepositDetail:
+    """
+    A deposit record's details
+
+    Returned by ``deposit_detail``. Like ``Deposit``, the receipt images uploaded with the deposit are not modelled; only their number is (``voucher_count``).
+
+    ``remark`` is the reviewer's note (for example why a deposit was rejected) only as the Longbridge app shows it to the customer: the server also returns notes meant for staff, and those are dropped while decoding, so the record never carries them.
+    """
+
+    id: str
+    """
+    Record ID
+    """
+
+    order_id: str
+    """
+    Order ID
+    """
+
+    bill_id: str
+    """
+    Bill ID
+    """
+
+    created_at: Optional[datetime]
+    """
+    Created time
+    """
+
+    updated_at: Optional[datetime]
+    """
+    Updated time
+    """
+
+    account_at: Optional[datetime]
+    """
+    Time the deposit was credited to the account
+    """
+
+    currency: str
+    """
+    Currency
+    """
+
+    amount: Optional[Decimal]
+    """
+    Notified (applied) amount
+    """
+
+    receivable_amount: Optional[Decimal]
+    """
+    Received amount (``0`` = not received yet)
+    """
+
+    fee: Optional[Decimal]
+    """
+    Fee
+    """
+
+    state: str
+    """
+    State text, as returned by the server
+    """
+
+    state_code: Type[DepositState]
+    """
+    State code
+    """
+
+    state_code_raw: Optional[int]
+    """
+    The server's numeric code of ``state_code``, also when it is a code this SDK does not know (``state_code`` is then ``Unknown``); ``None`` when the value is missing or is not a code
+    """
+
+    sub_state_code: int
+    """
+    Sub-state code, as returned by the server
+    """
+
+    remark: Optional[str]
+    """
+    The reviewer's note on the deposit (e.g. why it was rejected), trimmed, as the Longbridge app shows it to the customer: present only when the server marks it customer-visible, the deposit is not credited, and the note is not blank; ``None`` otherwise
+    """
+
+    client_to_see_remark: bool
+    """
+    Whether the server marks the reviewer's note customer-visible (the app also hides it once the deposit is credited; see ``remark``)
+    """
+
+    bank_operation_type_id: str
+    """
+    Deposit method ID
+    """
+
+    bank_operation_type_name: str
+    """
+    Deposit method name
+    """
+
+    reference_no: str
+    """
+    Reference number
+    """
+
+    channel_serial_no: str
+    """
+    Serial number of the payment channel
+    """
+
+    can_cancel: bool
+    """
+    Whether the deposit can still be cancelled
+    """
+
+    can_reminder: bool
+    """
+    Whether a reminder can be sent for the deposit
+    """
+
+    account_channel: str
+    """
+    Account channel
+    """
+
+    account_no: str
+    """
+    Securities account number
+    """
+
+    lb_bank_name: str
+    """
+    Name of the receiving (Longbridge) bank
+    """
+
+    lb_bank_account: str
+    """
+    Account number at the receiving (Longbridge) bank
+    """
+
+    lb_bank_code: str
+    """
+    Code of the receiving (Longbridge) bank
+    """
+
+    lb_bank_addr: str
+    """
+    Address of the receiving (Longbridge) bank
+    """
+
+    lb_bank_user_name: str
+    """
+    Account holder name at the receiving (Longbridge) bank
+    """
+
+    fps_account: str
+    """
+    FPS account
+    """
+
+    to_bank_id: str
+    """
+    ID of the receiving bank
+    """
+
+    to_bank_name: str
+    """
+    Name of the receiving bank
+    """
+
+    user_bank_name: str
+    """
+    Name of the paying bank
+    """
+
+    user_bank_account: str
+    """
+    Account number at the paying bank, as returned by the server
+    """
+
+    user_bank_swift_code: str
+    """
+    SWIFT code of the paying bank
+    """
+
+    user_card_id: str
+    """
+    ID of the paying bank card
+    """
+
+    ant_user_bank_name: str
+    """
+    Name of the paying bank (Ant Bank deposits)
+    """
+
+    modify_fields: List[str]
+    """
+    Fields the customer is asked to correct, as returned by the server
+    """
+
+    need_modify_field_type: int
+    """
+    Kind of correction requested, as returned by the server
+    """
+
+    voucher_count: int
+    """
+    Number of receipts uploaded with the deposit
+    """
+
+class WithdrawalProgressSubStep:
+    """
+    One sub-step of a withdrawal progress step
+    """
+
+    node: str
+    """
+    Node key, as returned by the server
+    """
+
+    title: str
+    """
+    Title
+    """
+
+    time: Optional[datetime]
+    """
+    Time the sub-step happened
+    """
+
+class WithdrawalProgressStep:
+    """
+    One step of a withdrawal's progress (applied, reviewed, remitted, ...)
+    """
+
+    node: str
+    """
+    Node key, as returned by the server
+    """
+
+    phase: str
+    """
+    Phase, as returned by the server
+    """
+
+    title: str
+    """
+    Title
+    """
+
+    desc: str
+    """
+    Description
+    """
+
+    state: int
+    """
+    State code of the step, as returned by the server
+    """
+
+    time: Optional[datetime]
+    """
+    Time the step happened
+    """
+
+    estimate_time: Optional[datetime]
+    """
+    Estimated time of the step, when it has not happened yet
+    """
+
+    estimate_desc: str
+    """
+    Description of the estimate
+    """
+
+    sub_steps: List[WithdrawalProgressSubStep]
+    """
+    Sub-steps (the server's ``sub_items``)
+    """
+
+class WithdrawalDetail:
+    """
+    A withdrawal record's details
+
+    Returned by ``withdrawal_detail``. The payee's name and postal address (the server's ``name``, ``bank_account_name`` and ``payee_address``) and the history of payee-card changes (``records``, ``to_be_changed_card``) are not modelled: like the other account APIs, the SDK leaves out the holder's personal details.
+
+    ``admin_remark`` and ``statement_remark`` are the notes the Longbridge app shows the customer on the withdrawal's detail page.
+    """
+
+    id: str
+    """
+    Record ID
+    """
+
+    order_id: str
+    """
+    Order ID
+    """
+
+    external_order_no: str
+    """
+    External order number
+    """
+
+    created_at: Optional[datetime]
+    """
+    Created time
+    """
+
+    updated_at: Optional[datetime]
+    """
+    Updated time
+    """
+
+    currency: str
+    """
+    Currency
+    """
+
+    amount: Optional[Decimal]
+    """
+    Applied amount
+    """
+
+    fee: Optional[Decimal]
+    """
+    Fee
+    """
+
+    mmf_fee: Optional[Decimal]
+    """
+    Money-market fund fee
+    """
+
+    settlement: str
+    """
+    Settlement, as returned by the server
+    """
+
+    state_code: Type[WithdrawalState]
+    """
+    State code (the server's ``state``)
+    """
+
+    state_code_raw: Optional[int]
+    """
+    The server's numeric code of ``state_code``, also when it is a code this SDK does not know (``state_code`` is then ``Unknown``); ``None`` when the value is missing or is not a code
+    """
+
+    state_description: str
+    """
+    State display text, as returned by the server
+    """
+
+    admin_remark: str
+    """
+    Note on the withdrawal from Longbridge, shown to the customer in the app
+    """
+
+    statement_remark: str
+    """
+    Note on the withdrawal's statement, shown to the customer in the app
+    """
+
+    apply_type: int
+    """
+    Application type, as returned by the server
+    """
+
+    payment_method: str
+    """
+    Payment method, as returned by the server
+    """
+
+    account_channel: str
+    """
+    Account channel
+    """
+
+    securities_account: str
+    """
+    Securities account number
+    """
+
+    card_id: str
+    """
+    ID of the receiving bank card
+    """
+
+    bank: str
+    """
+    Name of the receiving bank
+    """
+
+    bank_en: str
+    """
+    English name of the receiving bank
+    """
+
+    account: str
+    """
+    Receiving bank account number, as returned by the server
+    """
+
+    swift_code: str
+    """
+    SWIFT code of the receiving bank
+    """
+
+    can_edit_address: bool
+    """
+    Whether the payee address can still be edited
+    """
+
+    can_edit_card: bool
+    """
+    Whether the receiving card can still be changed
+    """
+
+    progress: List[WithdrawalProgressStep]
+    """
+    Progress steps, in order
+    """
+
 class AssetContext:
     """
     Asset context
@@ -15771,6 +16194,94 @@ class AssetContext:
                 resp = ctx.withdrawals()
                 for withdrawal in resp.list:
                     print(withdrawal.amount, withdrawal.state)
+        """
+        ...
+
+    def deposit_detail(self, id: str) -> DepositDetail:
+        """
+        Get the details of one deposit record
+
+        ``id`` is a deposit record's ``id`` (from ``deposits``). Unlike the list, the details carry the reviewer's note
+        as the app shows it to the customer (``DepositDetail.remark``; notes
+        meant for staff are dropped), the receiving and paying banks and the
+        fee.
+
+        An empty ``id`` raises ``OpenApiException`` with code ``-400001`` before
+        any request. An ``id`` the account has no record of usually raises
+        ``OpenApiException`` with the server's own code ``203501`` (whose
+        message reads like a server error), which a real server error can also
+        return, so it is not proof that the record does not exist; an empty
+        record from the server raises it with code ``-404001``.
+
+        AP accounts only: US data-center accounts get a region error.
+
+        Path: ``GET /v1/account/deposits/{id}``
+
+        Args:
+            id: Deposit record ID
+
+        Returns:
+            DepositDetail
+
+        Examples:
+            ::
+
+                from longbridge.openapi import OAuthBuilder, AssetContext, Config
+
+                oauth = OAuthBuilder("your-client-id").build(
+                    lambda url: print("Visit:", url)
+                )
+                config = Config.from_oauth(oauth)
+                ctx = AssetContext(config)
+
+                resp = ctx.deposits()
+                if resp.items:
+                    detail = ctx.deposit_detail(resp.items[0].id)
+                    print(detail)
+        """
+        ...
+
+    def withdrawal_detail(self, id: str) -> WithdrawalDetail:
+        """
+        Get the details of one withdrawal record
+
+        ``id`` is a withdrawal record's ``id`` (from ``withdrawals``). Unlike the list, the details carry the notes shown to the
+        customer (``WithdrawalDetail.admin_remark``,
+        ``WithdrawalDetail.statement_remark``), the receiving bank and the
+        progress steps.
+
+        An empty ``id`` raises ``OpenApiException`` with code ``-400001`` before
+        any request. An ``id`` the account has no record of usually raises
+        ``OpenApiException`` with the server's own code ``2031000`` (whose
+        message reads "system busy"), which a real server error can also
+        return, so it is not proof that the record does not exist; an empty
+        record from the server raises it with code ``-404001``.
+
+        AP accounts only: US data-center accounts get a region error.
+
+        Path: ``GET /v1/account/withdrawals/{id}``
+
+        Args:
+            id: Withdrawal record ID
+
+        Returns:
+            WithdrawalDetail
+
+        Examples:
+            ::
+
+                from longbridge.openapi import OAuthBuilder, AssetContext, Config
+
+                oauth = OAuthBuilder("your-client-id").build(
+                    lambda url: print("Visit:", url)
+                )
+                config = Config.from_oauth(oauth)
+                ctx = AssetContext(config)
+
+                resp = ctx.withdrawals()
+                if resp.list:
+                    detail = ctx.withdrawal_detail(resp.list[0].id)
+                    print(detail)
         """
         ...
 
@@ -16232,6 +16743,100 @@ class AsyncAssetContext:
                     resp = await ctx.withdrawals()
                     for withdrawal in resp.list:
                         print(withdrawal.amount, withdrawal.state)
+
+                asyncio.run(main())
+        """
+        ...
+
+    def deposit_detail(self, id: str) -> Awaitable[DepositDetail]:
+        """
+        Get the details of one deposit record
+
+        ``id`` is a deposit record's ``id`` (from ``deposits``). Unlike the list, the details carry the reviewer's note
+        as the app shows it to the customer (``DepositDetail.remark``; notes
+        meant for staff are dropped), the receiving and paying banks and the
+        fee.
+
+        An empty ``id`` raises ``OpenApiException`` with code ``-400001`` before
+        any request. An ``id`` the account has no record of usually raises
+        ``OpenApiException`` with the server's own code ``203501`` (whose
+        message reads like a server error), which a real server error can also
+        return, so it is not proof that the record does not exist; an empty
+        record from the server raises it with code ``-404001``.
+
+        AP accounts only: US data-center accounts get a region error. Returns an awaitable.
+
+        Path: ``GET /v1/account/deposits/{id}``
+
+        Args:
+            id: Deposit record ID
+
+        Returns:
+            DepositDetail
+
+        Examples:
+            ::
+
+                import asyncio
+                from longbridge.openapi import OAuthBuilder, Config, AsyncAssetContext
+
+                async def main():
+                    oauth = await OAuthBuilder("your-client-id").build_async(
+                        lambda url: print("Visit:", url)
+                    )
+                    config = Config.from_oauth(oauth)
+                    ctx = AsyncAssetContext.create(config)
+                    resp = await ctx.deposits()
+                    if resp.items:
+                        detail = await ctx.deposit_detail(resp.items[0].id)
+                        print(detail)
+
+                asyncio.run(main())
+        """
+        ...
+
+    def withdrawal_detail(self, id: str) -> Awaitable[WithdrawalDetail]:
+        """
+        Get the details of one withdrawal record
+
+        ``id`` is a withdrawal record's ``id`` (from ``withdrawals``). Unlike the list, the details carry the notes shown to the
+        customer (``WithdrawalDetail.admin_remark``,
+        ``WithdrawalDetail.statement_remark``), the receiving bank and the
+        progress steps.
+
+        An empty ``id`` raises ``OpenApiException`` with code ``-400001`` before
+        any request. An ``id`` the account has no record of usually raises
+        ``OpenApiException`` with the server's own code ``2031000`` (whose
+        message reads "system busy"), which a real server error can also
+        return, so it is not proof that the record does not exist; an empty
+        record from the server raises it with code ``-404001``.
+
+        AP accounts only: US data-center accounts get a region error. Returns an awaitable.
+
+        Path: ``GET /v1/account/withdrawals/{id}``
+
+        Args:
+            id: Withdrawal record ID
+
+        Returns:
+            WithdrawalDetail
+
+        Examples:
+            ::
+
+                import asyncio
+                from longbridge.openapi import OAuthBuilder, Config, AsyncAssetContext
+
+                async def main():
+                    oauth = await OAuthBuilder("your-client-id").build_async(
+                        lambda url: print("Visit:", url)
+                    )
+                    config = Config.from_oauth(oauth)
+                    ctx = AsyncAssetContext.create(config)
+                    resp = await ctx.withdrawals()
+                    if resp.list:
+                        detail = await ctx.withdrawal_detail(resp.list[0].id)
+                        print(detail)
 
                 asyncio.run(main())
         """
