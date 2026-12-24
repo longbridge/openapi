@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Rust:** `longbridge_httpcli::account::app_id(token)` — the app a token was issued for (`app_id` inside the `sub` claim, else a top-level `app_id`; trimmed, empty values skipped), used by the Hong Kong paper-trading check below.
+
 ### Fixed
 
 - **All SDKs:** the signal APIs (`GET /v1/signals` and `GET /v1/signals/{id}`) are now also refused for Longbridge Hong Kong members using a paper-trading token. Such a token names the account channel `lb_papertrading`, which 5.7.0 left unaffected, so Hong Kong members still got signals through it. A paper-trading channel does not say which region the account belongs to, so it now takes the region from the app the token was issued to: an account counts as Hong Kong when its channel contains `papertrading` (ignoring case and surrounding whitespace) and the token's app id is `longbridge` (the Hong Kong app, ignoring case and surrounding whitespace). The app id is read from `app_id` inside the `sub` claim (a JSON string, as in OAuth tokens), else a top-level `app_id` claim, with empty values skipped; it is exposed as `longbridge_httpcli::account::app_id`. Paper-trading tokens of another app (e.g. `longbridge_sg`) and API-key tokens, which carry no app id, are unaffected, and so is every other channel (`lb_sg`, `lbus`, ...) whatever the app. The rules for `lb` / `lb_hk` and for tokens that name no channel or do not decode are unchanged, as are the error (`-403001`, `longbridge_httpcli::SIGNALS_NOT_AVAILABLE_CODE`) and the paths covered.
