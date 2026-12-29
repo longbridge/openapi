@@ -66,7 +66,9 @@ impl SignalContext {
     ///
     /// Not available for Longbridge Hong Kong accounts: when the access
     /// token's account channel is `lb` or `lb_hk` (ignoring case), or the
-    /// token names no channel or cannot be decoded, this fails without
+    /// token names no channel or cannot be decoded, or it is a paper-trading
+    /// token (a channel containing `papertrading`, e.g. `lb_papertrading`)
+    /// issued to the Hong Kong app (app id `longbridge`), this fails without
     /// sending a request, with an OpenAPI error whose code is
     /// [`SIGNALS_NOT_AVAILABLE_CODE`](longbridge_httpcli::SIGNALS_NOT_AVAILABLE_CODE)
     /// and message
