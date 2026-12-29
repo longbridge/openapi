@@ -1762,6 +1762,8 @@
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#longbridge.openapi.OutsideRTH.OptionPreMarket">OptionPreMarket</a>
     </li>
+    <li class="toctree-l3"><a class="reference internal" href="#longbridge.openapi.OutsideRTH.PreMarketAndOvernight">PreMarketAndOvernight</a>
+    </li>
         </ul>
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#longbridge.openapi.AttachedOrderType">AttachedOrderType</a>
@@ -10254,8 +10256,7 @@ from env if omitted; falls back to
 <p>The signal APIs (<code>/v1/signals</code> and <code>/v1/signals/...</code>) are not
 available for Longbridge Hong Kong accounts: for such a token the call
 raises <code>OpenApiException</code> (kind <code>OpenApi</code>, code <code>-403001</code>,
-message <code>signals are not available for this account. There is no
-alternative; do not retry.</code>) without sending a request. Do not retry.
+message <code>signals are not available for this account. There is no alternative; do not retry.</code>) without sending a request. Do not retry.
 A <code>path</code> that does not start with <code>/</code> is refused for every account.</p>
 
 
@@ -10294,8 +10295,7 @@ client.request("post", "/foo/bar", body={ "foo": 1, "bar": 2 })</code></pre>
 <p>The signal APIs (<code>/v1/signals</code> and <code>/v1/signals/...</code>) are not
 available for Longbridge Hong Kong accounts: for such a token the call
 raises <code>OpenApiException</code> (kind <code>OpenApi</code>, code <code>-403001</code>,
-message <code>signals are not available for this account. There is no
-alternative; do not retry.</code>) without sending a request. Do not retry.
+message <code>signals are not available for this account. There is no alternative; do not retry.</code>) without sending a request. Do not retry.
 A <code>path</code> that does not start with <code>/</code> is refused for every account.</p>
 
 
@@ -41070,7 +41070,55 @@ combination orders)</p>
 
 
 
-        <p>Overnight option</p>
+        <p>Option pre-market</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="longbridge.openapi.OutsideRTH.PreMarketAndOvernight" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">PreMarketAndOvernight</span>
+
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="OutsideRTH (longbridge.openapi.OutsideRTH)" href="#longbridge.openapi.OutsideRTH">OutsideRTH</a></code></p>
+
+
+
+        <p>Option pre-market and overnight</p>
 
 
 
@@ -146090,8 +146138,7 @@ kind</p>
 
     <div class="doc doc-contents ">
 
-        <p>Progress text suitable for direct display, e.g. <code>"Searching the
-web..."</code></p>
+        <p>Progress text suitable for direct display, e.g. <code>"Searching the web..."</code></p>
 
     </div>
 
