@@ -1660,9 +1660,13 @@ typedef enum lb_outside_rth_t {
    */
   OutsideRTHOvernight,
   /**
-   * Overnight option
+   * Option pre-market
    */
   OutsideRTHOptionPreMarket,
+  /**
+   * Option pre-market and overnight
+   */
+  OutsideRTHPreMarketAndOvernight,
 } lb_outside_rth_t;
 
 /**

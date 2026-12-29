@@ -201,9 +201,12 @@ pub enum COutsideRTH {
     /// Overnight
     #[c(remote = "Overnight")]
     OutsideRTHOvernight,
-    /// Overnight option
+    /// Option pre-market
     #[c(remote = "OptionPreMarket")]
     OutsideRTHOptionPreMarket,
+    /// Option pre-market and overnight
+    #[c(remote = "PreMarketAndOvernight")]
+    OutsideRTHPreMarketAndOvernight,
 }
 
 /// Time in force Type
