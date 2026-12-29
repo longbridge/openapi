@@ -200,8 +200,10 @@ pub(crate) enum OutsideRTH {
     AnyTime,
     /// Overnight
     Overnight,
-    /// Overnight option
+    /// Option pre-market
     OptionPreMarket,
+    /// Option pre-market and overnight
+    PreMarketAndOvernight,
 }
 
 /// Attached order type
