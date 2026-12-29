@@ -10,9 +10,10 @@ use crate::{
             GetStockTransfersOutOptions, GetWithdrawalsOptions, StatementType,
         },
         types::{
-            BankCard, CouponOrder, CouponOrderType, CouponsResponse, DepositsResponse,
-            EddaApplication, GetStatementDownloadUrlResponse, GetStatementListResponse,
-            RewardRecordsResponse, StockTransferInResponse, StockTransferOut, WithdrawalsResponse,
+            BankCard, CouponOrder, CouponOrderType, CouponsResponse, DepositDetail,
+            DepositsResponse, EddaApplication, GetStatementDownloadUrlResponse,
+            GetStatementListResponse, RewardRecordsResponse, StockTransferInResponse,
+            StockTransferOut, WithdrawalDetail, WithdrawalsResponse,
         },
     },
     config::Config,
@@ -329,6 +330,76 @@ impl AssetContext {
     ) -> Result<WithdrawalsResponse> {
         self.ctx
             .withdrawals(opts.map(Into::into))
+            .await
+            .map_err(ErrorNewType)?
+            .try_into()
+    }
+
+    /// Get the details of one deposit record
+    ///
+    /// `id` is a deposit record's `id` (from `deposits`). Unlike the list,
+    /// the details carry the reviewer's note as the app shows it to the
+    /// customer (`remark`; notes meant for staff are dropped), the receiving
+    /// and paying banks and the fee.
+    ///
+    /// An empty `id` fails before any request with an OpenAPI error of code
+    /// -400001 (the message reads `openapi error: code=-400001: ...`). An
+    /// `id` the account has no record of usually fails with the server's own
+    /// code 203501 (whose message reads like a server error), which a real
+    /// server error can also return, so it is not proof that the record does
+    /// not exist; an empty record from the server fails with code -404001.
+    ///
+    /// AP accounts only: US data-center accounts get a region error.
+    ///
+    /// #### Example
+    ///
+    /// ```javascript
+    /// const { OAuth, Config, AssetContext } = require('longbridge')
+    ///
+    /// const oauth = await OAuth.build('your-client-id', (_, url) => console.log('Visit:', url));
+    /// const ctx = AssetContext.new(Config.fromOAuth(oauth));
+    /// const detail = await ctx.depositDetail('2275166');
+    /// console.log(detail.remark);
+    /// ```
+    #[napi]
+    pub async fn deposit_detail(&self, id: String) -> Result<DepositDetail> {
+        self.ctx
+            .deposit_detail(id)
+            .await
+            .map_err(ErrorNewType)?
+            .try_into()
+    }
+
+    /// Get the details of one withdrawal record
+    ///
+    /// `id` is a withdrawal record's `id` (from `withdrawals`). Unlike the
+    /// list, the details carry the notes shown to the customer
+    /// (`adminRemark`, `statementRemark`), the receiving bank and the
+    /// progress steps.
+    ///
+    /// An empty `id` fails before any request with an OpenAPI error of code
+    /// -400001 (the message reads `openapi error: code=-400001: ...`). An
+    /// `id` the account has no record of usually fails with the server's own
+    /// code 2031000 (whose message reads "system busy"), which a real server
+    /// error can also return, so it is not proof that the record does not
+    /// exist; an empty record from the server fails with code -404001.
+    ///
+    /// AP accounts only: US data-center accounts get a region error.
+    ///
+    /// #### Example
+    ///
+    /// ```javascript
+    /// const { OAuth, Config, AssetContext } = require('longbridge')
+    ///
+    /// const oauth = await OAuth.build('your-client-id', (_, url) => console.log('Visit:', url));
+    /// const ctx = AssetContext.new(Config.fromOAuth(oauth));
+    /// const detail = await ctx.withdrawalDetail('88');
+    /// console.log(detail.adminRemark, detail.progress);
+    /// ```
+    #[napi]
+    pub async fn withdrawal_detail(&self, id: String) -> Result<WithdrawalDetail> {
+        self.ctx
+            .withdrawal_detail(id)
             .await
             .map_err(ErrorNewType)?
             .try_into()

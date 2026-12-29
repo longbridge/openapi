@@ -1507,6 +1507,239 @@ pub struct Withdrawal {
     account_channel: String,
 }
 
+/// A deposit record's details
+///
+/// Returned by `AssetContext.depositDetail`. Like `Deposit`, the receipt
+/// images uploaded with the deposit are not modelled; only their number is
+/// (`voucherCount`).
+///
+/// `remark` is the reviewer's note (for example why a deposit was rejected)
+/// only as the Longbridge app shows it to the customer: the server also
+/// returns notes meant for staff, and those are dropped while decoding, so
+/// the record never carries them.
+#[napi_derive::napi]
+#[derive(Debug, JsObject, Clone)]
+#[js(remote = "longbridge::asset::DepositDetail")]
+pub struct DepositDetail {
+    /// Record ID
+    id: String,
+    /// Order ID
+    order_id: String,
+    /// Bill ID
+    bill_id: String,
+    /// Created time
+    #[js(opt, datetime)]
+    created_at: Option<DateTime<Utc>>,
+    /// Updated time
+    #[js(opt, datetime)]
+    updated_at: Option<DateTime<Utc>>,
+    /// Time the deposit was credited to the account
+    #[js(opt, datetime)]
+    account_at: Option<DateTime<Utc>>,
+    /// Currency
+    currency: String,
+    /// Notified (applied) amount
+    #[js(opt)]
+    amount: Option<Decimal>,
+    /// Received amount (`0` = not received yet)
+    #[js(opt)]
+    receivable_amount: Option<Decimal>,
+    /// Fee
+    #[js(opt)]
+    fee: Option<Decimal>,
+    /// State text, as returned by the server
+    state: String,
+    /// State code
+    state_code: DepositState,
+    /// The server's numeric code of `state_code`, also when it is a code
+    /// this SDK does not know (`state_code` is then `Unknown`); null when the
+    /// value is missing or is not a code
+    #[js(opt)]
+    state_code_raw: Option<i32>,
+    /// Sub-state code, as returned by the server
+    sub_state_code: i32,
+    /// The reviewer's note on the deposit (e.g. why it was rejected),
+    /// trimmed, as the Longbridge app shows it to the customer: present only
+    /// when the server marks it customer-visible, the deposit is
+    /// not credited, and the note is not blank; null otherwise
+    #[js(opt)]
+    remark: Option<String>,
+    /// Whether the server marks the reviewer's note customer-visible (the app
+    /// also hides it once the deposit is credited; see `remark`)
+    client_to_see_remark: bool,
+    /// Deposit method ID
+    bank_operation_type_id: String,
+    /// Deposit method name
+    bank_operation_type_name: String,
+    /// Reference number
+    reference_no: String,
+    /// Serial number of the payment channel
+    channel_serial_no: String,
+    /// Whether the deposit can still be cancelled
+    can_cancel: bool,
+    /// Whether a reminder can be sent for the deposit
+    can_reminder: bool,
+    /// Account channel
+    account_channel: String,
+    /// Securities account number
+    account_no: String,
+    /// Name of the receiving (Longbridge) bank
+    lb_bank_name: String,
+    /// Account number at the receiving (Longbridge) bank
+    lb_bank_account: String,
+    /// Code of the receiving (Longbridge) bank
+    lb_bank_code: String,
+    /// Address of the receiving (Longbridge) bank
+    lb_bank_addr: String,
+    /// Account holder name at the receiving (Longbridge) bank
+    lb_bank_user_name: String,
+    /// FPS account
+    fps_account: String,
+    /// ID of the receiving bank
+    to_bank_id: String,
+    /// Name of the receiving bank
+    to_bank_name: String,
+    /// Name of the paying bank
+    user_bank_name: String,
+    /// Account number at the paying bank, as returned by the server
+    user_bank_account: String,
+    /// SWIFT code of the paying bank
+    user_bank_swift_code: String,
+    /// ID of the paying bank card
+    user_card_id: String,
+    /// Name of the paying bank (Ant Bank deposits)
+    ant_user_bank_name: String,
+    /// Fields the customer is asked to correct, as returned by the server
+    #[js(array)]
+    modify_fields: Vec<String>,
+    /// Kind of correction requested, as returned by the server
+    need_modify_field_type: i32,
+    /// Number of receipts uploaded with the deposit
+    voucher_count: i64,
+}
+
+/// One sub-step of a withdrawal progress step
+#[napi_derive::napi]
+#[derive(Debug, JsObject, Clone)]
+#[js(remote = "longbridge::asset::WithdrawalProgressSubStep")]
+pub struct WithdrawalProgressSubStep {
+    /// Node key, as returned by the server
+    node: String,
+    /// Title
+    title: String,
+    /// Time the sub-step happened
+    #[js(opt, datetime)]
+    time: Option<DateTime<Utc>>,
+}
+
+/// One step of a withdrawal's progress (applied, reviewed, remitted, …)
+#[napi_derive::napi]
+#[derive(Debug, JsObject, Clone)]
+#[js(remote = "longbridge::asset::WithdrawalProgressStep")]
+pub struct WithdrawalProgressStep {
+    /// Node key, as returned by the server
+    node: String,
+    /// Phase, as returned by the server
+    phase: String,
+    /// Title
+    title: String,
+    /// Description
+    desc: String,
+    /// State code of the step, as returned by the server
+    state: i32,
+    /// Time the step happened
+    #[js(opt, datetime)]
+    time: Option<DateTime<Utc>>,
+    /// Estimated time of the step, when it has not happened yet
+    #[js(opt, datetime)]
+    estimate_time: Option<DateTime<Utc>>,
+    /// Description of the estimate
+    estimate_desc: String,
+    /// Sub-steps
+    #[js(array)]
+    sub_steps: Vec<WithdrawalProgressSubStep>,
+}
+
+/// A withdrawal record's details
+///
+/// Returned by `AssetContext.withdrawalDetail`. The payee's name and postal
+/// address (the server's `name`, `bank_account_name` and `payee_address`)
+/// and the history of payee-card changes (`records`, `to_be_changed_card`)
+/// are not modelled: like the other account APIs, the SDK leaves out the
+/// holder's personal details.
+///
+/// `adminRemark` and `statementRemark` are the notes the Longbridge app
+/// shows the customer on the withdrawal's detail page.
+#[napi_derive::napi]
+#[derive(Debug, JsObject, Clone)]
+#[js(remote = "longbridge::asset::WithdrawalDetail")]
+pub struct WithdrawalDetail {
+    /// Record ID
+    id: String,
+    /// Order ID
+    order_id: String,
+    /// External order number
+    external_order_no: String,
+    /// Created time
+    #[js(opt, datetime)]
+    created_at: Option<DateTime<Utc>>,
+    /// Updated time
+    #[js(opt, datetime)]
+    updated_at: Option<DateTime<Utc>>,
+    /// Currency
+    currency: String,
+    /// Applied amount
+    #[js(opt)]
+    amount: Option<Decimal>,
+    /// Fee
+    #[js(opt)]
+    fee: Option<Decimal>,
+    /// Money-market fund fee
+    #[js(opt)]
+    mmf_fee: Option<Decimal>,
+    /// Settlement, as returned by the server
+    settlement: String,
+    /// State code
+    state_code: WithdrawalState,
+    /// The server's numeric code of `state_code`, also when it is a code
+    /// this SDK does not know (`state_code` is then `Unknown`); null when the
+    /// value is missing or is not a code
+    #[js(opt)]
+    state_code_raw: Option<i32>,
+    /// State display text, as returned by the server
+    state_description: String,
+    /// Note on the withdrawal from Longbridge, shown to the customer in the
+    /// app
+    admin_remark: String,
+    /// Note on the withdrawal's statement, shown to the customer in the app
+    statement_remark: String,
+    /// Application type, as returned by the server
+    apply_type: i32,
+    /// Payment method, as returned by the server
+    payment_method: String,
+    /// Account channel
+    account_channel: String,
+    /// Securities account number
+    securities_account: String,
+    /// ID of the receiving bank card
+    card_id: String,
+    /// Name of the receiving bank
+    bank: String,
+    /// English name of the receiving bank
+    bank_en: String,
+    /// Receiving bank account number, as returned by the server
+    account: String,
+    /// SWIFT code of the receiving bank
+    swift_code: String,
+    /// Whether the payee address can still be edited
+    can_edit_address: bool,
+    /// Whether the receiving card can still be changed
+    can_edit_card: bool,
+    /// Progress steps, in order
+    #[js(array)]
+    progress: Vec<WithdrawalProgressStep>,
+}
+
 /// One page of deposit records
 ///
 /// The server also returns a `total`, but it follows the page size rather

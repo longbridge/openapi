@@ -145,6 +145,15 @@ pub const SIGNALS_NOT_AVAILABLE_CODE: i32 = -403001;
 pub const SIGNALS_NOT_AVAILABLE_MESSAGE: &str =
     "signals are not available for this account. There is no alternative; do not retry.";
 
+/// The [`HttpClientError::OpenApi`] code of the error returned, before any
+/// request is sent, when a required argument (such as a record ID) is empty.
+pub const INVALID_ARGUMENT_CODE: i32 = -400001;
+
+/// The [`HttpClientError::OpenApi`] code of the error returned when the
+/// server answers a detail request for a record ID with an empty record: no
+/// record with that ID belongs to the account.
+pub const RECORD_NOT_FOUND_CODE: i32 = -404001;
+
 impl HttpClientError {
     /// The error returned for a signal API called with the token of a
     /// Longbridge Hong Kong account: [`HttpClientError::OpenApi`] with code
@@ -154,6 +163,30 @@ impl HttpClientError {
         Self::OpenApi {
             code: SIGNALS_NOT_AVAILABLE_CODE,
             message: SIGNALS_NOT_AVAILABLE_MESSAGE.to_string(),
+            trace_id: String::new(),
+        }
+    }
+
+    /// The error returned, before any request is sent, when `argument` is
+    /// empty: [`HttpClientError::OpenApi`] with code
+    /// [`INVALID_ARGUMENT_CODE`] and no trace id.
+    pub fn empty_argument(argument: &str) -> Self {
+        Self::OpenApi {
+            code: INVALID_ARGUMENT_CODE,
+            message: format!("{argument} must not be empty"),
+            trace_id: String::new(),
+        }
+    }
+
+    /// The error returned when a detail request for `id` comes back with an
+    /// empty record: [`HttpClientError::OpenApi`] with code
+    /// [`RECORD_NOT_FOUND_CODE`]. `what` names the record (e.g. `deposit`).
+    pub fn record_not_found(what: &str, id: &str) -> Self {
+        Self::OpenApi {
+            code: RECORD_NOT_FOUND_CODE,
+            message: format!(
+                "no {what} record with id {id:?} on this account; use an id from the {what} list"
+            ),
             trace_id: String::new(),
         }
     }

@@ -429,5 +429,29 @@ AssetContext::withdrawals(
     new AsyncCallback<AssetContext, WithdrawalsResponse>(callback));
 }
 
+void
+AssetContext::deposit_detail(
+  const std::string& id,
+  AsyncCallback<AssetContext, DepositDetail> callback) const
+{
+  lb_asset_context_deposit_detail(
+    ctx_,
+    id.c_str(),
+    on_value_result<DepositDetail, lb_deposit_detail_t>,
+    new AsyncCallback<AssetContext, DepositDetail>(callback));
+}
+
+void
+AssetContext::withdrawal_detail(
+  const std::string& id,
+  AsyncCallback<AssetContext, WithdrawalDetail> callback) const
+{
+  lb_asset_context_withdrawal_detail(
+    ctx_,
+    id.c_str(),
+    on_value_result<WithdrawalDetail, lb_withdrawal_detail_t>,
+    new AsyncCallback<AssetContext, WithdrawalDetail>(callback));
+}
+
 } // namespace asset
 } // namespace longbridge
