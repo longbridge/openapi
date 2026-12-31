@@ -4,10 +4,11 @@
 //! signed-in account (`account_channel`, e.g. `lb`) as a query parameter, as
 //! the Longbridge app and MCP server send it, and some APIs are not offered to
 //! Longbridge Hong Kong accounts (see [`is_hong_kong_account`] and
-//! [`is_signals_request`]). The channel is read from the access token, which is
-//! a JWT for both API-key and OAuth sessions (an API-key token carries a
-//! prefix such as `hk_m_` on its header segment). The payload is only
-//! decoded, never verified: the gateway remains the authority on the token.
+//! [`is_signals_request`]). The channel, and for OAuth sessions the app id,
+//! are read from the access token, which is a JWT for both API-key and OAuth
+//! sessions (an API-key token carries a prefix such as `hk_m_` on its header
+//! segment). The payload is only decoded, never verified: the gateway remains
+//! the authority on the token.
 
 use percent_encoding::percent_decode_str;
 use reqwest::Url;
@@ -21,6 +22,41 @@ const DEFAULT_ACCOUNT_CHANNEL: &str = "lb";
 /// case-insensitively.
 const HONG_KONG_ACCOUNT_CHANNELS: &[&str] = &["lb", "lb_hk"];
 
+/// The part of an account channel (compared case-insensitively) that marks a
+/// paper-trading account, e.g. `lb_papertrading`. Such a channel does not say
+/// which region the account belongs to; the app the token was issued to does.
+const PAPER_TRADING_CHANNEL_MARKER: &str = "papertrading";
+
+/// The app id of the Longbridge Hong Kong app, compared case-insensitively.
+/// A paper-trading token issued to it belongs to a Hong Kong member.
+const HONG_KONG_APP_ID: &str = "longbridge";
+
+/// The claims of an access token: the JSON object in its payload, or `None`
+/// when the token is not a decodable JWT. A `Bearer ` prefix is ignored.
+fn claims(token: &str) -> Option<Value> {
+    let token = token.strip_prefix("Bearer ").unwrap_or(token);
+    let payload = token.split('.').nth(1)?;
+    let claims: Value = serde_json::from_slice(&base64_decode(payload)?).ok()?;
+    claims.is_object().then_some(claims)
+}
+
+/// A string claim value with surrounding whitespace trimmed, or `None` when
+/// it is not a string or is empty.
+fn non_empty(value: &Value) -> Option<String> {
+    value
+        .as_str()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned)
+}
+
+/// The non-empty claim `name` inside the `sub` claim, which OAuth tokens
+/// carry as a JSON string.
+fn sub_claim(claims: &Value, name: &str) -> Option<String> {
+    let sub: Value = serde_json::from_str(claims.get("sub")?.as_str()?).ok()?;
+    non_empty(sub.get(name)?)
+}
+
 /// The account channel of an access token, or `None` when the token is not a
 /// decodable JWT.
 ///
@@ -31,44 +67,54 @@ const HONG_KONG_ACCOUNT_CHANNELS: &[&str] = &["lb", "lb_hk"];
 /// payload may use the base64url or the standard base64 alphabet, with or
 /// without padding.
 pub fn account_channel(token: &str) -> Option<String> {
-    let token = token.strip_prefix("Bearer ").unwrap_or(token);
-    let payload = token.split('.').nth(1)?;
-    let claims: Value = serde_json::from_slice(&base64_decode(payload)?).ok()?;
-    if !claims.is_object() {
-        return None;
-    }
-    let non_empty = |v: &Value| {
-        v.as_str()
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .map(str::to_owned)
-    };
-    let from_sub = || {
-        let sub: Value = serde_json::from_str(claims.get("sub")?.as_str()?).ok()?;
-        non_empty(sub.get("account_channel")?)
-    };
+    let claims = claims(token)?;
     Some(
         claims
             .get("ac")
             .and_then(non_empty)
-            .or_else(from_sub)
+            .or_else(|| sub_claim(&claims, "account_channel"))
             .or_else(|| claims.get("account_channel").and_then(non_empty))
             .unwrap_or_else(|| DEFAULT_ACCOUNT_CHANNEL.to_string()),
     )
+}
+
+/// The id of the app an access token was issued to (e.g. `longbridge`), or
+/// `None` when the token is not a decodable JWT or names no app.
+///
+/// Read from `app_id` inside the `sub` claim (a JSON string, as OAuth tokens
+/// carry it), else a top-level `app_id` claim, with surrounding whitespace
+/// trimmed and empty values skipped. API-key tokens name no app. A `Bearer `
+/// prefix is ignored, and the payload is decoded as for [`account_channel`].
+pub fn app_id(token: &str) -> Option<String> {
+    let claims = claims(token)?;
+    sub_claim(&claims, "app_id").or_else(|| claims.get("app_id").and_then(non_empty))
 }
 
 /// Whether an access token belongs to a Longbridge Hong Kong account.
 ///
 /// True when its [`account_channel`] is `lb` or `lb_hk`, ignoring case and
 /// surrounding whitespace, and also when the token names no channel or
-/// cannot be decoded. Any other channel (`lb_sg`, `lbus`, `lb_papertrading`,
-/// ...) is not a Hong Kong account.
+/// cannot be decoded. A paper-trading channel (one containing
+/// `papertrading`, ignoring case, e.g. `lb_papertrading`) does not name a
+/// region, so it is a Hong Kong account when the token's [`app_id`] is
+/// `longbridge` (the Hong Kong app, ignoring case and surrounding
+/// whitespace), and not otherwise (e.g. `longbridge_sg`, or no app id as in
+/// API-key tokens). Any other channel (`lb_sg`, `lbus`, ...) is not a Hong
+/// Kong account, whatever the app.
 pub fn is_hong_kong_account(token: &str) -> bool {
-    account_channel(token).is_none_or(|channel| {
-        HONG_KONG_ACCOUNT_CHANNELS
-            .iter()
-            .any(|hk| channel.eq_ignore_ascii_case(hk))
-    })
+    let Some(channel) = account_channel(token) else {
+        return true;
+    };
+    if HONG_KONG_ACCOUNT_CHANNELS
+        .iter()
+        .any(|hk| channel.eq_ignore_ascii_case(hk))
+    {
+        return true;
+    }
+    channel
+        .to_ascii_lowercase()
+        .contains(PAPER_TRADING_CHANNEL_MARKER)
+        && app_id(token).is_some_and(|app| app.eq_ignore_ascii_case(HONG_KONG_APP_ID))
 }
 
 /// How many times a path is percent-decoded at most when looking for the
@@ -266,6 +312,40 @@ pub mod samples {
                 "padded payload ac=lb",
                 token_with(r#"{"ac":"lb"}"#, false, true),
             ),
+            (
+                "sub lb_papertrading on app longbridge",
+                token(
+                    r#"{"sub":"{\"account_channel\":\"lb_papertrading\",\"app_id\":\"longbridge\"}"}"#,
+                ),
+            ),
+            (
+                "sub LB_PaperTrading on app \" Longbridge \"",
+                token(
+                    r#"{"sub":"{\"account_channel\":\"LB_PaperTrading\",\"app_id\":\" Longbridge \"}"}"#,
+                ),
+            ),
+            (
+                "ac=lb_papertrading, top-level app_id=longbridge",
+                token(r#"{"ac":"lb_papertrading","app_id":"longbridge"}"#),
+            ),
+            (
+                "sub lb_papertrading, no sub app_id, top-level app_id=longbridge",
+                token(
+                    r#"{"sub":"{\"account_channel\":\"lb_papertrading\"}","app_id":"longbridge"}"#,
+                ),
+            ),
+            (
+                "sub lb_papertrading, empty sub app_id, top-level app_id=longbridge",
+                token(
+                    r#"{"sub":"{\"account_channel\":\"lb_papertrading\",\"app_id\":\" \"}","app_id":"longbridge"}"#,
+                ),
+            ),
+            (
+                "sub app_id=longbridge wins over top-level longbridge_sg",
+                token(
+                    r#"{"sub":"{\"account_channel\":\"lb_papertrading\",\"app_id\":\"longbridge\"}","app_id":"longbridge_sg"}"#,
+                ),
+            ),
         ]
     }
 
@@ -326,6 +406,30 @@ pub mod samples {
             ("ac=lb_us", token(r#"{"ac":"lb_us"}"#)),
             ("ac=us_lb_apex", token(r#"{"ac":"us_lb_apex"}"#)),
             ("ac=lb_papertrading", token(r#"{"ac":"lb_papertrading"}"#)),
+            (
+                "sub lb_papertrading, no app id",
+                token(r#"{"sub":"{\"account_channel\":\"lb_papertrading\"}"}"#),
+            ),
+            (
+                "sub lb_papertrading on app longbridge_sg",
+                token(
+                    r#"{"sub":"{\"account_channel\":\"lb_papertrading\",\"app_id\":\"longbridge_sg\"}"}"#,
+                ),
+            ),
+            (
+                "sub app_id=longbridge_sg wins over top-level longbridge",
+                token(
+                    r#"{"sub":"{\"account_channel\":\"lb_papertrading\",\"app_id\":\"longbridge_sg\"}","app_id":"longbridge"}"#,
+                ),
+            ),
+            (
+                "sub lb_sg on app longbridge",
+                token(r#"{"sub":"{\"account_channel\":\"lb_sg\",\"app_id\":\"longbridge\"}"}"#),
+            ),
+            (
+                "ac=lb_sg, top-level app_id=longbridge",
+                token(r#"{"ac":"lb_sg","app_id":"longbridge"}"#),
+            ),
             (
                 "padded standard-alphabet payload ac=lb_sg",
                 token_with(r#"{"ac":"lb_sg","x":"???~~~~"}"#, true, true),
@@ -391,6 +495,62 @@ mod tests {
             None,
             "payload not an object"
         );
+    }
+
+    #[test]
+    fn reads_the_app_id_claims() {
+        let cases: &[(&str, &str, Option<&str>)] = &[
+            (
+                "app_id inside sub",
+                r#"{"sub":"{\"account_channel\":\"lb_papertrading\",\"app_id\":\"longbridge\"}"}"#,
+                Some("longbridge"),
+            ),
+            (
+                "trimmed, case kept",
+                r#"{"sub":"{\"app_id\":\" Longbridge \"}"}"#,
+                Some("Longbridge"),
+            ),
+            (
+                "top-level app_id fallback",
+                r#"{"sub":"{\"account_channel\":\"lb_papertrading\"}","app_id":"longbridge"}"#,
+                Some("longbridge"),
+            ),
+            (
+                "sub wins over a top-level app_id",
+                r#"{"sub":"{\"app_id\":\"longbridge_sg\"}","app_id":"longbridge"}"#,
+                Some("longbridge_sg"),
+            ),
+            (
+                "empty sub app_id is skipped",
+                r#"{"sub":"{\"app_id\":\"\"}","app_id":" longbridge "}"#,
+                Some("longbridge"),
+            ),
+            (
+                "sub not JSON",
+                r#"{"sub":"x","app_id":"longbridge"}"#,
+                Some("longbridge"),
+            ),
+            (
+                "API-key token",
+                r#"{"ac":"lb_papertrading","aaid":"1"}"#,
+                None,
+            ),
+            (
+                "empty values",
+                r#"{"sub":"{\"app_id\":\" \"}","app_id":""}"#,
+                None,
+            ),
+            ("not a string", r#"{"app_id":1}"#, None),
+        ];
+        for (label, claims, expected) in cases {
+            assert_eq!(app_id(&token(claims)).as_deref(), *expected, "{label}");
+        }
+        assert_eq!(
+            app_id(&format!("Bearer {}", token(r#"{"app_id":"longbridge"}"#))).as_deref(),
+            Some("longbridge"),
+            "Bearer prefix"
+        );
+        assert_eq!(app_id("opaque-token"), None, "not a JWT");
     }
 
     #[test]

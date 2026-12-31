@@ -104,6 +104,10 @@ public class SdkNative {
         public static native void assetContextWithdrawals(long context, GetWithdrawalsOptions opts,
                         AsyncCallback callback);
 
+        public static native void assetContextDepositDetail(long context, String id, AsyncCallback callback);
+
+        public static native void assetContextWithdrawalDetail(long context, String id, AsyncCallback callback);
+
         public static native long newContentContext(long config);
 
         public static native void freeContentContext(long context);
