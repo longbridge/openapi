@@ -146,7 +146,14 @@ jobs:
           # compiler never defines it, not even with `-march=armv8-a`, so
           # define it here; aarch64 is ARMv8 by definition. The variable is
           # target-specific and inert for the other matrix entries.
-          CFLAGS_aarch64_unknown_linux_gnu: -D__ARM_ARCH=8
+          # GCC 4.8.5 at -O3 breaks ring's P-384 public key computation.
+          # Override the C optimization level while keeping Rust in release mode.
+          CFLAGS_aarch64_unknown_linux_gnu: -D__ARM_ARCH=8 -O2
+
+      - name: Check TLS with the Linux ARM64 Node.js binding
+        if: matrix.settings.target == 'aarch64-unknown-linux-gnu'
+        timeout-minutes: 1
+        run: node .github/misc/check_node_tls.mjs
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
