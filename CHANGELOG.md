@@ -4,16 +4,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
-
-### Added
-
-- **Trade: estimate multi-leg option trading info** — new `TradeContext.estimate_multileg_available_quantity` (`POST /v1/trade/estimate/multileg`) estimating a US option combination strategy's maximum tradable quantity and margin impact before submitting. Takes `side`, `order_type` (`LO` or `MO` only), `submitted_quantity`, `strategy` (`MultiLegStrategy`), the combination `legs` (each an `EstimateMultiLegOrderLeg` — symbol plus a reserved `side`), and an optional `submitted_price`; returns `max_open_qty`, `unit_margin`, `initial_margin_change` and `maintenance_margin_change`. Unlike the single-leg `estimate_max_purchase_quantity` (a `GET` with scalar query params), the multi-leg estimate carries a `legs` array so it is a `POST` with a JSON body, matching the multi-leg submit endpoint. Added across the Rust core (async + blocking) and mirrored to the C, C++, Java, Node.js and Python layers; the separate Go SDK is tracked separately.
-
 ## [5.9.0] - 2026-12-29
 
 ### Added
 
+- **Trade: estimate multi-leg option trading info** — new `TradeContext.estimate_multileg_available_quantity` (`POST /v1/trade/estimate/multileg`) estimating a US option combination strategy's maximum tradable quantity and margin impact before submitting. Takes `side`, `order_type` (`LO` or `MO` only), `submitted_quantity`, `strategy` (`MultiLegStrategy`), the combination `legs` (each an `EstimateMultiLegOrderLeg` — symbol plus a reserved `side`), and an optional `submitted_price`; returns `max_open_qty`, `unit_margin`, `initial_margin_change` and `maintenance_margin_change`. Unlike the single-leg `estimate_max_purchase_quantity` (a `GET` with scalar query params), the multi-leg estimate carries a `legs` array so it is a `POST` with a JSON body, matching the multi-leg submit endpoint. Added across the Rust core (async + blocking) and mirrored to the C, C++, Java, Node.js and Python layers; the separate Go SDK is tracked separately.
 - **All SDKs:** `OutsideRTH` gains `PreMarketAndOvernight` (`PRE_MARKET_AND_OVERNIGHT`), option pre-market plus overnight: accepted by `submit_order` (`outside_rth`, and `activate_rth` of an attached order) and returned by the order queries (today orders, history orders, order detail). C: `OutsideRTHPreMarketAndOvernight`, appended after `OutsideRTHOptionPreMarket` so existing values keep their numbers. C++: `OutsideRTH::PreMarketAndOvernight`. Java / Node.js / Python: `OutsideRTH.PreMarketAndOvernight`. SDKs older than this release decode the value as `OutsideRTH::Unknown`.
 - **Rust:** `longbridge_httpcli::account::app_id(token)` — the app a token was issued for (`app_id` inside the `sub` claim, else a top-level `app_id`; trimmed, empty values skipped), used by the Hong Kong paper-trading check below.
 
