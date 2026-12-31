@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['updatewatchlistgroup_2895',['UpdateWatchlistGroup',['../structlongbridge_1_1quote_1_1_update_watchlist_group.html',1,'longbridge::quote']]]
+  ['updatewatchlistgroup_2905',['UpdateWatchlistGroup',['../structlongbridge_1_1quote_1_1_update_watchlist_group.html',1,'longbridge::quote']]]
 ];

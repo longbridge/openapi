@@ -2368,6 +2368,18 @@
     </li>
         </ul>
     </li>
+    <li class="toctree-l2"><a class="reference internal" href="#longbridge.openapi.EstimateMultiLegAvailableQuantityResponse">EstimateMultiLegAvailableQuantityResponse</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#longbridge.openapi.EstimateMultiLegAvailableQuantityResponse.max_open_qty">max_open_qty</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#longbridge.openapi.EstimateMultiLegAvailableQuantityResponse.unit_margin">unit_margin</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#longbridge.openapi.EstimateMultiLegAvailableQuantityResponse.initial_margin_change">initial_margin_change</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#longbridge.openapi.EstimateMultiLegAvailableQuantityResponse.maintenance_margin_change">maintenance_margin_change</a>
+    </li>
+        </ul>
+    </li>
     <li class="toctree-l2"><a class="reference internal" href="#longbridge.openapi.TradeContext">TradeContext</a>
         <ul>
     <li class="toctree-l3"><a class="reference internal" href="#longbridge.openapi.TradeContext.__init__">__init__</a>
@@ -2411,6 +2423,8 @@
     <li class="toctree-l3"><a class="reference internal" href="#longbridge.openapi.TradeContext.order_detail">order_detail</a>
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#longbridge.openapi.TradeContext.estimate_max_purchase_quantity">estimate_max_purchase_quantity</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#longbridge.openapi.TradeContext.estimate_multileg_available_quantity">estimate_multileg_available_quantity</a>
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#longbridge.openapi.TradeContext.us_query_orders">us_query_orders</a>
     </li>
@@ -3831,6 +3845,8 @@
     <li class="toctree-l3"><a class="reference internal" href="#longbridge.openapi.AsyncTradeContext.order_detail">order_detail</a>
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#longbridge.openapi.AsyncTradeContext.estimate_max_purchase_quantity">estimate_max_purchase_quantity</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#longbridge.openapi.AsyncTradeContext.estimate_multileg_available_quantity">estimate_multileg_available_quantity</a>
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#longbridge.openapi.AsyncTradeContext.us_query_orders">us_query_orders</a>
     </li>
@@ -49095,6 +49111,152 @@ combination orders)</p>
 
 
 
+<h2 id="longbridge.openapi.EstimateMultiLegAvailableQuantityResponse" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">EstimateMultiLegAvailableQuantityResponse</span>
+
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>Response for estimating a multi-leg option combination's tradable quantity
+and margin impact</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="longbridge.openapi.EstimateMultiLegAvailableQuantityResponse.max_open_qty" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">max_open_qty</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<pre class="highlight"><code class="language-python doc-signature">max_open_qty: Decimal</code></pre>
+
+    <div class="doc doc-contents ">
+
+        <p>Maximum number of combinations the account can open. The server returns
+<code>i64::MAX</code> (9223372036854775807) when the legs do not form the given
+strategy; treat that as no usable estimate</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="longbridge.openapi.EstimateMultiLegAvailableQuantityResponse.unit_margin" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">unit_margin</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<pre class="highlight"><code class="language-python doc-signature">unit_margin: Decimal</code></pre>
+
+    <div class="doc doc-contents ">
+
+        <p>Funds required per combination unit: the net debit at current market prices
+for debit (premium-paying) combinations, or the margin requirement for
+credit / short combinations</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="longbridge.openapi.EstimateMultiLegAvailableQuantityResponse.initial_margin_change" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">initial_margin_change</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<pre class="highlight"><code class="language-python doc-signature">initial_margin_change: Decimal</code></pre>
+
+    <div class="doc doc-contents ">
+
+        <p>Change of the initial margin after placing <code>submitted_quantity</code> combinations
+(after minus before); <code>0</code> for debit combinations, which consume cash instead</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="longbridge.openapi.EstimateMultiLegAvailableQuantityResponse.maintenance_margin_change" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">maintenance_margin_change</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h3>
+<pre class="highlight"><code class="language-python doc-signature">maintenance_margin_change: Decimal</code></pre>
+
+    <div class="doc doc-contents ">
+
+        <p>Change of the maintenance margin after placing <code>submitted_quantity</code>
+combinations (after minus before); <code>0</code> for debit combinations, which consume
+cash instead</p>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
 <h2 id="longbridge.openapi.TradeContext" class="doc doc-heading">
             <span class="doc doc-object-name doc-class-name">TradeContext</span>
 
@@ -51302,6 +51464,115 @@ resp = ctx.estimate_max_purchase_quantity(
 )
 print(resp)</code></pre>
 
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="longbridge.openapi.TradeContext.estimate_multileg_available_quantity" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">estimate_multileg_available_quantity</span>
+
+
+</h3>
+<pre class="highlight"><code class="language-python doc-signature">estimate_multileg_available_quantity(side: Type[OrderSide], order_type: Type[OrderType], submitted_quantity: Decimal, strategy: Type[MultiLegStrategy], legs: list[str], submitted_price: Optional[Decimal] = None) -&gt; EstimateMultiLegAvailableQuantityResponse</code></pre>
+
+    <div class="doc doc-contents ">
+
+        <p>Estimate a multi-leg option combination's maximum tradable quantity and
+margin impact before submitting the order (US market only).</p>
+
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Parameters:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+              <b><code>side</code></b>
+                  (<code><a class="autorefs autorefs-external" title="typing.Type" href="https://docs.python.org/3/library/typing.html#typing.Type">Type</a>[<a class="autorefs autorefs-internal" title="OrderSide (longbridge.openapi.OrderSide)" href="#longbridge.openapi.OrderSide">OrderSide</a>]</code>)
+              –
+              <div class="doc-md-description">
+                <p>Order side of the combination</p>
+              </div>
+            </li>
+            <li>
+              <b><code>order_type</code></b>
+                  (<code><a class="autorefs autorefs-external" title="typing.Type" href="https://docs.python.org/3/library/typing.html#typing.Type">Type</a>[<a class="autorefs autorefs-internal" title="OrderType (longbridge.openapi.OrderType)" href="#longbridge.openapi.OrderType">OrderType</a>]</code>)
+              –
+              <div class="doc-md-description">
+                <p>Order type, <code>LO</code> or <code>MO</code> only (other order types are rejected)</p>
+              </div>
+            </li>
+            <li>
+              <b><code>submitted_quantity</code></b>
+                  (<code><a class="autorefs autorefs-external" title="decimal.Decimal" href="https://docs.python.org/3/library/decimal.html#decimal.Decimal">Decimal</a></code>)
+              –
+              <div class="doc-md-description">
+                <p>Submitted quantity (number of combinations)</p>
+              </div>
+            </li>
+            <li>
+              <b><code>strategy</code></b>
+                  (<code><a class="autorefs autorefs-external" title="typing.Type" href="https://docs.python.org/3/library/typing.html#typing.Type">Type</a>[<a class="autorefs autorefs-internal" title="MultiLegStrategy (longbridge.openapi.MultiLegStrategy)" href="#longbridge.openapi.MultiLegStrategy">MultiLegStrategy</a>]</code>)
+              –
+              <div class="doc-md-description">
+                <p>Multi-leg strategy</p>
+              </div>
+            </li>
+            <li>
+              <b><code>legs</code></b>
+                  (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#list">list</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>]</code>)
+              –
+              <div class="doc-md-description">
+                <p>Combination leg symbols (<code>ticker.region</code> format)</p>
+              </div>
+            </li>
+            <li>
+              <b><code>submitted_price</code></b>
+                  (<code><a class="autorefs autorefs-external" title="typing.Optional" href="https://docs.python.org/3/library/typing.html#typing.Optional">Optional</a>[<a class="autorefs autorefs-external" title="decimal.Decimal" href="https://docs.python.org/3/library/decimal.html#decimal.Decimal">Decimal</a>]</code>, default:
+                      <code>None</code>
+)
+              –
+              <div class="doc-md-description">
+                <p>Estimated order price, required for <code>LO</code>; the estimate is currently computed from market prices, so it does not change the result</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Returns:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+                  <code><a class="autorefs autorefs-internal" title="EstimateMultiLegAvailableQuantityResponse (longbridge.openapi.EstimateMultiLegAvailableQuantityResponse)" href="#longbridge.openapi.EstimateMultiLegAvailableQuantityResponse">EstimateMultiLegAvailableQuantityResponse</a></code>
+              –
+              <div class="doc-md-description">
+                <p>Response</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
 
     </div>
 
@@ -72346,6 +72617,93 @@ async def main():
 
 asyncio.run(main())</code></pre>
 
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="longbridge.openapi.AsyncTradeContext.estimate_multileg_available_quantity" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">estimate_multileg_available_quantity</span>
+
+
+</h3>
+<pre class="highlight"><code class="language-python doc-signature">estimate_multileg_available_quantity(side: Type[OrderSide], order_type: Type[OrderType], submitted_quantity: Decimal, strategy: Type[MultiLegStrategy], legs: list[str], submitted_price: Optional[Decimal] = None) -&gt; Awaitable[EstimateMultiLegAvailableQuantityResponse]</code></pre>
+
+    <div class="doc doc-contents ">
+
+        <p>Estimate a multi-leg option combination's maximum tradable quantity and
+margin impact before submitting the order (US market only). Returns an
+awaitable that resolves to the estimate response.</p>
+
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Parameters:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+              <b><code>side</code></b>
+                  (<code><a class="autorefs autorefs-external" title="typing.Type" href="https://docs.python.org/3/library/typing.html#typing.Type">Type</a>[<a class="autorefs autorefs-internal" title="OrderSide (longbridge.openapi.OrderSide)" href="#longbridge.openapi.OrderSide">OrderSide</a>]</code>)
+              –
+              <div class="doc-md-description">
+                <p>Order side of the combination</p>
+              </div>
+            </li>
+            <li>
+              <b><code>order_type</code></b>
+                  (<code><a class="autorefs autorefs-external" title="typing.Type" href="https://docs.python.org/3/library/typing.html#typing.Type">Type</a>[<a class="autorefs autorefs-internal" title="OrderType (longbridge.openapi.OrderType)" href="#longbridge.openapi.OrderType">OrderType</a>]</code>)
+              –
+              <div class="doc-md-description">
+                <p>Order type, <code>LO</code> or <code>MO</code> only (other order types are rejected)</p>
+              </div>
+            </li>
+            <li>
+              <b><code>submitted_quantity</code></b>
+                  (<code><a class="autorefs autorefs-external" title="decimal.Decimal" href="https://docs.python.org/3/library/decimal.html#decimal.Decimal">Decimal</a></code>)
+              –
+              <div class="doc-md-description">
+                <p>Submitted quantity (number of combinations)</p>
+              </div>
+            </li>
+            <li>
+              <b><code>strategy</code></b>
+                  (<code><a class="autorefs autorefs-external" title="typing.Type" href="https://docs.python.org/3/library/typing.html#typing.Type">Type</a>[<a class="autorefs autorefs-internal" title="MultiLegStrategy (longbridge.openapi.MultiLegStrategy)" href="#longbridge.openapi.MultiLegStrategy">MultiLegStrategy</a>]</code>)
+              –
+              <div class="doc-md-description">
+                <p>Multi-leg strategy</p>
+              </div>
+            </li>
+            <li>
+              <b><code>legs</code></b>
+                  (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#list">list</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>]</code>)
+              –
+              <div class="doc-md-description">
+                <p>Combination leg symbols (<code>ticker.region</code> format)</p>
+              </div>
+            </li>
+            <li>
+              <b><code>submitted_price</code></b>
+                  (<code><a class="autorefs autorefs-external" title="typing.Optional" href="https://docs.python.org/3/library/typing.html#typing.Optional">Optional</a>[<a class="autorefs autorefs-external" title="decimal.Decimal" href="https://docs.python.org/3/library/decimal.html#decimal.Decimal">Decimal</a>]</code>, default:
+                      <code>None</code>
+)
+              –
+              <div class="doc-md-description">
+                <p>Estimated order price, required for <code>LO</code>; the estimate is currently computed from market prices, so it does not change the result</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
 
     </div>
 

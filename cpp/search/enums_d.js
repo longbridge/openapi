@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['quoteinvestortype_4655',['QuoteInvestorType',['../namespacelongbridge_1_1asset.html#ae657775cb1db10bd31189926f6a5063c',1,'longbridge::asset']]],
-  ['quotetransport_4656',['QuoteTransport',['../namespacelongbridge.html#a1d0a58098f9791768531caeedf200f2e',1,'longbridge']]]
+  ['quoteinvestortype_4670',['QuoteInvestorType',['../namespacelongbridge_1_1asset.html#ae657775cb1db10bd31189926f6a5063c',1,'longbridge::asset']]],
+  ['quotetransport_4671',['QuoteTransport',['../namespacelongbridge.html#a1d0a58098f9791768531caeedf200f2e',1,'longbridge']]]
 ];

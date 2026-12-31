@@ -1,14 +1,14 @@
 var searchData=
 [
-  ['marginratio_2748',['MarginRatio',['../structlongbridge_1_1trade_1_1_margin_ratio.html',1,'longbridge::trade']]],
-  ['marketcontext_2749',['MarketContext',['../classlongbridge_1_1market_1_1_market_context.html',1,'longbridge::market']]],
-  ['marketstatusresponse_2750',['MarketStatusResponse',['../structlongbridge_1_1market_1_1_market_status_response.html',1,'longbridge::market']]],
-  ['markettemperature_2751',['MarketTemperature',['../structlongbridge_1_1quote_1_1_market_temperature.html',1,'longbridge::quote']]],
-  ['markettimeitem_2752',['MarketTimeItem',['../structlongbridge_1_1market_1_1_market_time_item.html',1,'longbridge::market']]],
-  ['markettradingdays_2753',['MarketTradingDays',['../structlongbridge_1_1quote_1_1_market_trading_days.html',1,'longbridge::quote']]],
-  ['markettradingsession_2754',['MarketTradingSession',['../structlongbridge_1_1quote_1_1_market_trading_session.html',1,'longbridge::quote']]],
-  ['messagepayload_2755',['MessagePayload',['../structlongbridge_1_1agent_1_1_message_payload.html',1,'longbridge::agent']]],
-  ['multileginfo_2756',['MultiLegInfo',['../structlongbridge_1_1trade_1_1_multi_leg_info.html',1,'longbridge::trade']]],
-  ['multilegorderleg_2757',['MultiLegOrderLeg',['../structlongbridge_1_1trade_1_1_multi_leg_order_leg.html',1,'longbridge::trade']]],
-  ['mytopicsoptions_2758',['MyTopicsOptions',['../structlongbridge_1_1content_1_1_my_topics_options.html',1,'longbridge::content']]]
+  ['marginratio_2758',['MarginRatio',['../structlongbridge_1_1trade_1_1_margin_ratio.html',1,'longbridge::trade']]],
+  ['marketcontext_2759',['MarketContext',['../classlongbridge_1_1market_1_1_market_context.html',1,'longbridge::market']]],
+  ['marketstatusresponse_2760',['MarketStatusResponse',['../structlongbridge_1_1market_1_1_market_status_response.html',1,'longbridge::market']]],
+  ['markettemperature_2761',['MarketTemperature',['../structlongbridge_1_1quote_1_1_market_temperature.html',1,'longbridge::quote']]],
+  ['markettimeitem_2762',['MarketTimeItem',['../structlongbridge_1_1market_1_1_market_time_item.html',1,'longbridge::market']]],
+  ['markettradingdays_2763',['MarketTradingDays',['../structlongbridge_1_1quote_1_1_market_trading_days.html',1,'longbridge::quote']]],
+  ['markettradingsession_2764',['MarketTradingSession',['../structlongbridge_1_1quote_1_1_market_trading_session.html',1,'longbridge::quote']]],
+  ['messagepayload_2765',['MessagePayload',['../structlongbridge_1_1agent_1_1_message_payload.html',1,'longbridge::agent']]],
+  ['multileginfo_2766',['MultiLegInfo',['../structlongbridge_1_1trade_1_1_multi_leg_info.html',1,'longbridge::trade']]],
+  ['multilegorderleg_2767',['MultiLegOrderLeg',['../structlongbridge_1_1trade_1_1_multi_leg_order_leg.html',1,'longbridge::trade']]],
+  ['mytopicsoptions_2768',['MyTopicsOptions',['../structlongbridge_1_1content_1_1_my_topics_options.html',1,'longbridge::content']]]
 ];

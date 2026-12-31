@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['kind_3086',['kind',['../classlongbridge_1_1_status.html#ab40d62d13447671dbf48215708b7330c',1,'longbridge::Status']]]
+  ['kind_3097',['kind',['../classlongbridge_1_1_status.html#ab40d62d13447671dbf48215708b7330c',1,'longbridge::Status']]]
 ];

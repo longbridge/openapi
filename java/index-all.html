@@ -2796,6 +2796,35 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/trade/EstimateMaxPurchaseQuantityResponse.html#%3Cinit%3E()">EstimateMaxPurchaseQuantityResponse()</a></span> - Constructor for class com.longbridge.trade.<a href="com/longbridge/trade/EstimateMaxPurchaseQuantityResponse.html" title="class in com.longbridge.trade">EstimateMaxPurchaseQuantityResponse</a></dt>
 <dd>&nbsp;</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/trade/TradeContext.html#estimateMultilegAvailableQuantity(com.longbridge.trade.EstimateMultiLegAvailableQuantityOptions)">estimateMultilegAvailableQuantity(EstimateMultiLegAvailableQuantityOptions)</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/TradeContext.html" title="class in com.longbridge.trade">TradeContext</a></dt>
+<dd>
+<div class="block">Estimate a multi-leg option combination's maximum tradable quantity and
+ margin impact before submitting the order (US market only).</div>
+</dd>
+<dt><a href="com/longbridge/trade/EstimateMultiLegAvailableQuantityOptions.html" title="class in com.longbridge.trade"><span class="typeNameLink">EstimateMultiLegAvailableQuantityOptions</span></a> - Class in <a href="com/longbridge/trade/package-summary.html">com.longbridge.trade</a></dt>
+<dd>
+<div class="block">Options for estimating a multi-leg option combination's maximum tradable
+ quantity and margin impact.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/trade/EstimateMultiLegAvailableQuantityOptions.html#%3Cinit%3E(com.longbridge.trade.OrderSide,com.longbridge.trade.OrderType,java.math.BigDecimal,com.longbridge.trade.MultiLegStrategy,com.longbridge.trade.EstimateMultiLegOrderLeg%5B%5D)">EstimateMultiLegAvailableQuantityOptions(OrderSide, OrderType, BigDecimal, MultiLegStrategy, EstimateMultiLegOrderLeg[])</a></span> - Constructor for class com.longbridge.trade.<a href="com/longbridge/trade/EstimateMultiLegAvailableQuantityOptions.html" title="class in com.longbridge.trade">EstimateMultiLegAvailableQuantityOptions</a></dt>
+<dd>
+<div class="block">Constructs options for a multi-leg estimate.</div>
+</dd>
+<dt><a href="com/longbridge/trade/EstimateMultiLegAvailableQuantityResponse.html" title="class in com.longbridge.trade"><span class="typeNameLink">EstimateMultiLegAvailableQuantityResponse</span></a> - Class in <a href="com/longbridge/trade/package-summary.html">com.longbridge.trade</a></dt>
+<dd>
+<div class="block">Estimated tradable quantity and margin impact of a multi-leg option
+ combination.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/trade/EstimateMultiLegAvailableQuantityResponse.html#%3Cinit%3E()">EstimateMultiLegAvailableQuantityResponse()</a></span> - Constructor for class com.longbridge.trade.<a href="com/longbridge/trade/EstimateMultiLegAvailableQuantityResponse.html" title="class in com.longbridge.trade">EstimateMultiLegAvailableQuantityResponse</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/longbridge/trade/EstimateMultiLegOrderLeg.html" title="class in com.longbridge.trade"><span class="typeNameLink">EstimateMultiLegOrderLeg</span></a> - Class in <a href="com/longbridge/trade/package-summary.html">com.longbridge.trade</a></dt>
+<dd>
+<div class="block">A leg of a multi-leg combination for the pre-trade estimate.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/trade/EstimateMultiLegOrderLeg.html#%3Cinit%3E(java.lang.String)">EstimateMultiLegOrderLeg(String)</a></span> - Constructor for class com.longbridge.trade.<a href="com/longbridge/trade/EstimateMultiLegOrderLeg.html" title="class in com.longbridge.trade">EstimateMultiLegOrderLeg</a></dt>
+<dd>
+<div class="block">Constructs a leg of the combination.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/fundamental/SnapshotForecastMetric.html#estValue">estValue</a></span> - Variable in class com.longbridge.fundamental.<a href="com/longbridge/fundamental/SnapshotForecastMetric.html" title="class in com.longbridge.fundamental">SnapshotForecastMetric</a></dt>
 <dd>
 <div class="block">Consensus estimate value</div>
@@ -6548,6 +6577,12 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns the net inflow amount.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/trade/EstimateMultiLegAvailableQuantityResponse.html#getInitialMarginChange()">getInitialMarginChange()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/EstimateMultiLegAvailableQuantityResponse.html" title="class in com.longbridge.trade">EstimateMultiLegAvailableQuantityResponse</a></dt>
+<dd>
+<div class="block">Returns the change of the initial margin after placing
+ <code>submittedQuantity</code> combinations (after minus before); <code>0</code> for debit
+ combinations, which consume cash instead.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/trade/AccountBalance.html#getInitMargin()">getInitMargin()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/AccountBalance.html" title="class in com.longbridge.trade">AccountBalance</a></dt>
 <dd>
 <div class="block">Returns the initial margin.</div>
@@ -6853,6 +6888,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns the account holder name at the receiving (Longbridge) bank.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/trade/EstimateMultiLegAvailableQuantityOptions.html#getLegs()">getLegs()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/EstimateMultiLegAvailableQuantityOptions.html" title="class in com.longbridge.trade">EstimateMultiLegAvailableQuantityOptions</a></dt>
+<dd>
+<div class="block">Returns the legs of the combination.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/trade/MultiLegInfo.html#getLegs()">getLegs()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/MultiLegInfo.html" title="class in com.longbridge.trade">MultiLegInfo</a></dt>
 <dd>
 <div class="block">Returns the legs of the combination order.</div>
@@ -7027,6 +7066,12 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns the maintenance margin.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/trade/EstimateMultiLegAvailableQuantityResponse.html#getMaintenanceMarginChange()">getMaintenanceMarginChange()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/EstimateMultiLegAvailableQuantityResponse.html" title="class in com.longbridge.trade">EstimateMultiLegAvailableQuantityResponse</a></dt>
+<dd>
+<div class="block">Returns the change of the maintenance margin after placing
+ <code>submittedQuantity</code> combinations (after minus before); <code>0</code> for debit
+ combinations, which consume cash instead.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/fund/FundDetail.html#getManager()">getManager()</a></span> - Method in class com.longbridge.fund.<a href="com/longbridge/fund/FundDetail.html" title="class in com.longbridge.fund">FundDetail</a></dt>
 <dd>
 <div class="block">Returns manager.</div>
@@ -7128,6 +7173,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dt><span class="memberNameLink"><a href="com/longbridge/trade/AccountBalance.html#getMaxFinanceAmount()">getMaxFinanceAmount()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/AccountBalance.html" title="class in com.longbridge.trade">AccountBalance</a></dt>
 <dd>
 <div class="block">Returns the maximum financing amount.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/trade/EstimateMultiLegAvailableQuantityResponse.html#getMaxOpenQty()">getMaxOpenQty()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/EstimateMultiLegAvailableQuantityResponse.html" title="class in com.longbridge.trade">EstimateMultiLegAvailableQuantityResponse</a></dt>
+<dd>
+<div class="block">Returns the maximum number of combinations the account can open.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/CouponFundDeduct.html#getMaxRiskLevel()">getMaxRiskLevel()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/CouponFundDeduct.html" title="class in com.longbridge.asset">CouponFundDeduct</a></dt>
 <dd>
@@ -7694,6 +7743,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dt><span class="memberNameLink"><a href="com/longbridge/grid/TriggerOrder.html#getOrderType()">getOrderType()</a></span> - Method in class com.longbridge.grid.<a href="com/longbridge/grid/TriggerOrder.html" title="class in com.longbridge.grid">TriggerOrder</a></dt>
 <dd>
 <div class="block">Returns orderType.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/trade/EstimateMultiLegAvailableQuantityOptions.html#getOrderType()">getOrderType()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/EstimateMultiLegAvailableQuantityOptions.html" title="class in com.longbridge.trade">EstimateMultiLegAvailableQuantityOptions</a></dt>
+<dd>
+<div class="block">Returns the order type.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/trade/Order.html#getOrderType()">getOrderType()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/Order.html" title="class in com.longbridge.trade">Order</a></dt>
 <dd>
@@ -8951,6 +9004,14 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Get daily short sale volume for US or HK stocks (market auto-detected from symbol suffix).</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/trade/EstimateMultiLegAvailableQuantityOptions.html#getSide()">getSide()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/EstimateMultiLegAvailableQuantityOptions.html" title="class in com.longbridge.trade">EstimateMultiLegAvailableQuantityOptions</a></dt>
+<dd>
+<div class="block">Returns the order side.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/trade/EstimateMultiLegOrderLeg.html#getSide()">getSide()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/EstimateMultiLegOrderLeg.html" title="class in com.longbridge.trade">EstimateMultiLegOrderLeg</a></dt>
+<dd>
+<div class="block">Returns the leg order side (reserved).</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/trade/Execution.html#getSide()">getSide()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/Execution.html" title="class in com.longbridge.trade">Execution</a></dt>
 <dd>
 <div class="block">Returns the order side.</div>
@@ -9456,6 +9517,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns the store name.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/trade/EstimateMultiLegAvailableQuantityOptions.html#getStrategy()">getStrategy()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/EstimateMultiLegAvailableQuantityOptions.html" title="class in com.longbridge.trade">EstimateMultiLegAvailableQuantityOptions</a></dt>
+<dd>
+<div class="block">Returns the multi-leg strategy.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/trade/MultiLegInfo.html#getStrategy()">getStrategy()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/MultiLegInfo.html" title="class in com.longbridge.trade">MultiLegInfo</a></dt>
 <dd>
 <div class="block">Returns the multi-leg strategy.</div>
@@ -9582,9 +9647,17 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Returns submittedBasePrice.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/trade/EstimateMultiLegAvailableQuantityOptions.html#getSubmittedPrice()">getSubmittedPrice()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/EstimateMultiLegAvailableQuantityOptions.html" title="class in com.longbridge.trade">EstimateMultiLegAvailableQuantityOptions</a></dt>
+<dd>
+<div class="block">Returns the submitted price.</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/trade/PushOrderChanged.html#getSubmittedPrice()">getSubmittedPrice()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/PushOrderChanged.html" title="class in com.longbridge.trade">PushOrderChanged</a></dt>
 <dd>
 <div class="block">Returns the submitted price.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/trade/EstimateMultiLegAvailableQuantityOptions.html#getSubmittedQuantity()">getSubmittedQuantity()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/EstimateMultiLegAvailableQuantityOptions.html" title="class in com.longbridge.trade">EstimateMultiLegAvailableQuantityOptions</a></dt>
+<dd>
+<div class="block">Returns the submitted quantity.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/trade/PushOrderChanged.html#getSubmittedQuantity()">getSubmittedQuantity()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/PushOrderChanged.html" title="class in com.longbridge.trade">PushOrderChanged</a></dt>
 <dd>
@@ -9737,6 +9810,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dt><span class="memberNameLink"><a href="com/longbridge/trade/CashFlow.html#getSymbol()">getSymbol()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/CashFlow.html" title="class in com.longbridge.trade">CashFlow</a></dt>
 <dd>
 <div class="block">Returns the associated security symbol.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/trade/EstimateMultiLegOrderLeg.html#getSymbol()">getSymbol()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/EstimateMultiLegOrderLeg.html" title="class in com.longbridge.trade">EstimateMultiLegOrderLeg</a></dt>
+<dd>
+<div class="block">Returns the leg symbol.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/trade/Execution.html#getSymbol()">getSymbol()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/Execution.html" title="class in com.longbridge.trade">Execution</a></dt>
 <dd>
@@ -10605,6 +10682,12 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dt><span class="memberNameLink"><a href="com/longbridge/asset/CouponFundDeduct.html#getUnderlyingValues()">getUnderlyingValues()</a></span> - Method in class com.longbridge.asset.<a href="com/longbridge/asset/CouponFundDeduct.html" title="class in com.longbridge.asset">CouponFundDeduct</a></dt>
 <dd>
 <div class="block">Returns the underlying values, as returned by the server.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/trade/EstimateMultiLegAvailableQuantityResponse.html#getUnitMargin()">getUnitMargin()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/EstimateMultiLegAvailableQuantityResponse.html" title="class in com.longbridge.trade">EstimateMultiLegAvailableQuantityResponse</a></dt>
+<dd>
+<div class="block">Returns the funds required per combination unit: the net debit at current
+ market prices for debit (premium-paying) combinations, or the margin
+ requirement for credit / short combinations.</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/fund/FundOrder.html#getUnits()">getUnits()</a></span> - Method in class com.longbridge.fund.<a href="com/longbridge/fund/FundOrder.html" title="class in com.longbridge.fund">FundOrder</a></dt>
 <dd>
@@ -15430,6 +15513,10 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dd>
 <div class="block">Sets the securities in the group.</div>
 </dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/trade/EstimateMultiLegOrderLeg.html#setSide(com.longbridge.trade.OrderSide)">setSide(OrderSide)</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/EstimateMultiLegOrderLeg.html" title="class in com.longbridge.trade">EstimateMultiLegOrderLeg</a></dt>
+<dd>
+<div class="block">Sets the leg order side (reserved; not in use for now).</div>
+</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/trade/GetHistoryOrdersOptions.html#setSide(com.longbridge.trade.OrderSide)">setSide(OrderSide)</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/GetHistoryOrdersOptions.html" title="class in com.longbridge.trade">GetHistoryOrdersOptions</a></dt>
 <dd>
 <div class="block">Filters by order side.</div>
@@ -15600,6 +15687,12 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dt><span class="memberNameLink"><a href="com/longbridge/grid/GridTradeRule.html#setSubmittedBasePrice(java.math.BigDecimal)">setSubmittedBasePrice(BigDecimal)</a></span> - Method in class com.longbridge.grid.<a href="com/longbridge/grid/GridTradeRule.html" title="class in com.longbridge.grid">GridTradeRule</a></dt>
 <dd>
 <div class="block">Sets the base price the grid is anchored to.</div>
+</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/trade/EstimateMultiLegAvailableQuantityOptions.html#setSubmittedPrice(java.math.BigDecimal)">setSubmittedPrice(BigDecimal)</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/EstimateMultiLegAvailableQuantityOptions.html" title="class in com.longbridge.trade">EstimateMultiLegAvailableQuantityOptions</a></dt>
+<dd>
+<div class="block">Sets the submitted price (required for
+ <code>LO</code>; the estimate is currently computed from market prices, so it does
+ not change the result).</div>
 </dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/trade/SubmitMultiLegOrderOptions.html#setSubmittedPrice(java.math.BigDecimal)">setSubmittedPrice(BigDecimal)</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/SubmitMultiLegOrderOptions.html" title="class in com.longbridge.trade">SubmitMultiLegOrderOptions</a></dt>
 <dd>
@@ -17248,6 +17341,8 @@ $('.navPadding').css('padding-top', $('.fixedNav').css("height"));
 <dt><span class="memberNameLink"><a href="com/longbridge/trade/CashInfo.html#toString()">toString()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/CashInfo.html" title="class in com.longbridge.trade">CashInfo</a></dt>
 <dd>&nbsp;</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/trade/EstimateMaxPurchaseQuantityResponse.html#toString()">toString()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/EstimateMaxPurchaseQuantityResponse.html" title="class in com.longbridge.trade">EstimateMaxPurchaseQuantityResponse</a></dt>
+<dd>&nbsp;</dd>
+<dt><span class="memberNameLink"><a href="com/longbridge/trade/EstimateMultiLegAvailableQuantityResponse.html#toString()">toString()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/EstimateMultiLegAvailableQuantityResponse.html" title="class in com.longbridge.trade">EstimateMultiLegAvailableQuantityResponse</a></dt>
 <dd>&nbsp;</dd>
 <dt><span class="memberNameLink"><a href="com/longbridge/trade/Execution.html#toString()">toString()</a></span> - Method in class com.longbridge.trade.<a href="com/longbridge/trade/Execution.html" title="class in com.longbridge.trade">Execution</a></dt>
 <dd>&nbsp;</dd>
